@@ -108,6 +108,11 @@ function disegnaNav() {
 }
 
 function mousePressed() {
+  // bottone reverse (solo pagina comparison)
+  if (bottoneReverse && mouseX > bottoneReverse.x && mouseX < bottoneReverse.x + bottoneReverse.w && mouseY > bottoneReverse.y && mouseY < bottoneReverse.y + bottoneReverse.h) {
+    invertiPaesi();
+    return;
+  }
   // bottoni degli anni
   for (const b of bottoni) {
     if (b.disattivo) continue; // bottone grigio: il click non fa niente
@@ -358,13 +363,18 @@ function testoTitolo() {
 // disegna il titolo sotto il breadcrumb, allineato al margine sinistro
 function disegnaTitolo() {
   if (!fontTitolo) return; // il font si sta ancora caricando
+   // nella pagina comparison il titolo è "Paese [bottone] Paese"
+  if (fileCorrente() === "comparison.html" && paesiDaIndirizzo()) {
+    disegnaTitoloComparison();
+    return;
+  }
 
   const { margine, w, h } = griglia();
   const x = margine;
   const y = margine * 0.5 + h * 1.2; // subito sotto il breadcrumb
 
   textFont(fontTitolo);
-  let dimensione = h * 0.95;
+  let dimensione = h * 0.8;
   textSize(dimensione);
 
   // se il titolo è troppo lungo per lo spazio a sinistra della colonna di destra, si rimpicciolisce
@@ -380,4 +390,116 @@ function disegnaTitolo() {
   textSize(dimensione);
   textAlign(LEFT, TOP);
   text(testoTitolo(), x, y);
+}
+
+//titolo comparison con bottone reverse
+let bottoneReverse = null; // posizione del bottone reverse
+let anniReverse = null; // anni con dati nella comparison inversa (calcolati una volta sola)
+
+// anni in cui la comparison inversa ha almeno MIN_ATLETI atleti (nati in "a" che gareggiano per "da")
+function calcolaAnniReverse(da, a) {
+  const conta = {}; // atleti per anno
+  for (const r of righeUniche) {
+    let nascita = tabella.getString(r, "birth_country_full");
+    if (STESSO_PAESE[nascita]) nascita = STESSO_PAESE[nascita]; // come in conteggio()
+    if (nascita === a && tabella.getString(r, "gapminder_countryname") === da) {
+      const anno = tabella.getString(r, "year");
+      conta[anno] = (conta[anno] || 0) + 1;
+    }
+  }
+  return ANNI.map((x) => x.anno).filter((anno) => conta[anno] >= MIN_ATLETI);
+}
+//funzioni titolo comparison 
+// titolo "Japan [bottone] United States"
+function disegnaTitoloComparison() {
+  const paesi = paesiDaIndirizzo();
+  const { margine, h } = griglia();
+  const y = margine * 0.5 + h * 1.2; // come disegnaTitolo
+
+  const parametri = new URLSearchParams(window.location.search); // nomi senza trim, uguali al csv
+  if (anniReverse === null) anniReverse = calcolaAnniReverse(parametri.get("da"), parametri.get("a"));
+
+  textFont(fontTitolo);
+  let dimensione = h * 0.8; // come disegnaTitolo
+  let hB = dimensione * 1.1; // altezza bottone
+  let wB = hB * 1.35; // larghezza bottone
+  let gap = hB * 0.18; // spazio tra nome e bottone
+
+  // se il titolo esce dallo schermo si rimpicciolisce tutto
+  textSize(dimensione);
+  const larghezza = textWidth(paesi.da) + wB + 2 * gap + textWidth(paesi.a);
+  if (larghezza > width - 2 * margine) {
+    const k = (width - 2 * margine) / larghezza;
+    dimensione *= k;
+    hB *= k;
+    wB *= k;
+    gap *= k;
+  }
+
+  const centro = y + hB / 2; // nomi e bottone allineati sullo stesso centro
+  let x = margine;
+
+  noStroke();
+  fill(255);
+  textSize(dimensione);
+  textAlign(LEFT, CENTER);
+  text(paesi.da, x, centro);
+  x += textWidth(paesi.da) + gap;
+
+  disegnaBottoneReverse(x, centro - hB / 2, wB, hB);
+  x += wB + gap;
+
+  noStroke();
+  fill(255);
+  text(paesi.a, x, centro);
+}
+
+// bottone con la stessa logica degli altri: viola, hover più chiaro, grigio se la comparison inversa non ha dati
+function disegnaBottoneReverse(x, y, w, h) {
+  const attivo = anniReverse.length > 0;
+  const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
+
+  noStroke();
+  if (!attivo) fill("#24203C"); //grigio
+  else if (sopra) fill("#5c45d2");
+  else fill("#281977");
+  rect(x, y, w, h, h / 2);
+
+  // icona: due archi con la punta che girano in senso orario
+  const colore = attivo ? 255 : "#7E7E7E";
+  const r = h * 0.24;
+  for (const inizio of [200, 20]) { // arco in alto e arco in basso
+    const fine = radians(inizio + 120);
+    noFill();
+    stroke(colore);
+    strokeWeight(r * 0.32);
+    arc(x + w / 2, y + h / 2, r * 2, r * 2, radians(inizio), fine);
+
+    // punta alla fine dell'arco
+    const px = x + w / 2 + cos(fine) * r;
+    const py = y + h / 2 + sin(fine) * r;
+    const p = r * 0.55;
+    noStroke();
+    fill(colore);
+    triangle(
+      px + cos(fine + HALF_PI) * p, py + sin(fine + HALF_PI) * p, // punta in avanti
+      px + cos(fine) * p * 0.8, py + sin(fine) * p * 0.8, // base verso l'esterno
+      px - cos(fine) * p * 0.8, py - sin(fine) * p * 0.8 // base verso l'interno
+    );
+  }
+
+  bottoneReverse = { x, y, w, h };
+}
+
+// apre la comparison con i paesi invertiti
+function invertiPaesi() {
+  if (anniReverse.length === 0) return; // nessun dato: non inverte
+
+  const parametri = new URLSearchParams(window.location.search);
+  const anno = anniReverse.includes(annoScelto) ? annoScelto : anniReverse[0]; // se l'anno non ha dati, il primo che li ha
+  sessionStorage.setItem("anno", anno);
+  window.location.href =
+    "comparison.html?da=" + encodeURIComponent(parametri.get("a")) +
+    "&a=" + encodeURIComponent(parametri.get("da")) +
+    "&anno=" + anno;
 }
