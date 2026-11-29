@@ -220,7 +220,7 @@ function drawCorridore() {
   stroke(COLORI.bianco);
   line(-10, -22, -62, 32); // gambe
   stroke(COLORI.blu);
-  arc(-22, 30, 50, 45, -PI + 0.35, 1);
+  arc(-23, 18, 36, 38, 4.03, 7.26); 
 }
 
 // Nuotatrice (Lu)
