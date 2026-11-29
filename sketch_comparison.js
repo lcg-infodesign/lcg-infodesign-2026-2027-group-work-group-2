@@ -25,7 +25,9 @@ let continenteDi = {};
 let totale = 0;
 let nMigrati = 0;
 let paeseDa, paeseA;
+let datiDa, datiA;
 let colA, colDa;
+let maxMedaglie, maxPop, maxGdp;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -38,10 +40,19 @@ async function setup() {
   paeseA = decodeURIComponent(parametri.a);
 
   conteggio(); 
+  maxGdp = conteggi["2008"]?.["Luxembourg"]?.gdp;
+  maxPop = conteggi["2020"]?.["China"]?.pop;
+  contaMedaglie ();
+  maxMedaglie = conteggi["2024"]?.["United States"]?.medaglie;
   calcolaAnniDisattivi();
   const annoSalvato = parametri.anno;
   annoScelto = annoSalvato;
   aggiornaDati(); 
+}
+
+function valoreNull (testo) { //funzione per controllare che gdp e popolazione abbiano un valore
+  if (testo === "" || testo === "no_data") return null;
+  return float(testo);
 }
 
 function conteggio() {
@@ -63,7 +74,9 @@ function conteggio() {
     if (partecipazione !== "") {
       if (!conteggi[anno]) conteggi[anno] = {};
       if (!conteggi[anno][partecipazione]) {
-        conteggi[anno][partecipazione] = { totale: 0, migrati: 0 }; //se vuoto metto a 0 sia totale che migrati 
+        const gdp = valoreNull(tabella.getString(r, "gdp_per_capita_ppp "));
+        const pop = valoreNull(tabella.getString(r, "population"));
+        conteggi[anno][partecipazione] = { totale: 0, migrati: 0, medaglie: 0, gdp: gdp, pop: pop }; //se vuoto metto a 0 totale e migrati
       }
       conteggi[anno][partecipazione].totale++; //incremento totale per quel paese e quell'edizione
 
@@ -71,6 +84,18 @@ function conteggio() {
         conteggi[anno][partecipazione].migrati++; //incremento migrati per quel paese e quell'edizione
       }
     }
+  }
+}
+
+function contaMedaglie () {
+  for (let r = 0; r < tabella.getRowCount(); r++) { //devo contare tutte le righe e non solo righe uniche perchè un atleta anche se doppio può vincere più medaglie 
+    const anno = tabella.getString(r, "year");
+    const partecipazione = tabella.getString(r, "gapminder_countryname");
+    const medaglia = tabella.getString(r, "medal");
+
+    if (medaglia !== "" && conteggi[anno] && conteggi[anno][partecipazione]) {
+      conteggi[anno][partecipazione].medaglie++;
+    } //se la riga ha una medaglia e non è vuota la incrementa
   }
 }
 
@@ -82,15 +107,16 @@ function calcolaAnniDisattivi() {
 }
 
 function aggiornaDati() {
-  const c = (conteggi[annoScelto] && conteggi[annoScelto][paeseA]) || { totale: 0, migrati: 0 };
-  totale = c.totale;
-  nMigrati = c.migrati;
+  const vuoto = { totale: 0, migrati: 0, medaglie: 0, gdp: null, pop: null }; //inizializzo con tutto vuoto
+  datiA = (conteggi[annoScelto] && conteggi[annoScelto][paeseA]) || vuoto; //dati paese arrivo
+  datiDa = (conteggi[annoScelto] && conteggi[annoScelto][paeseDa]) || vuoto; //dati paese partenza
+  totale = datiA.totale;
+  nMigrati = datiA.migrati;
 
   colA = COLORI[continenteDi[paeseA]];
   colDa = COLORI[continenteDi[paeseDa]];
 
-  console.log(totale); 
-  console.log(nMigrati); 
+  console.log(datiDa, datiA);
 }
 
 function disegnaPallini () {
@@ -98,11 +124,12 @@ function disegnaPallini () {
   const RIGHE_MAX = 21;    
   const { margine, h } = griglia();
   const x0 = margine; //partenza da sinistra
-  const y0 = height * 0.30; //partenza dall'alto
+
+  const altezza = (height - h - margine)- height * 0.30;   // spazio fino ai bottoni degli anni
   const larghezza = width * 0.5;
-  const altezza = (height - h - margine) - y0;   // spazio fino ai bottoni degli anni
   const passo = min(larghezza / COLONNE_PALLINI, altezza / RIGHE_MAX);
   const diametro = passo * 0.75;
+  const y0 = height * 0.25; //partenza dall'alto
 
 
   for (let i=0; i < totale; i++) {
@@ -118,13 +145,65 @@ function disegnaPallini () {
       c = color(colDa);
     } else {
       c = color(colA);
-      c.setAlpha(150);
+      c.setAlpha(80);
     }
 
     fill(c);
     circle(cx, cy, diametro);
 
   }
+
+}
+
+function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
+  const u = griglia().h;
+  //contorno box
+  fill(BG);
+  stroke(255);
+  strokeWeight(3);
+  rect(x, y, w, h, u * 0.3);
+  //titolo box
+  noStroke();
+  fill(255);
+  textFont(workSans);
+  textSize(u * 0.45);
+  textAlign(LEFT, CENTER);
+  text(titolo, x + w * 0.05, y + h * 0.17);
+
+  disegnaRiga(x + w * 0.05, y + h * 0.37, y + h * 0.52, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa); //per paese di partenza
+  disegnaRiga(x + w * 0.05, y + h * 0.66, y + h * 0.81, h * 0.10, w * 0.75, paeseA, valA, massimo, colA); //per paese di arrivo
+}
+
+function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo, colore) {
+  const u = griglia().h;
+
+  //nome del paese 
+  noStroke();
+  fill(255);
+  textFont("Trebuchet MS");
+  textSize(u * 0.3);
+  textAlign(LEFT, CENTER);
+  text(nome, x, yNome);
+  //lunghezza barre
+  let lunghezza = (valore / massimo) * lunghMax;
+  if (valore > 0) lunghezza = max(lunghezza, spessore); //anche se ha un valore bassissimo vedo almeno un pallino
+  //disegni barre
+  fill(colore);
+  rect(x, yBarra - spessore / 2, lunghezza, spessore, spessore / 2);
+}
+
+function disegnaRiquadri()  {
+  const { margine, h } = griglia();
+  const basso = height - margine * 0.5 - h - margine;  
+  const gap = margine * 0.7;                          
+  const alto = height * 0.21;                         
+  const hBox = (basso - alto - 2 * gap) / 3;           
+  const x = width * 0.565;                             
+  const w = width - margine - x;    
+
+  disegnaRiquadro (x,alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp); //riquadro gdp
+  disegnaRiquadro (x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop); //riquadro popolazione
+  disegnaRiquadro (x, alto + 2 * (hBox + gap)	, w, hBox, "Medals", datiDa.medaglie, datiA.medaglie,maxMedaglie); //riquadro medaglie
 
 }
 
@@ -139,6 +218,7 @@ function draw() {
   disegnaBottoni();
 
   disegnaPallini(); 
+  disegnaRiquadri();
 }
 
 function windowResized() {
