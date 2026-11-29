@@ -377,11 +377,11 @@ function disegnaTitolo() {
   let dimensione = h * 0.8;
   textSize(dimensione);
 
-  // se il titolo è troppo lungo per lo spazio a sinistra della colonna di destra, si rimpicciolisce
-  //const spazioMax = width - 2 * margine - w - margine;
-  //const larghezza = textWidth(testoTitolo());
-  //if (larghezza > spazioMax) dimensione *= spazioMax / larghezza;
-  // solo se il titolo esce dallo schermo (nomi di paesi lunghi) si rimpicciolisce per starci tra i due margini
+// se il titolo è troppo lungo per lo spazio a sinistra della colonna di destra, si rimpicciolisce
+//const spazioMax = width - 2 * margine - w - margine;
+// //const larghezza = textWidth(testoTitolo());
+//if (larghezza > spazioMax) dimensione *= spazioMax / larghezza;
+// solo se il titolo esce dallo schermo (nomi di paesi lunghi) si rimpicciolisce per starci tra i due margini
   const larghezzaTitolo = textWidth(testoTitolo());
   if (larghezzaTitolo > width - 2 * margine) dimensione *= (width - 2 * margine) / larghezzaTitolo;
 
@@ -454,7 +454,7 @@ function disegnaTitoloComparison() {
   text(paesi.a, x, centro);
 }
 
-// bottone con la stessa logica degli altri: viola, hover più chiaro, grigio se la comparison inversa non ha dati
+// bottone
 function disegnaBottoneReverse(x, y, w, h) {
   const attivo = anniReverse.length > 0;
   const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
@@ -465,7 +465,7 @@ function disegnaBottoneReverse(x, y, w, h) {
   else fill("#281977");
   rect(x, y, w, h, h / 2);
 
-  // icona: due archi con la punta che girano in senso orario
+  // icona reverse
   const colore = attivo ? 255 : "#7E7E7E";
   const r = h * 0.24;
   for (const inizio of [200, 20]) { // arco in alto e arco in basso

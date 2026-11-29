@@ -12,7 +12,7 @@ const COLORI = {
 
 const BG = "#190A32";
 
-// TEAM
+//team
 const TEAM = [
   { nome: "Maria Giulia\nTumedei", ruolo: "Visual Design and\nData Visualization", disegno: drawArciere },
   { nome: "Vera\nNicoli",          ruolo: "Visual Design",                         disegno: drawTennista },
@@ -31,18 +31,18 @@ async function setup() {
 function draw() {
   background(BG);
 
-  // Estremità e angoli tondi
+  //estremità e angoli tondi
   strokeCap(ROUND);
   strokeJoin(ROUND);
 
   if (!workSans || !fontTitolo) return;
 
-  // da ricorrenti.js
+  //da ricorrenti.js
   disegnaNav();
   disegnaLinkGlobal();
   disegnaTitolo();
 
-  // Spazio occupato dall'header 
+  //pazio occupato dall'header 
   const { margine, h } = griglia();
   const yHeader = margine * 0.5 + h;
 

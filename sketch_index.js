@@ -402,6 +402,7 @@ function disposizione() {
     const hBox = (basso - alto - gap) / 2;
     return {
       r, cx, cy,
+      stretto: false, // NUOVO: dice a disegnaBox che la finestra è larga
       box: [
         { x, y: alto, w, h: hBox },
         { x, y: alto + hBox + gap, w, h: hBox },
@@ -417,6 +418,7 @@ function disposizione() {
     const hBox = (basso - y - gap) / 2;
     return {
       r, cx, cy,
+      stretto: true, // NUOVO: dice a disegnaBox che la finestra è stretta
       box: [
         { x: margine, y, w, h: hBox },
         { x: margine, y: y + hBox + gap, w, h: hBox },
@@ -442,7 +444,7 @@ function disegnaBox(L) {
   const totaleAltezze = altezze[0] + gap + altezze[1];
 
   // adaptive
-  let y = L.stretto ? L.box[0].y : L.cy - totaleAltezze / 2;
+  let y = L.box[0].y;
   const x = L.stretto ? (width - w) / 2 : width - margine - w;
 
   for (let i = 0; i < BOX.length; i++) {
@@ -463,6 +465,10 @@ function disegnaBox(L) {
 
     y += altezze[i] + gap; // il box successivo parte sotto
   }
+//omino
+const basso = height - margine * 0.5 - h - margine;
+const spazioH = basso - y;
+if (spazioH > 0) disegnaOmino(annoScelto, x, y, w, spazioH);
 }
 
 //gestione a capi
@@ -483,4 +489,129 @@ function contaRighe(testo, larghezza, size) {
     }
   }
   return righe;
+}
+
+//colori omini
+const OM_ROSSO = "#FF0051";
+const OM_VERDE = "#00FE93";
+const OM_BLU = "#1600FF";
+const OM_GIALLO = "#F2FF00";
+const OM_BIANCO = "#FFFFFF";
+const ALPHA_OMINO = 150; //traspaeenza
+const SPESSORE = 6; 
+
+//imposto trasparenza
+function colore(hex) {
+  const c = color(hex);
+  c.setAlpha(ALPHA_OMINO);
+  stroke(c);
+  strokeWeight(SPESSORE);
+}
+
+//omino dentro un riquadro per rendere più semplice responsiveness
+function disegnaOmino(anno, x, y, w, h) {
+  const lato = min(w, h);
+  push();
+  translate(x + (w - lato) / 2, y + (h - lato) / 2);
+  scale(lato / 100);
+  strokeCap(ROUND);
+  noFill();
+
+  if (anno === "2008") ominoNuoto();
+  else if (anno === "2012") ominoBasket();
+  else if (anno === "2016") ominoCorsa();
+  else if (anno === "2020") ominoBaseball();
+  else if (anno === "2024") ominoCalcio();
+
+  pop();
+}
+
+//linea dritta
+function tratto(hex, x1, y1, x2, y2) {
+  colore(hex);
+  line(x1, y1, x2, y2);
+}
+
+//linea curva
+function curva(hex, x1, y1, cx, cy, x2, y2) {
+  colore(hex);
+  bezier(
+    x1, y1,
+    x1 + (2 / 3) * (cx - x1), y1 + (2 / 3) * (cy - y1),
+    x2 + (2 / 3) * (cx - x2), y2 + (2 / 3) * (cy - y2),
+    x2, y2
+  );
+}
+
+//semi cerchio
+function arco(hex, x, y, d, a1, a2) {
+  colore(hex);
+  arc(x, y, d, d, a1, a2);
+}
+
+//cerchio
+function anello(hex, x, y, d, spessore) {
+  colore(hex);
+  strokeWeight(spessore);
+  circle(x, y, d);
+}
+
+function testa(x, y) {
+  anello(OM_GIALLO, x, y, 10.5, 5.5);
+}
+
+function ominoNuoto() {
+  //onde
+  arco(OM_VERDE, 21, 77, 30, 0, PI);
+  arco(OM_BLU, 51, 77, 30, 0, PI);
+  arco(OM_ROSSO, 81, 77, 30, 0, PI);
+  tratto(OM_ROSSO, 33, 26, 46, 46);
+  tratto(OM_BIANCO, 23, 47, 46, 47);
+  arco(OM_BLU, 23, 60.5, 27, -HALF_PI, HALF_PI);
+  testa(59, 47);
+}
+
+function ominoBasket() {
+  anello(OM_ROSSO, 74, 11, 12.5, 6.5); // palla
+  curva(OM_VERDE, 48, 37, 30, 37, 26, 51);
+  curva(OM_GIALLO, 48, 37, 65, 38, 73, 26);
+  tratto(OM_ROSSO, 48, 37, 51, 66); // busto
+  curva(OM_BLU, 51, 68, 50, 88, 68, 91);
+  curva(OM_BIANCO, 51, 66, 36, 72, 37, 92);
+  testa(48, 23);
+}
+
+function ominoCorsa() {
+  tratto(OM_BIANCO, 58, 48, 22, 86);
+  arco(OM_ROSSO, 47.5, 47, 21, PI, TWO_PI);
+  arco(OM_VERDE, 68, 48, 21, 0, PI);
+  arco(OM_BLU, 49, 76, 25, 4.03, 7.26);
+  testa(69, 38);
+}
+
+function ominoBaseball() {
+  const giro = radians(-25); //per permettere agli archi di ruotare di 25 gradi
+  anello(OM_GIALLO, 18, 50, 6, 4.5); // pallina
+  tratto(OM_ROSSO, 88, 9, 76, 33); // mazza
+  colore(OM_ROSSO);
+  strokeWeight(3);
+  line(76, 33, 71, 42);
+  tratto(OM_ROSSO, 52, 38, 52, 68); // busto
+  arco(OM_VERDE, 63, 45, 17, PI + giro, TWO_PI + giro); // braccia
+  arco(OM_BLU, 63, 45, 17, 0 + giro, PI + giro);
+  curva(OM_BLU, 52, 68, 37, 73, 37, 95); //gambe
+  curva(OM_VERDE, 52, 68, 67, 75, 67, 95);
+  testa(52, 27);
+  arco(OM_ROSSO, 52, 27, 25, PI + 0.2, TWO_PI - 0.1); // cappellino
+  tratto(OM_ROSSO, 33, 26, 40, 24); // visiera
+}
+
+function ominoCalcio() {
+  anello(OM_GIALLO, 86, 77, 6, 4.5); // pallone
+  tratto(OM_ROSSO, 47, 45, 46, 68); // busto
+  curva(OM_BLU, 47, 43, 33, 38, 28, 53);
+  curva(OM_VERDE, 47, 43, 57, 47, 67, 38);
+  curva(OM_BLU, 46, 68, 47, 87, 28, 92);
+  curva(OM_BIANCO, 46, 68, 67, 65, 74, 80);
+  testa(49, 30);
 }
