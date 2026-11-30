@@ -24,7 +24,7 @@ const COLORI = {
 const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
 const GAP_CENTRO = 0.20; // vuoto in alto e in basso tra i due semicerchi (radianti)
 const GAP_CONTINENTI = 0.03; // spazio tra un continente e l'altro (arco)
-const SOGLIA = 1.5; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
+const SOGLIA = 1.4; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
 
 let tabella;
 let flussi = {};         
