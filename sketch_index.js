@@ -432,20 +432,20 @@ function disegnaBox(L) {
   const BOX = BOX_ANNO[annoScelto]; // i due box dell'edizione selezionata
   const { margine, h } = griglia();
   const size = L.r * 0.05; 
-  const interlinea = size * 1.5;
-  const pad = size * 1.2; // margine interno
-  const gap = margine * 0.7; // spazio tra i due box
-  const w = L.box[0].w * 0.7; //larghezza box
+  const interlinea = size * 1.7;
+  const pad = size ; // margine interno
+  const gap = margine * 1; // spazio tra i due box
+  const w = L.box[0].w * 0.6; //larghezza box
   const tw = w - pad * 2; // larghezza testo
 
   // altezza di ogni box dipendeo testo
   textFont("Trebuchet MS");
   const altezze = BOX.map((b) => contaRighe(b.testo, tw, size) * interlinea + pad * 2);
-  const totaleAltezze = altezze[0] + gap + altezze[1];
 
   // adaptive
-  let y = L.box[0].y;
-  const x = L.stretto ? (width - w) / 2 : width - margine - w;
+  let y = L.box[0].y + h * 1;
+  const x = L.stretto ? (width - w) / 2 : L.box[0].x + margine * 3;
+
 
   for (let i = 0; i < BOX.length; i++) {
     // box
@@ -510,7 +510,7 @@ function colore(hex) {
 
 //omino dentro un riquadro per rendere più semplice responsiveness
 function disegnaOmino(anno, x, y, w, h) {
-  const lato = min(w, h);
+  const lato = min(w, h) * 0.6;
   push();
   translate(x + (w - lato) / 2, y + (h - lato) / 2);
   scale(lato / 100);
