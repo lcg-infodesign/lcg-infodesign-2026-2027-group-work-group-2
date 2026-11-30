@@ -24,7 +24,7 @@ const COLORI = {
 const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
 const GAP_CENTRO = 0.20; // vuoto in alto e in basso tra i due semicerchi (radianti)
 const GAP_CONTINENTI = 0.03; // spazio tra un continente e l'altro (arco)
-const SOGLIA = 1.2; // se la finestra è più stretta di 1.2 volte la sua altezza, il cerchio si centra in alto
+const SOGLIA = 1.5; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
 
 let tabella;
 let flussi = {};         
@@ -434,20 +434,32 @@ function disegnaBox(L) {
   const { margine, h } = griglia();
   const size = L.r * 0.05;
   const interlinea = size * 1.7;
-  const pad = size; // margine interno
+  const pad = size; 
 
-  // in finestra stretta i box sono più stretti e più distanziati
-  const gap = margine * (L.stretto ? 2.5 : 1); // spazio tra i due box
+  // limite inferiore
+  const basso = height - margine * 0.5 - h - margine;
+
+  // in finestra stretta i box sono più stretti e più vicini tra loro
+  const gap = margine * (L.stretto ? 1.2 : 1); // spazio tra i due box
   const w = L.box[0].w * (L.stretto ? 0.5 : 0.6); // larghezza box
-  const tw = w - pad * 2; // larghezza testo
+  const tw = w - pad * 2; 
 
   // altezza di ogni box in base al testo
   textFont("Trebuchet MS");
   const altezze = BOX.map((b) => contaRighe(b.testo, tw, size) * interlinea + pad * 2);
 
-  // adaptive
-  let y = L.box[0].y + h * 1;
-  const x = L.stretto ? (width - w) / 2 : L.box[0].x + margine * 3;
+  let y, x;
+  if (L.stretto) {
+    x = (width - w) / 2;
+    // i box partono subito sotto le etichette del grafico
+    const yIdeale = L.cy + L.r * 1.35;
+    const altezzaTot = altezze[0] + altezze[1] + gap;
+    y = min(yIdeale, basso - altezzaTot);
+    y = max(y, L.cy + L.r * 1.25);
+  } else {
+    x = L.box[0].x + margine * 3;
+    y = L.box[0].y + h * 1;
+  }
 
   for (let i = 0; i < BOX.length; i++) {
     // box
@@ -468,9 +480,8 @@ function disegnaBox(L) {
     y += altezze[i] + gap; // il box successivo parte sotto
   }
 
-  // omino: solo in finestra larga, in finestra stretta sparisce
+  // omino: solo in finestra larga
   if (!L.stretto) {
-    const basso = height - margine * 0.5 - h - margine;
     const spazioH = basso - y;
     if (spazioH > 0) disegnaOmino(annoScelto, x, y, w, spazioH);
   }
