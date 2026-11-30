@@ -452,7 +452,7 @@ function disegnaBox(L) {
     stroke(255);
     strokeWeight(3);
     fill(BG);
-    rect(x, y, w, altezze[i], h * 0.3);
+    rect(x, y, w, altezze[i], min(30, w * 0.06, altezze[i] * 0.2));
 
     // testo
     noStroke();

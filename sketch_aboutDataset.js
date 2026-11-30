@@ -147,7 +147,7 @@ function drawBox(x, y, h, m, titolo, testo) {
   //riquadro
   stroke("#ffffff");
   strokeWeight(3);
-  fill(25, 10, 50, 160);
+  fill("#190A32")
   rect(x, y, m.bw, h, min(30, m.bw * 0.06, h * 0.2)); //min per evitare che angoli diventino troppo arrotondati
 
   //titolo box (se è più largo dello spazio va a capo)

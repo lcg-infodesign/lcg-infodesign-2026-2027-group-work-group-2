@@ -161,7 +161,7 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
   fill(BG);
   stroke(255);
   strokeWeight(3);
-  rect(x, y, w, h, u * 0.3);
+  rect(x, y, w, h, min(30, w * 0.06, h * 0.2));
   //titolo box
   noStroke();
   fill(255);

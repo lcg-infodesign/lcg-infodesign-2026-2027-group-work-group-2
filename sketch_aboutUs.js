@@ -104,35 +104,28 @@ function disegnaPersona(persona, x, y, w, h, scalaOmino) {
 
   // colonna di testo a destra
   const xTesto = x + w * 0.44;
-  const larghezzaRiquadro = w * 0.5;
 
-  // nome in alto
+  // altezze del nome (2 righe) e del ruolo (al massimo 2 righe)
+  const hNome = h * 0.185 * 2;
+  const hRuolo = h * 0.09 * 2;
+  const gapNomeRuolo = h * 0.04; // distanza tra nome e ruolo
+  const yTesto = y + (h - (hNome + gapNomeRuolo + hRuolo)) / 2; // blocco di testo centrato in altezza, come l'omino
+
+  // nome
   fill(255);
   noStroke();
   textFont(workSans);
   textSize(h * 0.145);
   textLeading(h * 0.185); //interlinea
-  textAlign(LEFT, TOP); 
-  text(persona.nome, xTesto, y + h * 0.1);
+  textAlign(LEFT, TOP);
+  text(persona.nome, xTesto, yTesto);
 
-  // riquadro ruolo
-  const yRiquadro = y + h * 0.52;
-  const hRiquadro = h * 0.34;
-
-  noFill();
-  stroke(255);
-  strokeWeight(2);
-  rect(xTesto, yRiquadro, larghezzaRiquadro, hRiquadro, hRiquadro * 0.2);
-
-  // ruolo
-  const padding = h * 0.06; 
-  fill(255);
-  noStroke();
+  // ruolo, subito sotto il nome
   textFont("Trebuchet MS");
   textSize(h * 0.07);
   textLeading(h * 0.09);
   textAlign(LEFT, TOP);
-  text(persona.ruolo, xTesto + padding, yRiquadro + padding);
+  text(persona.ruolo, xTesto, yTesto + hNome + gapNomeRuolo);
 }
 
 //omini
