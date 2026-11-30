@@ -47,7 +47,7 @@ function draw() {
   const yHeader = margine * 0.5 + h;
 
   // Griglia team sotto l'header
-  disegnaTeam(margine, yHeader + margine * 0.8);
+  disegnaTeam(margine, yHeader+ margine*3);
 }
 
 function windowResized() {

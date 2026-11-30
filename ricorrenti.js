@@ -356,6 +356,9 @@ function sottotitolo() {
 
 // titolo completo, "Migration flow Europe to Americas"
 function testoTitolo() {
+  if (fileCorrente() === "aboutUs.html") return "Discover the team"; // us
+  if (fileCorrente() === "aboutDataset.html") return "Discover the dataset"; // dataset
+
   const resto = sottotitolo();
   return resto === "" ? TITOLO_FISSO : TITOLO_FISSO + " " + resto;
 }
