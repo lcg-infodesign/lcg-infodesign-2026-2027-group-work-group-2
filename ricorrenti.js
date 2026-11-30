@@ -314,6 +314,7 @@ const CONTINENTI_TITOLO = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
 let fontTitolo;
 
 const TITOLO_FISSO = "Migration flow"; // prima parte, uguale in tutte le pagine
+const TITOLO_MIN = 28; // dimensione minima del titolo
 const SEPARATORE = " → "; // tra partenza e arrivo (per tornare al trattino: " - ")
 
 // legge dall'indirizzo il flusso cliccato: continent.html?da=Europe&a=Americas
@@ -377,7 +378,7 @@ function disegnaTitolo() {
   const y = margine * 0.5 + h * 1.2; // subito sotto il breadcrumb
 
   textFont(fontTitolo);
-  let dimensione = h * 0.8;
+  let dimensione = max(h * 0.8, TITOLO_MIN); 
   textSize(dimensione);
 
 // se il titolo è troppo lungo per lo spazio a sinistra della colonna di destra, si rimpicciolisce
@@ -423,7 +424,7 @@ function disegnaTitoloComparison() {
   if (anniReverse === null) anniReverse = calcolaAnniReverse(parametri.get("da"), parametri.get("a"));
 
   textFont(fontTitolo);
-  let dimensione = h * 0.8; // come disegnaTitolo
+  let dimensione = max(h * 0.8, TITOLO_MIN);
   let hB = dimensione * 1.1; // altezza bottone
   let wB = hB * 1.35; // larghezza bottone
   let gap = hB * 0.18; // spazio tra nome e bottone

@@ -402,23 +402,24 @@ function disposizione() {
     const hBox = (basso - alto - gap) / 2;
     return {
       r, cx, cy,
-      stretto: false, // NUOVO: dice a disegnaBox che la finestra è larga
+      stretto: false,
       box: [
         { x, y: alto, w, h: hBox },
         { x, y: alto + hBox + gap, w, h: hBox },
       ],
     };
   } else {
-    // finestra stretta: cerchio centrato in alto, box sotto, uno sotto l'altro
+    // finestra stretta: cerchio centrato, box sotto
     const r = min(width * 0.28, (basso - alto) * 0.25);
     const cx = width / 2;
-    const cy = alto + r * 1.3;
+    const spostaGiu = margine * 3; // di quanto scende il grafico 
+    const cy = alto + r * 1.3 + spostaGiu;
     const y = cy + r * 1.3 + gap;
     const w = width - margine * 2;
     const hBox = (basso - y - gap) / 2;
     return {
       r, cx, cy,
-      stretto: true, // NUOVO: dice a disegnaBox che la finestra è stretta
+      stretto: true,
       box: [
         { x: margine, y, w, h: hBox },
         { x: margine, y: y + hBox + gap, w, h: hBox },
@@ -431,21 +432,22 @@ function disposizione() {
 function disegnaBox(L) {
   const BOX = BOX_ANNO[annoScelto]; // i due box dell'edizione selezionata
   const { margine, h } = griglia();
-  const size = L.r * 0.05; 
+  const size = L.r * 0.05;
   const interlinea = size * 1.7;
-  const pad = size ; // margine interno
-  const gap = margine * 1; // spazio tra i due box
-  const w = L.box[0].w * 0.6; //larghezza box
+  const pad = size; // margine interno
+
+  // in finestra stretta i box sono più stretti e più distanziati
+  const gap = margine * (L.stretto ? 2.5 : 1); // spazio tra i due box
+  const w = L.box[0].w * (L.stretto ? 0.5 : 0.6); // larghezza box
   const tw = w - pad * 2; // larghezza testo
 
-  // altezza di ogni box dipendeo testo
+  // altezza di ogni box in base al testo
   textFont("Trebuchet MS");
   const altezze = BOX.map((b) => contaRighe(b.testo, tw, size) * interlinea + pad * 2);
 
   // adaptive
   let y = L.box[0].y + h * 1;
   const x = L.stretto ? (width - w) / 2 : L.box[0].x + margine * 3;
-
 
   for (let i = 0; i < BOX.length; i++) {
     // box
@@ -465,10 +467,13 @@ function disegnaBox(L) {
 
     y += altezze[i] + gap; // il box successivo parte sotto
   }
-//omino
-const basso = height - margine * 0.5 - h - margine;
-const spazioH = basso - y;
-if (spazioH > 0) disegnaOmino(annoScelto, x, y, w, spazioH);
+
+  // omino: solo in finestra larga, in finestra stretta sparisce
+  if (!L.stretto) {
+    const basso = height - margine * 0.5 - h - margine;
+    const spazioH = basso - y;
+    if (spazioH > 0) disegnaOmino(annoScelto, x, y, w, spazioH);
+  }
 }
 
 //gestione a capi
