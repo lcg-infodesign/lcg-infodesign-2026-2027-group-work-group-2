@@ -124,12 +124,12 @@ function disegnaPallini () {
   const RIGHE_MAX = 21;    
   const { margine, h } = griglia();
   const x0 = margine; //partenza da sinistra
-
-  const altezza = (height - h - margine)- height * 0.30;   // spazio fino ai bottoni degli anni
+  const y0 = height * 0.33; //partenza dall'alto
+  const altezza = (height - h - margine)- y0;   // spazio fino ai bottoni degli anni
   const larghezza = width * 0.5;
   const passo = min(larghezza / COLONNE_PALLINI, altezza / RIGHE_MAX);
   const diametro = passo * 0.75;
-  const y0 = height * 0.25; //partenza dall'alto
+  
 
 
   for (let i=0; i < totale; i++) {
@@ -207,6 +207,44 @@ function disegnaRiquadri()  {
 
 }
 
+function disegnaIntestazione() {
+  const { margine, h } = griglia();
+  push();
+  noStroke();
+  textAlign(LEFT, CENTER);
+  let x = margine;
+  const y = height * 0.3;
+  //testo sopra paese...atleti
+  const genitivo = paeseA.endsWith("s") ? "'" : "'s"; //controllo sul genitivo sassone
+  fill(255);
+  textFont(workSans);
+  textSize(h * 0.5);
+  text(paeseA + genitivo + " Athletes", margine, height * 0.24);
+  //numero totale atleti
+  fill(255);
+  textFont(workSans);
+  textSize(h * 0.45);
+  text((totale), x, y);
+  x += textWidth((totale)) + 6; //sposto la coordinata x verso destra 
+  //scritta athleths
+  textFont("Trebuchet MS");
+  textSize(h * 0.3);
+  text("athletes", x, y);
+  x += textWidth("athletes") + h * 0.8; //sposto la coordinata x verso destra 
+  //numero atleti migrati
+  fill(colDa);
+  textFont(workSans);
+  textSize(h * 0.45);
+  text((nMigrati), x, y);
+  x += textWidth((nMigrati)) + 6; //sposto la coordinata x verso destra 
+  //scritta born in 
+  fill(255);
+  textFont("Trebuchet MS");
+  textSize(h * 0.3);
+  text("born in " + paeseDa, x, y);
+  pop();
+}
+
 function draw() {
   background(BG);
   if (!tabella) return;
@@ -218,6 +256,7 @@ function draw() {
   disegnaBottoni();
 
   disegnaPallini(); 
+  disegnaIntestazione(); 
   disegnaRiquadri();
 }
 
