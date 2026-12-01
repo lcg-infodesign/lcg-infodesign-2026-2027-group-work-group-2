@@ -524,3 +524,13 @@ function invertiPaesi() {
     "&a=" + encodeURIComponent(da) +
     "&anno=" + anno;
 }
+
+// opacità ridotta per gli omini decorativi di sfondo (es. pagina About Dataset)
+const OPACITA_SFONDO = 55;
+const COLORI_SFONDO = {
+  Americas: [255, 0, 81, OPACITA_SFONDO],
+  Oceania:  [22, 0, 255, OPACITA_SFONDO],
+  Africa:   [255, 255, 255, OPACITA_SFONDO],
+  Asia:     [242, 255, 0, OPACITA_SFONDO],
+  Europe:   [0, 254, 147, OPACITA_SFONDO],
+};

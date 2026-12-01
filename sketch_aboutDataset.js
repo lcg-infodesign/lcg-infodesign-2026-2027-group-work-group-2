@@ -1,3 +1,27 @@
+let workSans;
+let scrollY = 0;
+
+const BLOCCHI = [
+  {
+    titolo: "About dataset",
+    colOffset: 1.1,
+    testo:
+      "In 2026, Gijsbert Oonk (Professor of Migration, Citizenship, and Identity and Director of Research in History at Erasmus University Rotterdam) created a dataset covering nearly all Olympic athletes since Athens 1896. The database records their birthplace, the nation they represented, the events they competed in, and their national context, aiming to analyze not only who wins, but the conditions that allow athletes to participate and succeed. Contrary to his initial hypothesis of an increase over time, the data shows that the percentage of migrant athletes has remained steady at around 8-12% throughout the history of the Games."
+  },
+  {
+    titolo: "Methodology",
+    colOffset: 3.3,
+    testo:
+      "The dataset's primary source is Olympedia, supplemented by Wikidata, official Olympic Studies Centre records, and LexisNexis newspaper archives to verify data and fill gaps. Limited to the Summer Olympic Games from 2008 onwards, the database was cleaned and standardized by removing irrelevant entries, harmonizing column names, and adding geographical variables such as continents of origin and destination. Finally, extensive cross-referencing resolved inconsistencies, accounted for geopolitical shifts, and ensured comparability across countries and over time."
+  },
+  {
+    titolo: "Knowledge Objectives",
+    colOffset: 1.1,
+    testo:
+      "The major global migration flows show that Europe records both the highest number of departing and arriving athletes, while the vast majority of those migrating to the Americas go specifically to the United States. Although these corridors vary depending on the countries involved, their overall volume remains stable over time. Comparing athletes' countries of birth with the nations they represent highlights key economic and social patterns: only slightly more than half move to a wealthier country, more than half migrate to a less populous nation, and slightly more than half represent a country with fewer historical medals than their birthplace."
+  }
+];
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   workSans = await loadFont("assets/WorkSans-Bold.ttf");
@@ -6,179 +30,232 @@ async function setup() {
 
 function draw() {
   background("#190A32");
-  disegnaBox();
+  push();
+  translate(0, -scrollY);
+
+  disegnaSfondoOmini();
+  const yBottone = gestisciBlocchiTesto(true);
 
   //da ricorrenti.js
   disegnaNav();
   disegnaLinkGlobal();
   disegnaTitolo();
 
-  disegnaBottoneSheet();
+  disegnaBottoneSheet(yBottone);
+
+  pop();
+
+  aggiornaClickConScroll(); //aggiorna le coordinate cliccabili considerando la presenza dello scroll
 }
 
-//tre box con testo
-function disegnaBox() {
-  const { margine, h } = griglia(); //prendo da ricorrenti margine e altezza bottoni
-  const impilati = width < 1000 || width < height; //con finestra stretta i box si mettono uno sotto l'altro
-  const gap = margine * 0.7; //spazio tra box
-  const by = margine * 0.5 + h * 4; //altezza da cui partono box, sotto il titolo della pagina
-  const bh = height - margine * 0.5 - h - margine * 0.8 - by; //spazio per i box, fino a bottone in basso
-
-  //misure che cambiano tra box affiancati e box impilati
-  let bw; //larghezza box
-  let pad; //margine interno tra bordo e contenuto
-  let wt; //larghezza area testo
-  let tt; //larghezza area titolo
-  let sizeT; //titoletto
-  let inter; //interlinea testo
-
-  if (impilati) {
-    bw = width - 2 * margine;
-    pad = min(bw * 0.06, 24); //nei box larghi resta piccolo per lasciare spazio a testo
-    wt = (bw - 3 * pad) * 0.7; //spazio per testo
-    tt = (bw - 3 * pad) * 0.3; //spazio per titolo
-    sizeT = constrain(bh * 0.04, 18, 26); //constrain limita risultato
-    inter = 1.35; //più stretta per fare entrare più righe
-  } else {
-    bw = (width - 2 * margine - 2 * gap) / 3;
-    pad = bw * 0.06;
-    wt = bw - 2 * pad;
-    tt = bw - 2 * pad;
-    sizeT = max(20, bw * 0.07); //mai sotto 20px
-    inter = 1.5;
+function aggiornaClickConScroll() {
+  for (const b of bottoniNav) {
+    b.y -= scrollY;
   }
-  const tw = wt * 0.96; //larghezza per contare righe occupate da testo (con margine di sicurezza)
-
-  const testo1 =
-    "In 2026 Gijsbert Oonk, professor of Migration, Citizenship, and Identity in a Globalizing World, and Director of Research at the Department of History, Erasmus University Rotterdam, compiled a dataset covering nearly every Olympic participant since Athens 1896.\n" +
-    "It records each athlete's birthplace, the nation they represented, and the events they entered, and links this to national context.\n" +
-    "The dataset is designed to ask not only who won, but under what conditions athletes are able to participate, compete, and succeed.\n" +
-    "It builds on 12 years of Oonk's research on sports migration (in the Olympics and the FIFA World Cup). He hypothesized that migration had grown over time, but found the opposite: it has remained steady at roughly 8-12% throughout.";
-
-  const testo2 =
-    "The primary source for the dataset is Olympedia, supplemented by Wikidata, official Olympic Studies Centre records, and newspaper archives accessed through LexisNexis to verify information and fill gaps. The dataset was cleaned and standardized by removing irrelevant columns and records, harmonizing column names, and adding geographical variables, including continents of origin and destination.\n" +
-    "Records were limited to Summer Olympic Games from 2008 onwards. Extensive cross-referencing was also carried out to address inconsistencies, account for geopolitical changes, and ensure comparability across countries and over time.";
-
-  const testo3 =
-    "Our learning objectives are to recognize the main global migration flows, understanding Europe's central role as both the main country of origin and destination, and the United States as the primary destination in the Americas. We also aim to observe how these flows vary between countries while remaining stable in volume over time.\n" +
-    "We also aim to compare country of birth and represented nation in order to identify the economic and social differences between the two countries. In particular, to understand how many people have made this migration and recognize that only slightly more than half of athletes migrate to a wealthier country, while more than half migrate to a less populous country. Finally, to note that slightly more than half of athletes migrate to a country with fewer medals won.";
-
-
-  //se titolo più lungo va a capo il testo parte più in basso
-  textFont(workSans);
-  textSize(sizeT);
-  let righeTitolo;
-
-  if (textWidth("Knowledge Objectives") > tt * 0.96) {
-    righeTitolo = 2;
-  } else {
-    righeTitolo = 1;
-  }
-
-  let zonaT; //spazio sopra il testo occupato dal titolo
-  if (impilati) {
-    zonaT = 0; //il titolo sta a sinistra, non sopra il testo
-  } else {
-    zonaT = sizeT * (1.05 * righeTitolo + 1.15);
-  }
-
-  //dimensione del testo: la più grande che entra in tutti e tre i box
-  let sizeB = 8; //valore di partenza
-  for (let s = min(22, bw * 0.075); s >= 8; s -= 0.5) { //provo dimensioni testo da più grande a più piccola
-    const r1 = contaRighe(testo1, tw, s);
-    const r2 = contaRighe(testo2, tw, s);
-    const r3 = contaRighe(testo3, tw, s);
-
-    let entra;
-    if (impilati) {
-      //tre box uno sotto l'altro: somma altezze deve entrare nello spazio
-      entra = 3 * (2 * pad + zonaT) + (r1 + r2 + r3) * s * inter + 2 * gap <= bh;
-    } else {
-      //tre box affiancati, entra testo più lungo
-      entra = max(r1, r2, r3) * s * inter <= bh - 2 * pad - zonaT;
-    }
-
-    if (entra) { //scelta dimensione più grande, che va bene per tutti e tre
-      sizeB = s;
-      break;
-    }
-  }
-
-  //altezza e posizione dei box
-  const r1 = contaRighe(testo1, tw, sizeB);
-  const r2 = contaRighe(testo2, tw, sizeB);
-  const r3 = contaRighe(testo3, tw, sizeB);
-  const base = (r) => 2 * pad + zonaT + r * sizeB * inter; //altezza che serve a testo di r righe
-
-  const y1 = by;
-  let y2;
-  let y3;
-  let h1;
-  let h2;
-  let h3;
-  let passoX; //di quanto ogni box è spostato a destra rispetto al precedente
-
-  if (impilati) {
-    //ogni box alto quanto il suo testo, spazio che avanza si divide in parti uguali
-    const extra = max(0, (bh - 2 * gap - base(r1) - base(r2) - base(r3)) / 3);
-    h1 = base(r1) + extra;
-    h2 = base(r2) + extra;
-    h3 = base(r3) + extra;
-    y2 = y1 + h1 + gap;
-    y3 = y2 + h2 + gap;
-    passoX = 0;
-  } else {
-    //box affiancati: tutti alti uguale, sulla stessa riga
-    h1 = bh;
-    h2 = bh;
-    h3 = bh;
-    y2 = by;
-    y3 = by;
-    passoX = bw + gap;
-  }
-
-  //misure comuni a tre box
-  const m = { bw, pad, sizeT, zonaT, sizeB, inter, impilati, tt, wt };
-  drawBox(margine, y1, h1, m, "About dataset", testo1);
-  drawBox(margine + passoX, y2, h2, m, "Methodology", testo2);
-  drawBox(margine + 2 * passoX, y3, h3, m, "Knowledge Objectives", testo3);
+  for (const b of bottoniBreadcrumb) {
+    b.y -= scrollY;
+  } //per ogni elemento sottrae scrollY alla rispettiva coordinata verticale
 }
 
-//nel singolo box: x, y e h sono la sua posizione e altezza
-function drawBox(x, y, h, m, titolo, testo) {
-  //riquadro
-  stroke("#ffffff");
-  strokeWeight(3);
-  fill("#190A32")
-  rect(x, y, m.bw, h, min(30, m.bw * 0.06, h * 0.2)); //min per evitare che angoli diventino troppo arrotondati
+function mouseWheel(event) {
+  const { h } = griglia();
+  const yBottone = gestisciBlocchiTesto(false);
+  const contenutoTotale = yBottone + h + 30; //30px di margine sotto al bottone finale per lasciare aria 
+  const maxScroll = max(0, contenutoTotale - windowHeight);
 
-  //titolo box (se è più largo dello spazio va a capo)
+  scrollY = constrain(scrollY + event.delta, 0, maxScroll);
+  return false;
+}
+
+//omini di sfondo
+function disegnaSfondoOmini() {
+  const scalaBase = constrain(min(width, height) / 480, 1.3, 2.4); //controlla scala min e max in base al ridimensionamento della pagina
+  const spessoreTratto = 9;
+
+  push();
+  noFill();
+  strokeCap(ROUND);
+  strokeJoin(ROUND);
+  strokeWeight(spessoreTratto);
+
+  // Nuotatrice 
+  push();
+  translate(width * 0.74, height * 0.16);
+  scale(scalaBase * 2.1);
+  drawNuotatriceSfondo();
+  pop();
+
+  // Corridore 
+  push();
+  translate(width * 0.15, height * 0.44);
+  scale(scalaBase * 2.1);
+  drawCorridoreSfondo();
+  pop();
+
+  // Ballerina 
+  push();
+  translate(width * 0.93, height * 0.80);
+  scale(scalaBase * 2.1);
+  drawBallerinaSfondo();
+  pop();
+
+  // Tennista 
+  push();
+  translate(width * 0.14, height * 1.05);
+  scale(scalaBase * 2.1);
+  drawTennistaSfondo();
+  pop();
+
+  // Ciclista 
+  push();
+  translate(width * 0.68, height * 1.28);
+  scale(scalaBase * 2.1);
+  drawCiclistaSfondo();
+  pop();
+
+  pop();
+}
+
+// Arciere 
+function drawArciereSfondo() {
+  stroke(COLORI_SFONDO.Oceania);
+  ellipse(-15, -55, 16, 16); // testa
+  stroke(COLORI_SFONDO.Asia);
+  line(-15, -35, -15, 10); // busto
+  stroke(COLORI_SFONDO.Africa);
+  line(-32, -20, 22, -20); // bracci
+  stroke(COLORI_SFONDO.Americas);
+  arc(5, -20, 65, 85, -HALF_PI + 0.3, HALF_PI - 0.3); // arco
+  line(-15, 10, -25, 35); // gambe
+  line(-25, 35, -40, 48);
+  stroke(COLORI_SFONDO.Europe);
+  line(-15, 10, 5, 30);
+  line(5, 30, 5, 52);
+}
+
+// Tennista 
+function drawTennistaSfondo() {
+  stroke(COLORI_SFONDO.Oceania);
+  ellipse(-15, -50, 16, 16); // testa
+  stroke(COLORI_SFONDO.Asia);
+  line(-15, -30, -15, 15);  // busto
+  stroke(COLORI_SFONDO.Africa);
+  line(-15, -20, 15, -22); // braccio
+  stroke(COLORI_SFONDO.Americas);
+  line(15, -22, 30, -35);
+  stroke(COLORI_SFONDO.Europe);
+  ellipse(38, -42, 16, 16);  // racchetta
   noStroke();
-  fill(255);
-  textFont(workSans);
-  textSize(m.sizeT);
-  textLeading(m.sizeT * 1.05); //distanza tra righe titolo
-  textWrap(WORD); //se testo non entra, va a capo tra una parola e l'altra
-  if (m.impilati) {
-    textAlign(CENTER, CENTER); //titolo a sinistra, centrato in altezza
-    text(titolo, x + m.pad, y, m.tt, h);
-  } else {
-    textAlign(CENTER, TOP);
-    text(titolo, x + m.pad, y + m.pad, m.tt);
-  }
+  fill(COLORI_SFONDO.Africa);
+  ellipse(20, -70, 11, 11); // pallina
+  noFill();
+  stroke(COLORI_SFONDO.Europe);
+  line(-15, 15, -30, 38);  // gambe
+  line(-30, 38, -32, 60);
+  stroke(COLORI_SFONDO.Americas);
+  line(-15, 15, 2, 42);  
+  line(2, 42, 22, 55);
+}
 
-  //testo del box
-  textFont("Trebuchet MS");
-  textSize(m.sizeB);
-  textLeading(m.sizeB * m.inter);
-  if (m.impilati) {
-    textAlign(LEFT, CENTER); //testo a destra, centrato in altezza
-    text(testo, x + 2 * m.pad + m.tt, y + m.pad, m.wt, h - 2 * m.pad);
-  } else {
-    textAlign(LEFT, TOP);
-    const ty = y + m.pad + m.zonaT; //da dove parte il testo
-    text(testo, x + m.pad, ty, m.wt, y + h - m.pad - ty + m.sizeB * m.inter);
+// Ciclista 
+function drawCiclistaSfondo() {
+  stroke(COLORI_SFONDO.Oceania);
+  ellipse(-42, 25, 42, 42); // ruote
+  stroke(COLORI_SFONDO.Asia);
+  ellipse(32, 25, 42, 42);
+  stroke(COLORI_SFONDO.Oceania);
+  ellipse(35, -35, 16, 16); // testa
+  stroke(COLORI_SFONDO.Africa);
+  line(-25, -22, 15, -22); // busto
+  stroke(COLORI_SFONDO.Asia);
+  line(15, -22, 26, 2); // braccio
+  stroke(COLORI_SFONDO.Europe);
+  line(2, -2, -5, 28); // gamba
+  stroke(COLORI_SFONDO.Americas);
+  line(-25, -22, 2, -2);                 
+}
+
+// Ballerina 
+function drawBallerinaSfondo() {
+  stroke(COLORI_SFONDO.Asia);
+  ellipse(-20, -55, 16, 16); // testa
+  stroke(COLORI_SFONDO.Americas);
+  line(-20, -35, -20, 5); // busto
+  stroke(COLORI_SFONDO.Europe);
+  arc(-20, -45, 65, 45, 0.25, PI - 0.25); // braccia
+  stroke(COLORI_SFONDO.Oceania);
+  line(-20, 5, -18, 55); // gabme
+  stroke(COLORI_SFONDO.Africa);
+  line(-20, 5, 25, -8); 
+}
+
+// Corridore 
+function drawCorridoreSfondo() {
+  stroke(COLORI_SFONDO.Asia);
+  ellipse(5, -45, 16, 16); // testa
+  stroke(COLORI_SFONDO.Americas);
+  arc(-28, -18, 36, 32, PI, TWO_PI); // busto
+  stroke(COLORI_SFONDO.Europe);
+  arc(6, -22, 32, 28, 0, PI); // braccio
+  stroke(COLORI_SFONDO.Africa);
+  line(-10, -22, -62, 32); // gambe
+  stroke(COLORI_SFONDO.Oceania);
+  arc(-23, 18, 36, 38, 4.03, 7.26); 
+}
+
+// Nuotatrice 
+function drawNuotatriceSfondo() {
+  stroke(COLORI_SFONDO.Asia);
+  ellipse(12, -20, 16, 16);  // testa
+  stroke(COLORI_SFONDO.Americas);
+  line(-18, -45, -5, -22); // braccio 
+  stroke(COLORI_SFONDO.Africa);
+  line(-35, -20, -5, -20);// busto
+  stroke(COLORI_SFONDO.Oceania);
+  arc(-35, -5, 30, 30, -HALF_PI, HALF_PI + 0.3); // gambe
+  stroke(COLORI_SFONDO.Europe);
+  arc(-48, 32, 42, 42, 0, PI);  // onde
+  stroke(COLORI_SFONDO.Oceania);
+  arc(-6, 32, 42, 42, 0, PI);             
+  stroke(COLORI_SFONDO.Americas);
+  arc(36, 32, 42, 42, 0, PI);            
+}
+
+///tre blocchi di testo
+function gestisciBlocchiTesto(disegna = true) {
+  const { margine, h } = griglia(); 
+  const col = (width - 2 * margine) / 12; //calcola larghezza di ogni singola colonna, togliendo dal conto i margini
+  const wColonna = width < 850 ? width - 2 * margine : col * 5.8; //se la larghezza è inferiore di 850px usa tutta quella disponibile, altrimenti usa 5.8 colonne
+
+  const sizeT = constrain(width * 0.02, 20, 28);
+  const sizeB = constrain(width * 0.0135, 15, 18);
+  const inter = 1.45;
+  const gap = 60;
+
+  let y = margine * 1.7 + max(h * 0.8, TITOLO_MIN) + gap; //primo blocco di testo sotto l'intestazione
+
+  for (const blocco of BLOCCHI) {
+    const x = width < 850 ? margine : margine + col * blocco.colOffset;
+    const yTesto = y + sizeT * 1.4; //il ciclo disegna e calcola la corrdinata y di ognuno dei tre blocchi di testo
+
+    if (disegna) {
+      noStroke();
+      fill(255);
+      textFont(workSans);
+      textSize(sizeT);
+      textAlign(LEFT, TOP);
+      text(blocco.titolo, x, y);
+
+      textFont("Trebuchet MS");
+      textSize(sizeB);
+      textLeading(sizeB * inter);
+      textWrap(WORD);
+      text(blocco.testo, x, yTesto, wColonna);
+    }
+
+    y = yTesto + contaRighe(blocco.testo, wColonna, sizeB) * sizeB * inter + gap; //aggiorna la coordinata y, sommando l'altezza del paragrafo appena fatto e il gap sottostante, prima di scrivere il nuovo paragrafo
   }
+  return y;
 }
 
 //quante righe occupa un testo
@@ -186,34 +263,32 @@ function contaRighe(testo, larghezza, size) {
   textFont("Trebuchet MS");
   textStyle(NORMAL);
   textSize(size);
-  let righe = 0; //contatore
-  for (const paragrafo of testo.split("\n")) { //testo diviso paragrafi
-    righe++; //ogni paragrafo parte da una riga nuova
-    let riga = ""; //riga che si sta costruendo, variabile vuota che verrà riempita da parole testo
-    for (const parola of paragrafo.split(" ")) { //testo diviso in parole singole
-      let prova = riga;
-      if (riga !== "") { //controlla che riga non sia vuota
-        prova += " "; //aggiunge spazio
-      }
-      prova += parola; //aggiunge parola successiva
-      if (riga !== "" && textWidth(prova) > larghezza) {
-        righe++; //se la parola non entra va a capo
-        riga = parola;
-      } else {
-        riga = prova; //si aggiunge una parola alla volta per verificare che entri nello spazio disponibile
-      }
+  let righe = 1; //contatore
+  let riga = ""; //riga che si sta costruendo, variabile vuota che verrà riempita da parole testo
+  for (const parola of testo.split(" ")) { //testo diviso in parole singole
+    let prova = riga;
+    if (riga !== "") { //controlla che riga non sia vuota
+      prova += " "; //aggiunge spazio
+    }
+    prova += parola; //aggiunge parola successiva
+    if (riga !== "" && textWidth(prova) > larghezza) {
+      righe++; //se la parola non entra va a capo
+      riga = parola;
+    } else {
+      riga = prova; //si aggiunge una parola alla volta per verificare che entri nello spazio disponibile
     }
   }
   return righe;
 }
 
 //bottone in basso link a Google Sheets
-function disegnaBottoneSheet() {
+function disegnaBottoneSheet(yBottone) {
   const { margine, w, h, spazio } = griglia(); //misura griglia bottoni
   const x = margine + 2 * (w + spazio); //colonna centrale della griglia 
-  const y = height - margine * 0.5 - h; //stessa altezza bottoni degli anni
+  const y = yBottone; //sotto l'ultimo blocco alla stessa distanza tra i blocchi
 
-  const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h; //vero se mouse è su bottone
+  const mouseYScorretto = mouseY + scrollY;
+  const sopra = mouseX > x && mouseX < x + w && mouseYScorretto > y && mouseYScorretto < y + h; //vero se mouse è su bottone
 
   noStroke();
   if (sopra) fill("#5c45d2");
