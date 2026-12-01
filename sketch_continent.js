@@ -206,7 +206,7 @@ function draw() {
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(griglia().h * 0.45);
+  textSize(griglia().h * 0.4);
   textAlign(RIGHT, CENTER); // sinistra: il testo finisce vicino alla barra
   text(continenteDa, m.xSx - m.spessore - m.dimTesto * 2, m.yTop - m.dimTesto * 2.5);
   textAlign(LEFT, CENTER); // destra: il testo parte vicino alla barra

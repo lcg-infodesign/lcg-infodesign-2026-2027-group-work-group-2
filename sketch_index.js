@@ -158,7 +158,7 @@ function draw() {
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(h * 0.45);
+  textSize(height * 0.028);
   textAlign(CENTER, CENTER);
 
   push();
@@ -216,8 +216,12 @@ function disegnaArco(lato, u1, u2, r, colore) {
   stroke(colore);
   strokeWeight(r * 0.05);
   strokeCap(ROUND);
-  const accorcia = 0.02; //per far si che con round i rettangoli non sporgano così tanto
+  const accorcia = 0.01; //per far si che con round i rettangoli non sporgano così tanto
   arc(0, 0, r * 2, r * 2, a1 + accorcia, a2 - accorcia);
+}
+
+function dimTesto() {
+  return height * 0.020;
 }
 
 function disegnaEtichetta(lato, u, r, testo) {
@@ -226,7 +230,7 @@ function disegnaEtichetta(lato, u, r, testo) {
   noStroke();
   fill(255);
   textFont("Trebuchet MS");
-  textSize(r * 0.06);
+  textSize(dimTesto());
   textAlign(CENTER, CENTER); //rispetto a text() della stringa successiva
   text(testo, cos(a) * rTesto, sin(a) * rTesto);
 }
@@ -307,7 +311,7 @@ function dentroForma(x, y, punti) {
 
 //riquadro con flusso indicato e il numero di atleti, vicino al mouse
 function disegnaInfo(n) {
-  const dim = min(width, height) * 0.022;
+  const dim = height * 0.02;
   const riga1 = "from " + n.da + " to " + n.a;
   const riga2 = n.valore + " athletes"; 
 
@@ -344,26 +348,47 @@ function disegnaInfo(n) {
 //contenuto dei due box
 const BOX_ANNO = {
   "2008": [
-    { titolo: "Beijing 2008", testo: "In Beijing, intercontinental flows reflect a sharp economic divide, drawing African and post-Soviet talent toward wealthier nations while Chinese-born athletes increasingly represent teams abroad." },
-    { titolo: "Titolo box 2", testo: "Swimming saw the biggest rise in athletes competing outside their birth continent: 44, up from 24 at the previous Games, with scattered routes across Europe, Asia, Africa and the Americas." },
+    { titolo: "Beijing 2008", testo: "In *Beijing*, intercontinental flows highlight economic differences, with African and post-Soviet athletes moving to wealthier countries. *Swimming* saw the biggest rise in athlete migrations." },
   ],
   "2012": [
-    { titolo: "London 2012", testo: "In London, athletic migration mirrors postcolonial ties and fast-tracked naturalizations, with Europe and the Americas acting as major hubs for foreign-born competitors from the Global South." },
-    { titolo: "...", testo: "Basketball saw the biggest rise in athletes competing outside their birth continent: 31, up from 13 at the previous Games. The top route: US-born players representing Nigeria (9 athletes)." },
+    { titolo: "London 2012", testo: "In *London*, athletic flows follow postcolonial ties and rapid naturalizations from the Global South to Europe and the Americas. *Basketball* saw the biggest rise in athlete migrations." },
   ],
   "2016": [
-    { titolo: "Rio de Janeiro 2016", testo: "In Rio, forced displacement reshapes the Olympic map with the debut of the Refugee Olympic Team, highlighting how geopolitical crises drive intercontinental mobility alongside economic" },
-    { titolo: "...", testo: "Athletics saw the biggest rise in athletes competing outside their birth continent: 171, up from 120. Main route: Africa to Asia (Kenya- and Nigeria-born athletes for Bahrain and Turkey)." },
+    { titolo: "Rio de Janeiro 2016", testo: "In *Rio*, the Refugee Olympic Team debuts, showing how geopolitical crises join economic factors in driving athlete mobility. *Athletics* saw the biggest rise in athlete migrations." },
   ],
   "2020": [
-    { titolo: "Tokyo 2020", testo: "In Tokyo, pandemic disruptions slow global movement yet confirm a resilient pattern: intercontinental talent continues to converge on high-GDP delegations while dual-citizenship rosters diversify." },
-    { titolo: "...", testo: "Baseball saw the biggest rise in athletes competing outside their birth continent: 21, after returning to the Games. Of these, 20 were US-born players representing Israel." },
+    { titolo: "Tokyo 2020", testo: "In *Tokyo*, the pandemic slowed overall movement while confirming the continued flow of athletes toward nations with higher GDPs. *Baseball* saw the biggest rise in athlete migrations." },
   ],
   "2024": [
-    { titolo: "Paris 2024", testo: "In Paris, intercontinental migration highlights an increasingly multipolar landscape, where historic hubs in Europe and North America compete with emerging Gulf and Asian nations for global talent." },
-    { titolo: "...", testo: "Football saw the biggest rise in athletes competing outside their birth continent: 49, up from 19. Top routes: France-born players for Mali and Guinea, Spain-born for the Dominican Republic." },
-  ],
+    { titolo: "Paris 2024", testo: "In *Paris*, Europe and North America are no longer the sole hubs, as Gulf and Asian nations increasingly attract foreign-born talent. *Football* saw the biggest rise in athlete migrations." },
+  ]
 };
+// scrive un testo andando a capo; le parole tra *asterischi* sono in grassetto
+function testoConGrassetto(testo, x, y, larghezza, interlinea) {
+  textAlign(LEFT, TOP);
+  const spazio = drawingContext.measureText(" ").width; // in p5 2.x textWidth(" ") dà 0
+  let cx = x;
+  let cy = y;
+  for (const parola of testo.split(" ")) {
+    const pulita = parola.replaceAll("*", "");
+    if (parola.includes("*")) {
+      textStyle(BOLD);
+     stroke(255);// aggiungo contorno per rendelo ancora più spesso
+     strokeWeight(textSize() * 0.05);
+    } else {
+    textStyle(NORMAL);
+    noStroke();
+    }
+    const w = textWidth(pulita);
+    if (cx + w > x + larghezza && cx > x) { // non ci sta: va a capo
+      cx = x;
+      cy += interlinea;
+    }
+    text(pulita, cx, cy);
+    cx += w + spazio;
+  }
+  textStyle(NORMAL); // rimette il testo normale per il resto del disegno
+}
 
 //posizione del cerchio e dei box
 function disposizione() {
@@ -412,7 +437,7 @@ function disposizione() {
 function disegnaBox(L) {
   const BOX = BOX_ANNO[annoScelto]; // i due box dell'edizione selezionata
   const { margine, h } = griglia();
-  const size = L.r * 0.05;
+  const size = dimTesto();
   const interlinea = size * 1.7;
   const pad = size; 
 
@@ -442,11 +467,6 @@ function disegnaBox(L) {
   }
 
   for (let i = 0; i < BOX.length; i++) {
-    // box
-    stroke(255);
-    strokeWeight(3);
-    fill(BG);
-    rect(x, y, w, altezze[i], min(30, w * 0.06, altezze[i] * 0.2));
 
     // testo
     noStroke();
@@ -455,7 +475,7 @@ function disegnaBox(L) {
     textFont("Trebuchet MS");
     textSize(size);
     textLeading(interlinea);
-    text(BOX[i].testo, x + pad, y + pad, tw);
+    testoConGrassetto(BOX[i].testo, x + pad, y + pad, tw, interlinea);
 
     y += altezze[i] + gap; // il box successivo parte sotto
   }

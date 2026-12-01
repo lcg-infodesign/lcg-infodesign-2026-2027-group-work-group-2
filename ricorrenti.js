@@ -46,8 +46,8 @@ function disegnaBottoni() {
   const margine = min(48, width * 0.025);
 
   const disponibile = width - 2 * margine; // spazio utile tra i due margini
-  const w = disponibile * 0.19;  // larghezza bottone relativa alla finestra
-  const h = w / 5.5;  // altezza proporzionale alla larghezza
+  const w = disponibile * 0.18;  // larghezza bottone relativa alla finestra
+  const h = w / 6;  // altezza proporzionale alla larghezza
   // spazio tra i bottoni
   const spazio = (disponibile - ANNI.length * w) / (ANNI.length - 1);
 
@@ -56,7 +56,7 @@ function disegnaBottoni() {
 
   bottoni = [];
   textFont(workSans);
-  textSize(h * 0.45);
+  textSize(height * 0.023);
   textAlign(CENTER, CENTER);
 
   for (const a of ANNI) { //l'anno non l'etichetta
@@ -104,37 +104,32 @@ function griglia() {
 }
 
 function disegnaNav() {
-  const margine = min(48, width * 0.025);
-  const disponibile = width - 2 * margine;
-  const w = disponibile * 0.19;
-  const h = w / 5.5;
-  const spazio = (disponibile - COLONNE * w) / (COLONNE - 1);
-
-  // allineati a destra, sulle ultime due "colonne" dei bottoni degli anni
-  let x = margine + (COLONNE - PAGINE.length) * (w + spazio);
-  const y = margine * 0.5;
+  const { margine, h } = griglia();
+  const y = margine;
+  const dimensione = height * 0.023;
+  const gap = dimensione * 4.5;
 
   bottoniNav = [];
   textFont(workSans);
-  textSize(h * 0.45);
-  textAlign(CENTER, CENTER);
+  textSize(dimensione);
+  textAlign(LEFT, CENTER);
+  noStroke();
 
-  for (const p of PAGINE) {
-    const attiva = window.location.pathname.endsWith(p.link); // sono già su questa pagina?
-    const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
+  // parto dal margine destro e vado verso sinistra
+  let destra = width - margine;
+  for (let i = PAGINE.length - 1; i >= 0; i--) {
+    const p = PAGINE[i];
+    const w = textWidth(p.etichetta); // area cliccabile larga quanto il testo
+    const x = destra - w;
+    const sopra = mouseX > x && mouseX < x + w && mouseY > y - h / 2 && mouseY < y + h / 2;
 
     noStroke();
-    if (attiva) fill(255);
-    else if (sopra) fill("#5c45d2");
-    else fill("#281977");
-    rect(x, y, w, h, h / 2);
-
-    if (attiva) fill("#281977");
+    if (sopra) fill("#5c45d2");
     else fill("#ffffff");
-    text(p.etichetta, x + w / 2, y + h / 2);
+    text(p.etichetta, x, y);
 
-    bottoniNav.push({ link: p.link, x, y, w, h });
-    x += w + spazio;
+    bottoniNav.push({ link: p.link, x, y: y - h / 2, w, h });
+    destra = x - gap; // la voce successiva va a sinistra, dopo il gap
   }
 }
 
@@ -172,7 +167,6 @@ function mousePressed() {
       "&anno=" + annoScelto;
     return;
   }
-  
 
   // bottoni di navigazione
   for (const b of bottoniNav) {
@@ -243,11 +237,10 @@ window.addEventListener("pageshow", () => { //riallinea quando si torna indietro
   aggiornaPercorso(); // aggiorna e ripulisce il percorso anche da cache
 });
 
-function disegnaVoceBreadcrumb(testo, link, x, y, h, dimensione, cliccabile, grigia) { //disegna una voce del breadcrumb e gestisce il click
+function disegnaVoceBreadcrumb(testo, link, x, y, h, dimensione, cliccabile) { //disegna una voce del breadcrumb e gestisce il click
   const sopra = mouseX > x && mouseX < x + textWidth(testo) && mouseY > y - h / 2 && mouseY < y + h / 2; //controlla se il mouse è sopra il testo
 
-  if (grigia) fill(150); //se è la pagina corrente usa il grigio
-  else if (sopra) fill("#5c45d2"); //se c'è il mouse sopra usa il colore hover
+  if (sopra) fill("#5c45d2"); //se c'è il mouse sopra usa il colore hover
   else fill(255); //altrimenti usa il bianco
 
   textSize(dimensione); //imposta la dimensione del carattere
@@ -272,8 +265,8 @@ function disegnaBreadCrumb() {
 
   const { margine, h } = griglia();
   let x = margine;
-  const y = margine * 0.5 + h / 2; //come About
-  const dimensione = h * 0.45; 
+  const y = margine;
+  const dimensione = height * 0.023;
   const gap = dimensione * 0.6; //spazio prima e dopo il >
 
   bottoniBreadcrumb = [];
@@ -286,7 +279,7 @@ function disegnaBreadCrumb() {
     const ultima = i === percorso.length - 1;
 
     if (i > 0) { // per tutte le voci dopo la prima disegna la freccia separatrice
-      fill(ultima ? 150 : 255); // colora la freccia come la voce corrente o precedente
+      fill(255);
       textSize(dimensione); // imposta la dimensione della freccia
       text(">", x, y); // disegna il carattere separatore
       x += textWidth(">") + gap; // sposta x oltre la freccia e lo spazio
@@ -400,7 +393,7 @@ function disegnaTitolo() {
 
   const { margine, h } = griglia();
   const x = margine;
-  const y = margine * 0.5 + h * 1.2; // subito sotto il breadcrumb
+  const y = margine * 1.7;
 
   textFont(fontTitolo);
   let dimensione = max(h * 0.8, TITOLO_MIN);
