@@ -215,8 +215,9 @@ function disegnaArco(lato, u1, u2, r, colore) {
   noFill();
   stroke(colore);
   strokeWeight(r * 0.05);
-  strokeCap(SQUARE);
-  arc(0, 0, r * 2, r * 2, a1, a2);
+  strokeCap(ROUND);
+  const accorcia = 0.02; //per far si che con round i rettangoli non sporgano così tanto
+  arc(0, 0, r * 2, r * 2, a1 + accorcia, a2 - accorcia);
 }
 
 function disegnaEtichetta(lato, u, r, testo) {
@@ -257,21 +258,21 @@ function puntiNastro(u1, u2, v1, v2, r) {
   const passi = 60; // i passi suddividono la curva in un numero di linee rette. più passi = curva più morbida
   const punti = [];
 
-  // 1. arco a sinistra (scende)
+  // arco a sinistra (scende)
   for (let i = 0; i <= passi; i++) {
     punti.push(puntoSulCerchio("sinistra", lerp(u1, u2, i / passi), r));
   }
-  // 2. curva verso destra
+  //curva verso destra
   const inizioCurva = puntoSulCerchio("sinistra", u2, r);
   const fineCurva = puntoSulCerchio("destra", v2, r);
   for (let i = 1; i <= passi; i++) {
     punti.push(puntoBezier(inizioCurva, centro, fineCurva, i / passi));
   }
-  // 3. arco a destra (al contrario: sale)
+  // arco a destra (al contrario: sale)
   for (let i = 1; i <= passi; i++) {
     punti.push(puntoSulCerchio("destra", lerp(v2, v1, i / passi), r));
   }
-  // 4. curva di ritorno verso sinistra
+  //curva di ritorno verso sinistra
   const inizioCurva2 = puntoSulCerchio("destra", v1, r);
   const fineCurva2 = puntoSulCerchio("sinistra", u1, r);
   for (let i = 1; i < passi; i++) {

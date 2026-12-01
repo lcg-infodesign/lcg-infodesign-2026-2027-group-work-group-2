@@ -9,6 +9,15 @@ const COLORI = {
   Asia: "#F2FF00",
   Europe: "#00FE93",
 };
+const OPACITA = 150;
+//colore trasparenti
+const COLORI_OPACITA = {
+  Americas: [255, 0, 81, OPACITA], 
+  Oceania:  [22, 0, 255, OPACITA],
+  Africa:   [255, 255, 255, OPACITA], 
+  Asia:     [242, 255, 0, OPACITA],  
+  Europe:   [0, 254, 147, OPACITA],  
+};
 
 // nomi storici che oggi corrispondono a un altro paese
 const STESSO_PAESE = {

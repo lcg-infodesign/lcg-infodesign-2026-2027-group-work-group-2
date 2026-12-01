@@ -1,13 +1,3 @@
-// Palette (trasparenza)
-const OPACITA = 150;
-const COLORI = {
-  blu:    [0x16, 0x00, 0xFF, OPACITA],
-  giallo: [0xF2, 0xFF, 0x00, OPACITA],
-  verde:  [0x00, 0xFE, 0x93, OPACITA],
-  rosa:   [0xFF, 0x00, 0x51, OPACITA],
-  bianco: [0xFF, 0xFF, 0xFF, OPACITA]
-};
-
 //team
 const TEAM = [
   { nome: "Maria Giulia\nTumedei", ruolo: "Visual Design and\nData Visualization", disegno: drawArciere },
@@ -127,105 +117,105 @@ function disegnaPersona(persona, x, y, w, h, scalaOmino) {
 //omini
 // Arciere (Mary)
 function drawArciere() {
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   ellipse(-15, -55, 16, 16); // testa
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   line(-15, -35, -15, 10); // busto
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-32, -20, 22, -20); // bracci
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   arc(5, -20, 65, 85, -HALF_PI + 0.3, HALF_PI - 0.3); // arco
   line(-15, 10, -25, 35); // gambe
   line(-25, 35, -40, 48);
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   line(-15, 10, 5, 30);
   line(5, 30, 5, 52);
 }
 
 // Tennista (Vera)
 function drawTennista() {
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   ellipse(-15, -50, 16, 16); // testa
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   line(-15, -30, -15, 15);  // busto
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-15, -20, 15, -22); // braccio
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   line(15, -22, 30, -35);
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   ellipse(38, -42, 16, 16);  // racchetta
   noStroke();
-  fill(COLORI.bianco);
+  fill(COLORI_OPACITA.Africa);
   ellipse(20, -70, 11, 11); // pallina
   noFill();
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   line(-15, 15, -30, 38);  // gambe
   line(-30, 38, -32, 60);
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   line(-15, 15, 2, 42);  
   line(2, 42, 22, 55);
 }
 
 // Ciclista (Mati)
 function drawCiclista() {
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   ellipse(-42, 25, 42, 42); // ruote
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   ellipse(32, 25, 42, 42);
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   ellipse(35, -35, 16, 16); // testa
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-25, -22, 15, -22); // busto
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   line(15, -22, 26, 2); // braccio
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   line(2, -2, -5, 28); // gamba
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   line(-25, -22, 2, -2);                 
 }
 
 // Ballerina (Alba)
 function drawBallerina() {
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   ellipse(-20, -55, 16, 16); // testa
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   line(-20, -35, -20, 5); // busto
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   arc(-20, -45, 65, 45, 0.25, PI - 0.25); // braccia
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   line(-20, 5, -18, 55); // gabme
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-20, 5, 25, -8); 
 }
 
 // Corridore (Lavi)
 function drawCorridore() {
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   ellipse(5, -45, 16, 16); // testa
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   arc(-28, -18, 36, 32, PI, TWO_PI); // busto
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   arc(6, -22, 32, 28, 0, PI); // braccio
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-10, -22, -62, 32); // gambe
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   arc(-23, 18, 36, 38, 4.03, 7.26); 
 }
 
 // Nuotatrice (Lu)
 function drawNuotatrice() {
-  stroke(COLORI.giallo);
+  stroke(COLORI_OPACITA.Asia);
   ellipse(12, -20, 16, 16);  // testa
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   line(-18, -45, -5, -22); // braccio 
-  stroke(COLORI.bianco);
+  stroke(COLORI_OPACITA.Africa);
   line(-35, -20, -5, -20);// busto
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   arc(-35, -5, 30, 30, -HALF_PI, HALF_PI + 0.3); // gambe
-  stroke(COLORI.verde);
+  stroke(COLORI_OPACITA.Europe);
   arc(-48, 32, 42, 42, 0, PI);  // onde
-  stroke(COLORI.blu);
+  stroke(COLORI_OPACITA.Oceania);
   arc(-6, 32, 42, 42, 0, PI);             
-  stroke(COLORI.rosa);
+  stroke(COLORI_OPACITA.Americas);
   arc(36, 32, 42, 42, 0, PI);            
 }

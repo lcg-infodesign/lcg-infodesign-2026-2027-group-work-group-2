@@ -290,8 +290,8 @@ function disegnaBarra(lato, seg, nome, m) {
   noStroke();
   //segmenti dei colori del continente
   fill(lato === "sinistra" ? COLORI[continenteDa] : COLORI[continenteA]);
-  if (lato === "sinistra") rect(m.xSx - m.spessore, y1, m.spessore, y2 - y1);
-  else rect(m.xDx, y1, m.spessore, y2 - y1);
+  if (lato === "sinistra") rect(m.xSx - m.spessore, y1 - 3, m.spessore, y2 - y1 + 5, 10);
+  else rect(m.xDx, y1 - 3, m.spessore, y2 - y1 + 5, 10);
   fill(255); // nomi de paesi sono bianchi
 
   // nomi paesi fuori dal rettangolo
