@@ -1,3 +1,25 @@
+const BG = "#190A32";
+const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
+
+//colore di ogni continente
+const COLORI = {
+  Americas: "#FF0051",
+  Oceania: "#1600FF",
+  Africa: "#FFFFFF",
+  Asia: "#F2FF00",
+  Europe: "#00FE93",
+};
+
+// nomi storici che oggi corrispondono a un altro paese
+const STESSO_PAESE = {
+  "Federal Republic of Germany": "Germany",
+  "German Democratic Republic": "Germany",
+  "Bohemia": "Czech Republic",
+  "Unified Team": "Russia",
+  "Soviet Union": "Russia",
+  "Yugoslavia": "Serbia",
+};
+
 const ANNI = [
   { anno: "2008", etichetta: "Beijing 2008" },
   { anno: "2012", etichetta: "London 2012" },
@@ -58,7 +80,7 @@ const PAGINE = [
 ];
 const COLONNE = 5;// stessa griglia dei bottoni degli anni
 let bottoniNav = [];// posizione dei bottoni in alto
-let bottoni = [];// (spostalo qui dallo sketch, vedi sotto)
+let bottoni = [];
 let nastroSopra = null; // il nastro del chord sotto il mouse
 let nastroPaeseSopra = null; // il nastro del sankey (pagina continent) sotto il mouse
 
@@ -118,15 +140,15 @@ function mousePressed() {
     if (b.disattivo) continue; // bottone grigio: il click non fa niente
     if (mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h) {
       annoScelto = b.anno;
-       sessionStorage.setItem("anno", annoScelto); // l'anno scelto vale per tutte le pagine
-      if (typeof aggiornaDati === "function") aggiornaDati(); // solo se la pagina ha aggiornaDati
+       storeItem("anno", annoScelto); // l'anno scelto vale per tutte le pagine
+       aggiornaDati(); 
     }
   }
 
   // click su un nastro del chord apro la pagina di quel flusso
   // encodeURIComponent scrive i nomi in modo sicuro dentro l'indirizzo
   if (nastroSopra) {
-    sessionStorage.setItem("anno", annoScelto); // per ritrovare lo stesso anno tornando indietro
+    storeItem("anno", annoScelto); // per ritrovare lo stesso anno tornando indietro
     window.location.href =
       "continent.html?da=" + encodeURIComponent(nastroSopra.da) + "&a=" + encodeURIComponent(nastroSopra.a) + "&anno=" + annoScelto;
     return;
@@ -134,7 +156,7 @@ function mousePressed() {
    
   // click su un nastro del sankey apro la pagina comparison di quei due paesi
   if (nastroPaeseSopra) {
-    sessionStorage.setItem("anno", annoScelto);
+    storeItem("anno", annoScelto);
     window.location.href =
       "comparison.html?da=" + encodeURIComponent(nastroPaeseSopra.da) +
       "&a=" + encodeURIComponent(nastroPaeseSopra.a) +
@@ -179,7 +201,6 @@ function fileCorrente() {
 
 // ripulisce l'array tenendo solo pagine valide ed escludendo aboutUs e aboutDataset
 function filtraPercorso(lista) {
-  if (!Array.isArray(lista)) return []; // se non è un array ritorna vuoto
   return lista.filter(p => PAGINE_SITO[p] && !PAGINE_ESCLUSE_BREADCRUMB.includes(p)); // rimuove pagine non censite o escluse
 }
 
@@ -196,14 +217,10 @@ function aggiornaPercorso() {
 
   if (PAGINE_ESCLUSE_BREADCRUMB.includes(file)) { //su aboutUs e aboutDataset non compare Introduction
     percorso = []; // azzera il percorso locale
-    return; // non modifica il percorso salvato in sessionStorage
+    return; // non modifica il percorso salvato 
   }
-
-  try {
-    percorso = filtraPercorso(JSON.parse(sessionStorage.getItem("percorso")) || []); //spiegato da Claude per selezionare il percorso
-  } catch (e) {
-    percorso = [];
-  }
+ 
+  percorso = filtraPercorso(getItem("percorso") || []); 
 
   percorso = assicuraIntroductionInTesta(percorso); // assicura che Introduction sia sempre la prima voce
 
@@ -211,12 +228,8 @@ function aggiornaPercorso() {
   if (i !== -1) percorso = percorso.slice(0, i + 1); //pagina già visitata o se torno in dietro, la pagina viene rimossa
   else percorso.push(file); //se è una pagina nuova viene aggiunta in fondo
 
-  try {
-    sessionStorage.setItem("percorso", JSON.stringify(percorso));
-  } catch (e) {}
+  storeItem("percorso", percorso);
 }
-aggiornaPercorso(); //al caricamento della pagina
-
 window.addEventListener("pageshow", () => { //riallinea quando si torna indietro con la freccia del browser
   aggiornaPercorso(); // aggiorna e ripulisce il percorso anche da cache
 });
@@ -313,6 +326,7 @@ function calcolaRigheUniche(t) {
 const CONTINENTI_TITOLO = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
 
 let fontTitolo;
+let WorkSans;
 
 const TITOLO_FISSO = "Migration flow"; // prima parte, uguale in tutte le pagine
 const TITOLO_MIN = 28; // dimensione minima del titolo
@@ -322,8 +336,8 @@ const SEPARATORE = " → "; // tra partenza e arrivo (per tornare al trattino: "
 // restituisce null se manca o se i nomi non sono continenti veri
 function flussoDaIndirizzo() {
  const parametri = getURLParams();
-  const da = decodeURIComponent(parametri.da || "") || sessionStorage.getItem("flussoDa");
-  const a = decodeURIComponent(parametri.a || "") || sessionStorage.getItem("flussoA");
+  const da = decodeURIComponent(parametri.da || "") || getItem("flussoDa");
+  const a = decodeURIComponent(parametri.a || "") || getItem("flussoA");
   if (!CONTINENTI_TITOLO.includes(da) || !CONTINENTI_TITOLO.includes(a)) return null;
   return { da, a };
 }
@@ -349,7 +363,7 @@ function sottotitolo() {
   if (file === "continent.html") {
     const flusso = flussoDaIndirizzo();
     if (!flusso) return ""; // indirizzo senza flusso valido: resta solo "Migration flow"
-    return flusso.da + SEPARATORE + flusso.a; // es. Europe → Americas, anche Europe → Europe
+    return flusso.da + SEPARATORE + flusso.a; // es. Europe to Americas, anche Europe to Europe
   }
 
   if (file === "index.html") return "global overview";
@@ -357,7 +371,7 @@ function sottotitolo() {
   return "";
 }
 
-// titolo completo, "Migration flow Europe → Americas"
+// titolo completo, "Migration flow Europe to Americas"
 function testoTitolo() {
   if (fileCorrente() === "aboutUs.html") return "Discover the team"; // us
   if (fileCorrente() === "aboutDataset.html") return "Discover the dataset"; // dataset
@@ -502,7 +516,7 @@ function invertiPaesi() {
   const da = decodeURIComponent(parametri.da || "");
   const a = decodeURIComponent(parametri.a || "");
   const anno = anniReverse.includes(annoScelto) ? annoScelto : anniReverse[0]; // se l'anno non ha dati, il primo che li ha
-  sessionStorage.setItem("anno", anno);
+  storeItem("anno", anno);
   window.location.href =
     "comparison.html?da=" + encodeURIComponent(a) +
     "&a=" + encodeURIComponent(da) +

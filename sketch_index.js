@@ -1,27 +1,6 @@
-const BG = "#190A32";
-
 // ordine dall'alto verso il basso (uguale su entrambi i lati)
 const CONTINENTI = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
-// nomi storici che oggi corrispondono a un altro paese:
-const STESSO_PAESE = {
-  "Federal Republic of Germany": "Germany",
-  "German Democratic Republic": "Germany",
-  "Bohemia": "Czech Republic",
-  "Unified Team": "Russia",
-  "Soviet Union": "Russia",
-  "Yugoslavia": "Serbia",
-};
 
-//palette
-const COLORI = {
-  Americas: "#FF0051",
-  Oceania: "#1600FF",
-  Africa: "#FFFFFF",
-  Asia: "#F2FF00",
-  Europe: "#00FE93",
-};
-
-const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
 const GAP_CENTRO = 0.20; // vuoto in alto e in basso tra i due semicerchi (radianti)
 const GAP_CONTINENTI = 0.03; // spazio tra un continente e l'altro (arco)
 const SOGLIA = 1.4; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
@@ -43,7 +22,7 @@ async function setup() {
   fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
 
   // se torno qui dalla pagina di un nastro, ritorno all'anno che stavo visualizzando (salvato in ricorrenti.js)
-  const annoSalvato = sessionStorage.getItem("anno");
+  const annoSalvato = getItem("anno");
   if (ANNI.some((a) => a.anno === annoSalvato)) annoScelto = annoSalvato;
 
   aggiornaDati();
@@ -316,9 +295,9 @@ function disegnaNastro(punti, colore, opacita) {
 //da (x, y) tiro una linea orizzontale verso destra e conto quante volte attraversa il contorno. Dispari = sono dentro, pari = sono fuori.
 function dentroForma(x, y, punti) {
   let dentro = false; //parto considerando che sono fuori
-  for (let i = 0, j = punti.length - 1; i < punti.length; j = i++) {
+   for (let i = 0; i < punti.length; i++) {
     const a = punti[i];
-    const b = punti[j]; // j è il punto prima di i: insieme formano un lato del contorno
+    const b = punti[(i + 1) % punti.length]; // j è il punto prima di i: insieme formano un lato del contorno
     const attraversa = (a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x; //se la y di a è > della y del mouse allora y di b deve essere minore
     if (attraversa) dentro = !dentro; //ogni attraversamento ribalta lo stato 
   }

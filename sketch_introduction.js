@@ -1,5 +1,5 @@
 //font
-let montserratAlt; //titolo
+let fontTitolo
 let workSans; //bottoni
 
 //scroll
@@ -210,7 +210,7 @@ function overButton(show) {
 }
 
 //interazione
-function mouseScroll(event) {
+function mouseWheel(event) {
   scrollTarget = constrain(scrollTarget + event.delta / 3000, 0, 1); //rallenta lo scroll
   return false; //blocca lo scroll della pagina
 }

@@ -1,30 +1,9 @@
-const BG = "#190A32";
-const COLORI = {
-  Americas: "#FF0051",
-  Oceania: "#1600FF",
-  Africa: "#FFFFFF",
-  Asia: "#F2FF00",
-  Europe: "#00FE93",
-};
-
-const STESSO_PAESE = {
-  "Federal Republic of Germany": "Germany",
-  "German Democratic Republic": "Germany",
-  "Bohemia": "Czech Republic",
-  "Unified Team": "Russia",
-  "Soviet Union": "Russia",
-  "Yugoslavia": "Serbia",
-};
-
-const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
 const PX_ATLETA = 0.5; // altezza di 1 atleta
 
 
 let scorri = 0; //di quanti pixel scende il grafico con la rotella
 
 let tabella;
-let workSans;
-let montserrat;
 
 let parametri;
 let continenteDa; 
@@ -43,11 +22,11 @@ let nastri = [];
 
 async function setup() {
   parametri = getURLParams();
-  continenteDa = parametri.da || sessionStorage.getItem("flussoDa"); // ecupera il continente di partenza dall'URL (se arrivo dalla pagina comparison) o da sessionStorage (se vado da comparison a continents)
-  continenteA = parametri.a || sessionStorage.getItem("flussoA"); //fa la stessa cosa con il continente di arrivo
+  continenteDa = parametri.da || getItem("flussoDa"); // ecupera il continente di partenza dall'URL (se arrivo dalla pagina comparison) o da sessionStorage (se vado da comparison a continents)
+  continenteA = parametri.a || getItem("flussoA"); //fa la stessa cosa con il continente di arrivo
 
-  if (parametri.da) sessionStorage.setItem("flussoDa", parametri.da); //salva il continente di partenza se passato nell'URL
-  if (parametri.a) sessionStorage.setItem("flussoA", parametri.a); //fa la stessa cosa con quello di arrivo
+  if (parametri.da) storeItem("flussoDa", parametri.da); //salva il continente di partenza se passato nell'URL
+  if (parametri.a) storeItem("flussoA", parametri.a); //fa la stessa cosa con quello di arrivo
 
   createCanvas(windowWidth, windowHeight);
   tabella = await loadTable("assets/olympic.csv", ",", true);
@@ -55,8 +34,8 @@ async function setup() {
   workSans = await loadFont("assets/WorkSans-Bold.ttf");
   fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
 
-  const annoSalvato = parametri.anno || sessionStorage.getItem("anno"); //legge l'anno dall'URL o da sessionStorage
-  if (parametri.anno) sessionStorage.setItem("anno", parametri.anno); //aggiorna l'anno salvato se presente nell'URL
+  const annoSalvato = parametri.anno || getItem("anno"); //legge l'anno dall'URL 
+  if (parametri.anno) storeItem("anno", parametri.anno); //aggiorna l'anno salvato se presente nell'URL
   if (ANNI.some((a) => a.anno === annoSalvato)) annoScelto = annoSalvato;
   
   calcolaAnniDisattivi();
@@ -387,7 +366,7 @@ function dentroForma(x, y, punti) {
 function disegnaInfo(n, m) {
   const dim = min(width, height) * 0.022;
   const riga1 = "from " + n.da + " to " + n.a;
-  const riga2 = n.valore + (n.valore === 1 ? " athlete" : " athletes");
+  const riga2 = n.valore + " athletes";
 
   textFont("Trebuchet MS");
   textSize(dim);

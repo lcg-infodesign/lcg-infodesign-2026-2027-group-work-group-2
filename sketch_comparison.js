@@ -1,24 +1,4 @@
 let tabella;
-let workSans;
-const MIN_ATLETI = 2;
-
-const BG = "#190A32";
-const COLORI = {
-  Americas: "#FF0051",
-  Oceania: "#1600FF",
-  Africa: "#FFFFFF",
-  Asia: "#F2FF00",
-  Europe: "#00FE93",
-};
-
-const STESSO_PAESE = {
-  "Federal Republic of Germany": "Germany",
-  "German Democratic Republic": "Germany",
-  "Bohemia": "Czech Republic",
-  "Unified Team": "Russia",
-  "Soviet Union": "Russia",
-  "Yugoslavia": "Serbia",
-};
 
 let conteggi = {};
 let continenteDi = {};
@@ -145,7 +125,7 @@ function disegnaPallini () {
       c = color(colDa);
     } else {
       c = color(colA);
-      c.setAlpha(80);
+      c.setAlpha(127);
     }
 
     fill(c);

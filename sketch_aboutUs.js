@@ -1,5 +1,3 @@
-let workSans;
-
 // Palette (trasparenza)
 const OPACITA = 150;
 const COLORI = {
@@ -9,8 +7,6 @@ const COLORI = {
   rosa:   [0xFF, 0x00, 0x51, OPACITA],
   bianco: [0xFF, 0xFF, 0xFF, OPACITA]
 };
-
-const BG = "#190A32";
 
 //team
 const TEAM = [
