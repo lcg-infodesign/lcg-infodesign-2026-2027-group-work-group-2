@@ -499,7 +499,7 @@ function disegnaBottoneReverse(x, y, w, h) {
 function invertiPaesi() {
   if (anniReverse.length === 0) return; // nessun dato: non inverte
 
-  const parametri = new URLSearchParams(window.location.search);
+  const parametri = new getURLParams(window.location.search);
   const anno = anniReverse.includes(annoScelto) ? annoScelto : anniReverse[0]; // se l'anno non ha dati, il primo che li ha
   sessionStorage.setItem("anno", anno);
   window.location.href =
