@@ -227,8 +227,8 @@ function gestisciBlocchiTesto(disegna = true) {
   const col = (width - 2 * margine) / 12; //calcola larghezza di ogni singola colonna, togliendo dal conto i margini
   const wColonna = width < 850 ? width - 2 * margine : col * 5.8; //se la larghezza è inferiore di 850px usa tutta quella disponibile, altrimenti usa 5.8 colonne
 
-  const sizeT = constrain(width * 0.02, 20, 28);
-  const sizeB = constrain(width * 0.0135, 15, 18);
+  const sizeT = max(h * 0.52, 20); //proporzionato a h come in ricorrenti.js
+  const sizeB = constrain(height * 0.023, 15, 18); //stessa scala base dei testi di ricorrenti.js
   const inter = 1.45;
   const gap = 60;
 
