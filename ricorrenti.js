@@ -307,6 +307,7 @@ function calcolaRigheUniche(t) {
 
 }
 
+
 //titoli
 //array con i continenti
 const CONTINENTI_TITOLO = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
@@ -320,26 +321,27 @@ const SEPARATORE = " → "; // tra partenza e arrivo (per tornare al trattino: "
 // legge dall'indirizzo il flusso cliccato: continent.html?da=Europe&a=Americas
 // restituisce null se manca o se i nomi non sono continenti veri
 function flussoDaIndirizzo() {
-  const parametri = new URLSearchParams(window.location.search);
-
-  const da = parametri.get("da") || sessionStorage.getItem("flussoDa");//continente di partenza dall'URL, se manca quello salvato da sketch_continent.js
-  const a = parametri.get("a") || sessionStorage.getItem("flussoA");//fa la stessa cosa con il continente di arrivo
+ const parametri = getURLParams();
+  const da = decodeURIComponent(parametri.da || "") || sessionStorage.getItem("flussoDa");
+  const a = decodeURIComponent(parametri.a || "") || sessionStorage.getItem("flussoA");
   if (!CONTINENTI_TITOLO.includes(da) || !CONTINENTI_TITOLO.includes(a)) return null;
   return { da, a };
 }
+
 // legge dall'indirizzo i due paesi cliccati nel sankey: comparison.html?da=Brazil&a=Portugal
 // restituisce null se ne manca uno
 function paesiDaIndirizzo() {
-  const parametri = new URLSearchParams(window.location.search);
-  const da = (parametri.get("da") || "").trim(); // trim toglie gli spazi ai bordi (nel csv c'è "Hong Kong SAR, China ")
-  const a = (parametri.get("a") || "").trim();
+  const parametri = getURLParams();
+  const da = decodeURIComponent(parametri.da || "");
+  const a = decodeURIComponent(parametri.a || "");
   if (da === "" || a === "") return null;
   return { da, a };
 }
+
 // seconda parte del titolo: cambia in base alla pagina e al flusso cliccato
 function sottotitolo() {
   const file = fileCorrente();
- if (file === "comparison.html") {
+  if (file === "comparison.html") {
     const paesi = paesiDaIndirizzo();
     if (!paesi) return ""; // indirizzo senza paesi: resta solo "Migration flow"
     return paesi.da + SEPARATORE + paesi.a; // es. Brazil → Portugal
@@ -352,10 +354,10 @@ function sottotitolo() {
 
   if (file === "index.html") return "global overview";
 
-  return ""; 
+  return "";
 }
 
-// titolo completo, "Migration flow Europe to Americas"
+// titolo completo, "Migration flow Europe → Americas"
 function testoTitolo() {
   if (fileCorrente() === "aboutUs.html") return "Discover the team"; // us
   if (fileCorrente() === "aboutDataset.html") return "Discover the dataset"; // dataset
@@ -367,25 +369,21 @@ function testoTitolo() {
 // disegna il titolo sotto il breadcrumb, allineato al margine sinistro
 function disegnaTitolo() {
   if (!fontTitolo) return; // il font si sta ancora caricando
-   // nella pagina comparison il titolo è "Paese [bottone] Paese"
+  // nella pagina comparison il titolo è "Paese [bottone] Paese"
   if (fileCorrente() === "comparison.html" && paesiDaIndirizzo()) {
     disegnaTitoloComparison();
     return;
   }
 
-  const { margine, w, h } = griglia();
+  const { margine, h } = griglia();
   const x = margine;
   const y = margine * 0.5 + h * 1.2; // subito sotto il breadcrumb
 
   textFont(fontTitolo);
-  let dimensione = max(h * 0.8, TITOLO_MIN); 
+  let dimensione = max(h * 0.8, TITOLO_MIN);
   textSize(dimensione);
 
-// se il titolo è troppo lungo per lo spazio a sinistra della colonna di destra, si rimpicciolisce
-//const spazioMax = width - 2 * margine - w - margine;
-// //const larghezza = textWidth(testoTitolo());
-//if (larghezza > spazioMax) dimensione *= spazioMax / larghezza;
-// solo se il titolo esce dallo schermo (nomi di paesi lunghi) si rimpicciolisce per starci tra i due margini
+  // solo se il titolo esce dallo schermo (nomi di paesi lunghi) si rimpicciolisce per starci tra i due margini
   const larghezzaTitolo = textWidth(testoTitolo());
   if (larghezzaTitolo > width - 2 * margine) dimensione *= (width - 2 * margine) / larghezzaTitolo;
 
@@ -413,15 +411,16 @@ function calcolaAnniReverse(da, a) {
   }
   return ANNI.map((x) => x.anno).filter((anno) => conta[anno] >= MIN_ATLETI);
 }
-//funzioni titolo comparison 
+
+//funzioni titolo comparison
 // titolo "Japan [bottone] United States"
 function disegnaTitoloComparison() {
   const paesi = paesiDaIndirizzo();
   const { margine, h } = griglia();
   const y = margine * 0.5 + h * 1.2; // come disegnaTitolo
 
-  const parametri = new URLSearchParams(window.location.search); // nomi senza trim, uguali al csv
-  if (anniReverse === null) anniReverse = calcolaAnniReverse(parametri.get("da"), parametri.get("a"));
+  const parametri = getURLParams(); 
+  if (anniReverse === null) anniReverse = calcolaAnniReverse(decodeURIComponent(parametri.da || ""), decodeURIComponent(parametri.a || ""));
 
   textFont(fontTitolo);
   let dimensione = max(h * 0.8, TITOLO_MIN);
@@ -499,11 +498,13 @@ function disegnaBottoneReverse(x, y, w, h) {
 function invertiPaesi() {
   if (anniReverse.length === 0) return; // nessun dato: non inverte
 
-  const parametri = new getURLParams(window.location.search);
+  const parametri = getURLParams();
+  const da = decodeURIComponent(parametri.da || "");
+  const a = decodeURIComponent(parametri.a || "");
   const anno = anniReverse.includes(annoScelto) ? annoScelto : anniReverse[0]; // se l'anno non ha dati, il primo che li ha
   sessionStorage.setItem("anno", anno);
   window.location.href =
-    "comparison.html?da=" + encodeURIComponent(parametri.get("a")) +
-    "&a=" + encodeURIComponent(parametri.get("da")) +
+    "comparison.html?da=" + encodeURIComponent(a) +
+    "&a=" + encodeURIComponent(da) +
     "&anno=" + anno;
 }
