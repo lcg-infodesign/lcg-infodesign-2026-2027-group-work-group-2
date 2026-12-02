@@ -40,24 +40,30 @@ const ANNI = [
 let annoScelto = "2008"; //quando apre sito si parte a vedere dati del 2008
 let anniDisattivi = [];
 
+//bottoni edzioni
+const TESTO_BOTTONI_MIN = 14; // il testo dei bottoni degli anni non scende sotto i 14px
+
+// altezza e testo dei bottoni degli anni: seguono la finestra, ma il testo non va sotto 14px
+function misureBottoniAnni() {
+  const { h } = griglia();
+  const size = max(h * 0.45, TESTO_BOTTONI_MIN);
+  return { h: max(h, size / 0.45), size };
+}
 
 function disegnaBottoni() {
-  // margine esterno: 48px a schermo intero, si riduce quando la finestra si stringe
-  const margine = min(48, width * 0.025);
+  const { margine, w, spazio } = griglia(); 
+  const { h, size } = misureBottoniAnni();
 
-  const disponibile = width - 2 * margine; // spazio utile tra i due margini
-  const w = disponibile * 0.18;  // larghezza bottone relativa alla finestra
-  const h = w / 6;  // altezza proporzionale alla larghezza
-  // spazio tra i bottoni
-  const spazio = (disponibile - ANNI.length * w) / (ANNI.length - 1);
-
-  let x = margine; // il primo bottone parte dal margine sinistro
-  const y = height - margine * 0.5 - h; 
+  let x = margine;
+  const y = height - margine * 0.5 - h;
 
   bottoni = [];
   textFont(workSans);
-  textSize(height * 0.023);
+  textSize(size);
   textAlign(CENTER, CENTER);
+
+  // se anche un solo nome non ci sta nel suo bottone, scrivo solo gli anni (uguale per tutti)
+  const soloAnno = ANNI.some((a) => textWidth(a.etichetta) > w - h * 0.6);
 
   for (const a of ANNI) { //l'anno non l'etichetta
     const scelto = a.anno === annoScelto;   // confronto con l'anno
@@ -74,9 +80,9 @@ function disegnaBottoni() {
     if (disattivo) fill("#7E7E7E");
     else if (scelto) fill("#281977");
     else fill(255);
-    text(a.etichetta, x + w / 2, y + h / 2);   // mostro il nome della città
+    text(soloAnno ? a.anno : a.etichetta, x + w / 2, y + h / 2); // nome della città, o solo l'anno se non c'è spazio
 
-     bottoni.push({ anno: a.anno, x, y, w, h, disattivo }); // salvo solo l'anno
+    bottoni.push({ anno: a.anno, x, y, w, h, disattivo }); // salvo solo l'anno
     x += w + spazio;
   }
 }

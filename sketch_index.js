@@ -154,6 +154,9 @@ function draw() {
     disegnaNastro(n.punti, COLORI[n.da], opacita);
   }
 
+  //scritte departure e arrival sempre esterne
+  const dScritte = max(r * 1.5, r * 1.05 + larghezzaEtichette() + dimTesto() * 1.5);
+
   //Departure e Arrival
   noStroke();
   fill(255);
@@ -221,18 +224,28 @@ function disegnaArco(lato, u1, u2, r, colore) {
 }
 
 function dimTesto() {
-  return height * 0.020;
+  return max(height * 0.020, 14); // mai sotto i 14px
 }
 
 function disegnaEtichetta(lato, u, r, testo) {
   const a = angolo(lato, u);
-  const rTesto = r * 1.18; //valore + del raggio, etichetta sta fuori dal cerchio
+  const size = dimTesto();
+  const rTesto = r * 1.05 + size * 0.5; // appena fuori dall'arco (l'arco è spesso r * 0.05)
   noStroke();
   fill(255);
   textFont("Trebuchet MS");
+  textSize(size);
+  textAlign(lato === "destra" ? LEFT : RIGHT, CENTER);
+  const x = cos(a) * rTesto;
+  const y = sin(a) * (rTesto + size * 0.4); // in alto sale, in basso scende: così non tocca l'arco
+  text(testo, x, y);
+}
+
+// larghezza del nome di continente più lungo
+function larghezzaEtichette() {
+  textFont("Trebuchet MS");
   textSize(dimTesto());
-  textAlign(CENTER, CENTER); //rispetto a text() della stringa successiva
-  text(testo, cos(a) * rTesto, sin(a) * rTesto);
+  return max(CONTINENTI.map((c) => textWidth(c)));
 }
 
 function windowResized() {
@@ -345,163 +358,155 @@ function disegnaInfo(n) {
   text(riga2, x + pad, y + pad + dim * 1.4);
 }
 
-//contenuto dei due box
-const BOX_ANNO = {
-  "2008": [
-    { titolo: "Beijing 2008", testo: "In *Beijing*, intercontinental flows highlight economic differences, with African and post-Soviet athletes moving to wealthier countries. *Swimming* saw the biggest rise in athlete migrations." },
-  ],
-  "2012": [
-    { titolo: "London 2012", testo: "In *London*, athletic flows follow postcolonial ties and rapid naturalizations from the Global South to Europe and the Americas. *Basketball* saw the biggest rise in athlete migrations." },
-  ],
-  "2016": [
-    { titolo: "Rio de Janeiro 2016", testo: "In *Rio*, the Refugee Olympic Team debuts, showing how geopolitical crises join economic factors in driving athlete mobility. *Athletics* saw the biggest rise in athlete migrations." },
-  ],
-  "2020": [
-    { titolo: "Tokyo 2020", testo: "In *Tokyo*, the pandemic slowed overall movement while confirming the continued flow of athletes toward nations with higher GDPs. *Baseball* saw the biggest rise in athlete migrations." },
-  ],
-  "2024": [
-    { titolo: "Paris 2024", testo: "In *Paris*, Europe and North America are no longer the sole hubs, as Gulf and Asian nations increasingly attract foreign-born talent. *Football* saw the biggest rise in athlete migrations." },
-  ]
+//testo che varia i ogni edizione: * segnano grassetto
+const TESTI_ANNO = {
+  "2008": "In *Beijing*, intercontinental flows highlight economic differences, with African and post-Soviet athletes moving to wealthier countries. *Swimming* saw the biggest rise in athlete migrations.",
+  "2012": "In *London*, athletic flows follow postcolonial ties and rapid naturalizations from the Global South to Europe and the Americas. *Basketball* saw the biggest rise in athlete migrations.",
+  "2016": "In *Rio*, the Refugee Olympic Team debuts, showing how geopolitical crises join economic factors in driving athlete mobility. *Athletics* saw the biggest rise in athlete migrations.",
+  "2020": "In *Tokyo*, the pandemic slowed overall movement while confirming the continued flow of athletes toward nations with higher GDPs. *Baseball* saw the biggest rise in athlete migrations.",
+  "2024": "In *Paris*, Europe and North America are no longer the sole hubs, as Gulf and Asian nations increasingly attract foreign-born talent. *Football* saw the biggest rise in athlete migrations.",
 };
-// scrive un testo andando a capo; le parole tra *asterischi* sono in grassetto
-function testoConGrassetto(testo, x, y, larghezza, interlinea) {
-  textAlign(LEFT, TOP);
-  const spazio = drawingContext.measureText(" ").width; // in p5 2.x textWidth(" ") dà 0
-  let cx = x;
-  let cy = y;
-  for (const parola of testo.split(" ")) {
-    const pulita = parola.replaceAll("*", "");
-    if (parola.includes("*")) {
-      textStyle(BOLD);
-     stroke(255);// aggiungo contorno per rendelo ancora più spesso
-     strokeWeight(textSize() * 0.05);
-    } else {
-    textStyle(NORMAL);
-    noStroke();
-    }
-    const w = textWidth(pulita);
-    if (cx + w > x + larghezza && cx > x) { // non ci sta: va a capo
-      cx = x;
-      cy += interlinea;
-    }
-    text(pulita, cx, cy);
-    cx += w + spazio;
-  }
-  textStyle(NORMAL); // rimette il testo normale per il resto del disegno
-}
 
-//posizione del cerchio e dei box
+const INTERLINEA_BOX = 1.3; // interlinea del testo del box (in proporzione alla dimensione)
+
+//posizioni oggwtti
 function disposizione() {
-  const { margine, h } = griglia();
+  const { margine, w, h, spazio } = griglia();
+  // i bottoni degli anni occupano 2 colonne ciascuno: la griglia ha 10 colonne
+  const colonna = (w - spazio) / 2;
+  const passo = colonna + spazio; // dall'inizio di una colonna all'inizio della successiva
   const alto = margine * 0.5 + h * 2;
-  const basso = height - margine * 0.5 - h - margine;
-  const gap = margine * 0.7; //spazio tra i due box
+  const basso = height - margine * 0.5 - misureBottoniAnni().h - margine; // sopra i bottoni degli anni
+  const fondo = basso - margine; // il testo finisce qui, sopra i bottoni degli anni
 
   if (width / height >= SOGLIA) {
-    // finestra larga: cerchio a sinistra, box uno sotto l'altro a destra
+    // finestra larga: cerchio a sinistra, testo e omino nelle ultime 3 colonne
     const r = min(width, height) * 0.32;
     const cx = width / 3;
     const cy = height / 1.9;
-    const x = cx + r * 1.5 + h; // i box partono dopo la scritta "Arrival"
-    const w = width - margine - x; // fino al margine destro
-    const hBox = (basso - alto - gap) / 2;
+    // il testo parte dall'ottava colonna, ma mai prima della scritta "Arrival"
+    const x = max(margine + 7 * passo, cx + r * 1.5 + h * 1.5);
     return {
       r, cx, cy,
       stretto: false,
-      box: [
-        { x, y: alto, w, h: hBox },
-        { x, y: alto + hBox + gap, w, h: hBox },
-      ],
+      testo: { x, w: width - margine - x, fondo, limite: alto },
+      // l'omino occupa la stessa altezza del cerchio e può arrivare quasi al bordo destro
+      omino: { x, y: cy - r, w: width - margine * 0.3 - x, h: r * 2 },
     };
-  } else {
-    // finestra stretta: cerchio centrato, box sotto
-    const r = min(width * 0.28, (basso - alto) * 0.25);
+   } else {
+    // finestra stretta il sankey è centrato in verticale
+    const rMax = (width / 2 - margine - larghezzaEtichette() - dimTesto() * 3) / 1.05;
+    const r = min(width * 0.28, (basso - alto) * 0.25, rMax);
     const cx = width / 2;
-    const spostaGiu = margine * 3; // di quanto scende il grafico 
-    const cy = alto + r * 1.3 + spostaGiu;
-    const y = cy + r * 1.3 + gap;
-    const w = width - margine * 2;
-    const hBox = (basso - y - gap) / 2;
+    const wTesto = min(width - margine * 2, dimTesto() * 30); // righe non troppo lunghe
+
+    textFont("Trebuchet MS");
+    textSize(dimTesto());
+    const nRighe = righeDelTesto(TESTI_ANNO[annoScelto], wTesto).length;
+    const hTesto = (nRighe - 1) * dimTesto() * INTERLINEA_BOX + dimTesto();
+
+    const hGrafico = r * 2.6;// cerchio + etichette dei continenti
+    const gapTesto = margine * 2; // spazio fisso tra grafico e testo
+    const inizio = alto + margine * 3; //lascio spazio per il tiolo
+    const libero = fondo - inizio - (hGrafico + gapTesto + hTesto);
+    const y0 = inizio + max(libero / 2, 0);//centro grafico
+
+    const cy = y0 + r * 1.3;
+    const sotto = cy + r * 1.3; // sotto le etichette dei continenti
     return {
       r, cx, cy,
       stretto: true,
-      box: [
-        { x: margine, y, w, h: hBox },
-        { x: margine, y: y + hBox + gap, w, h: hBox },
-      ],
+      testo: { x: (width - wTesto) / 2, w: wTesto, fondo: min(sotto + gapTesto + hTesto, fondo), limite: sotto },
     };
   }
 }
 
-//box
+//omino (dietro) e testo dell'edizione scelta
 function disegnaBox(L) {
-  const BOX = BOX_ANNO[annoScelto]; // i due box dell'edizione selezionata
-  const { margine, h } = griglia();
-  const size = dimTesto();
-  const interlinea = size * 1.7;
-  const pad = size; 
+  const T = L.testo;
+  const size = dimTesto(); // stessa dimensione dei nomi dei continenti
+   const interlinea = size * INTERLINEA_BOX;
 
-  // limite inferiore
-  const basso = height - margine * 0.5 - h - margine;
-
-  // in finestra stretta i box sono più stretti e più vicini tra loro
-  const gap = margine * (L.stretto ? 1.2 : 1); // spazio tra i due box
-  const w = L.box[0].w * (L.stretto ? 0.5 : 0.6); // larghezza box
-  const tw = w - pad * 2; 
-
-  // altezza di ogni box in base al testo
   textFont("Trebuchet MS");
-  const altezze = BOX.map((b) => contaRighe(b.testo, tw, size) * interlinea + pad * 2);
+  textSize(size);
+  const righe = righeDelTesto(TESTI_ANNO[annoScelto], T.w);
 
-  let y, x;
-  if (L.stretto) {
-    x = (width - w) / 2;
-    // i box partono subito sotto le etichette del grafico
-    const yIdeale = L.cy + L.r * 1.35;
-    const altezzaTot = altezze[0] + altezze[1] + gap;
-    y = min(yIdeale, basso - altezzaTot);
-    y = max(y, L.cy + L.r * 1.25);
-  } else {
-    x = L.box[0].x + margine * 3;
-    y = L.box[0].y + h * 1;
+  // allineato in basso: parto da fondo e risalgo di tante righe quante ne servono
+  let y = T.fondo - (righe.length - 1) * interlinea - size;
+  y = max(y, T.limite); // se lo spazio non basta, non salgo sopra il grafico
+
+  // omino solo in finestra larga: sotto la soglia tolgo
+  if (!L.stretto) disegnaOmino(annoScelto, L.omino);
+
+  noStroke();
+  fill(255);
+  textFont("Trebuchet MS");
+  textSize(size);
+  textAlign(LEFT, TOP);
+
+  const spazio = larghezzaSpazio();
+  for (const riga of righe) {
+    let x = T.x;
+    for (const parola of riga) {
+      for (const pezzo of parola) {
+        textStyle(pezzo.bold ? BOLD : NORMAL);
+        text(pezzo.t, x, y);
+        x += textWidth(pezzo.t);
+      }
+      x += spazio;
+    }
+    y += interlinea;
   }
-
-  for (let i = 0; i < BOX.length; i++) {
-
-    // testo
-    noStroke();
-    fill(255);
-    textAlign(LEFT, TOP);
-    textFont("Trebuchet MS");
-    textSize(size);
-    textLeading(interlinea);
-    testoConGrassetto(BOX[i].testo, x + pad, y + pad, tw, interlinea);
-
-    y += altezze[i] + gap; // il box successivo parte sotto
-  }
-
-  // omino: solo in finestra larga
-  if (!L.stretto) {
-    const spazioH = basso - y;
-    if (spazioH > 0) disegnaOmino(annoScelto, x, y, w, spazioH);
-  }
+  textStyle(NORMAL); // rimetto il testo normale per il resto del disegno
 }
 
-//gestione a capi
-function contaRighe(testo, larghezza, size) {
-  textSize(size);
-  let righe = 0;
-  for (const paragrafo of testo.split("\n")) {
-    righe++;
-    let riga = "";
-    for (const parola of paragrafo.split(" ")) {
-      const prova = riga === "" ? parola : riga + " " + parola;
-      if (textWidth(prova) > larghezza && riga !== "") {
-        righe++; // la parola non ci sta: va a capo
-        riga = parola;
-      } else {
-        riga = prova;
-      }
+// in p5 2.x textWidth(" ") dà 0: misuro lo spazio per differenza
+function larghezzaSpazio() {
+  textStyle(NORMAL);
+  return textWidth("a a") - textWidth("aa");
+}
+
+// divide il testo in parole per poter realizzare i bold
+function paroleDelTesto(testo) {
+  const parole = [];
+  let bold = false;
+  let attacca = false; // il pezzo che segue continua l'ultima parola (nessuno spazio in mezzo)
+  for (const pezzo of testo.split("*")) {
+    const nomi = pezzo.split(" ");
+    for (let i = 0; i < nomi.length; i++) {
+      if (nomi[i] === "") continue;
+      if (i === 0 && attacca && parole.length > 0) parole[parole.length - 1].push({ t: nomi[i], bold });
+      else parole.push([{ t: nomi[i], bold }]);
+    }
+    attacca = !pezzo.endsWith(" ");
+    bold = !bold; //ogni asterisco accende o spegne il grassetto
+  }
+  return parole;
+}
+
+function larghezzaParola(parola) {
+  let w = 0;
+  for (const pezzo of parola) {
+    textStyle(pezzo.bold ? BOLD : NORMAL);
+    w += textWidth(pezzo.t);
+  }
+  return w;
+}
+
+//gestione della largheza delle righe
+function righeDelTesto(testo, larghezza) {
+  const spazio = larghezzaSpazio();
+  const righe = [[]];
+  let wRiga = 0;
+  for (const parola of paroleDelTesto(testo)) {
+    const w = larghezzaParola(parola);
+    const riga = righe[righe.length - 1];
+    if (riga.length > 0 && wRiga + spazio + w > larghezza) {
+      righe.push([parola]); // non ci sta: va a capo
+      wRiga = w;
+    } else {
+      wRiga += (riga.length > 0 ? spazio : 0) + w;
+      riga.push(parola);
     }
   }
   return righe;
@@ -513,10 +518,19 @@ const OM_VERDE = "#00FE93";
 const OM_BLU = "#1600FF";
 const OM_GIALLO = "#F2FF00";
 const OM_BIANCO = "#FFFFFF";
-const ALPHA_OMINO = 150; //traspaeenza
-const SPESSORE = 6; 
+const ALPHA_OMINO = 70;
+const SPESSORE = 6;
 
-//imposto trasparenza
+//li disegno dentro una box
+const OMINI = {
+  "2008": { disegna: ominoNuoto, box: [-46, -36, 47, 36] },
+  "2012": { disegna: ominoBasket, box: [-30, -46, 30, 47] },
+  "2016": { disegna: ominoCorsa, box: [-31, -30, 31, 31] },
+  "2020": { disegna: ominoBaseball, box: [-33, -51, 32, 52] },
+  "2024": { disegna: ominoCalcio, box: [-33, -37, 33, 37] },
+};
+
+//imposto colore e trasparenza
 function colore(hex) {
   const c = color(hex);
   c.setAlpha(ALPHA_OMINO);
@@ -524,21 +538,19 @@ function colore(hex) {
   strokeWeight(SPESSORE);
 }
 
-//omino dentro un riquadro per rendere più semplice responsiveness
-function disegnaOmino(anno, x, y, w, h) {
-  const lato = min(w, h) * 0.6;
+//omino più grande possibile dentro l'area
+function disegnaOmino(anno, area) {
+  const om = OMINI[anno];
+  if (!om || area.w <= 0 || area.h <= 0) return;
+  const [x1, y1, x2, y2] = om.box;
+  const s = min(area.w / (x2 - x1), area.h / (y2 - y1));
   push();
-  translate(x + (w - lato) / 2, y + (h - lato) / 2);
-  scale(lato / 100);
+  translate(area.x + area.w / 2, area.y + area.h / 2);
+  scale(s);
+  translate(-(x1 + x2) / 2, -(y1 + y2) / 2); // centro del disegno al centro dell'area
   strokeCap(ROUND);
   noFill();
-
-  if (anno === "2008") ominoNuoto();
-  else if (anno === "2012") ominoBasket();
-  else if (anno === "2016") ominoCorsa();
-  else if (anno === "2020") ominoBaseball();
-  else if (anno === "2024") ominoCalcio();
-
+  om.disegna();
   pop();
 }
 
@@ -548,7 +560,7 @@ function tratto(hex, x1, y1, x2, y2) {
   line(x1, y1, x2, y2);
 }
 
-//linea curva
+//linea curva con bezier
 function curva(hex, x1, y1, cx, cy, x2, y2) {
   colore(hex);
   bezier(
@@ -559,13 +571,13 @@ function curva(hex, x1, y1, cx, cy, x2, y2) {
   );
 }
 
-//semi cerchio
+//arco di cerchio
 function arco(hex, x, y, d, a1, a2) {
   colore(hex);
   arc(x, y, d, d, a1, a2);
 }
 
-//cerchio
+//cerchio vuoto
 function anello(hex, x, y, d, spessore) {
   colore(hex);
   strokeWeight(spessore);
@@ -573,61 +585,55 @@ function anello(hex, x, y, d, spessore) {
 }
 
 function testa(x, y) {
-  anello(OM_GIALLO, x, y, 10.5, 5.5);
+  anello(OM_GIALLO, x, y, 10.5, 6);
 }
 
 function ominoNuoto() {
-  //onde
-  arco(OM_VERDE, 21, 77, 30, 0, PI);
-  arco(OM_BLU, 51, 77, 30, 0, PI);
-  arco(OM_ROSSO, 81, 77, 30, 0, PI);
-  tratto(OM_ROSSO, 33, 26, 46, 46);
-  tratto(OM_BIANCO, 23, 47, 46, 47);
-  arco(OM_BLU, 23, 60.5, 27, -HALF_PI, HALF_PI);
-  testa(59, 47);
+  arco(OM_VERDE, -28.3, 18.3, 29.3, 0, PI); // onde
+  arco(OM_BLU, 0, 18.7, 29.3, 0, PI);
+  arco(OM_ROSSO, 29, 19, 29.3, 0, PI);
+  tratto(OM_BIANCO, -26, -11.3, -2.7, -11.3); // braccio
+  arco(OM_BLU, -27.3, 1.3, 25.3, -HALF_PI, HALF_PI); // corpo
+  tratto(OM_ROSSO, -16.7, -33, -2.7, -11.3); // braccio alzato
+  testa(9.3, -11.7);
 }
 
 function ominoBasket() {
-  anello(OM_ROSSO, 74, 11, 12.5, 6.5); // palla
-  curva(OM_VERDE, 48, 37, 30, 37, 26, 51);
-  curva(OM_GIALLO, 48, 37, 65, 38, 73, 26);
-  tratto(OM_ROSSO, 48, 37, 51, 66); // busto
-  curva(OM_BLU, 51, 68, 50, 88, 68, 91);
-  curva(OM_BIANCO, 51, 66, 36, 72, 37, 92);
-  testa(48, 23);
+  tratto(OM_ROSSO, -4.4, -10.6, -2.4, 17.2); // busto
+  curva(OM_BLU, -2.4, 17.2, -2.4, 41.1, 14.2, 41.7); // gambe
+  curva(OM_BIANCO, -2.4, 17.2, -16.3, 26.7, -16.7, 43.3);
+  curva(OM_GIALLO, -4.4, -10.6, 11.4, -10.6, 18.7, -21.3); // braccia
+  curva(OM_VERDE, -4.4, -10.6, -15.2, -13.3, -26.6, 2.4);
+  testa(-4.9, -25.3);
+  anello(OM_ROSSO, 20.4, -36.2, 11.7, 6.7); // palla
 }
 
 function ominoCorsa() {
-  tratto(OM_BIANCO, 58, 48, 22, 86);
-  arco(OM_ROSSO, 47.5, 47, 21, PI, TWO_PI);
-  arco(OM_VERDE, 68, 48, 21, 0, PI);
-  arco(OM_BLU, 49, 76, 25, 4.03, 7.26);
-  testa(69, 38);
+  tratto(OM_BIANCO, -7.7, -10.9, 28.1, 25.2);
+  arco(OM_VERDE, -18, -13.2, 21.6, 0.21, 2.7); // braccio
+  arco(OM_ROSSO, 1.8, -7.8, 22.9, PI + 0.39, TWO_PI - 0.42); // braccio
+  arco(OM_BLU, -0.2, 16.6, 29.8, 2.33, 5.2); // gamba
+  testa(-18, -21.5);
 }
 
 function ominoBaseball() {
-  const giro = radians(-25); //per permettere agli archi di ruotare di 25 gradi
-  anello(OM_GIALLO, 18, 50, 6, 4.5); // pallina
-  tratto(OM_ROSSO, 88, 9, 76, 33); // mazza
-  colore(OM_ROSSO);
-  strokeWeight(3);
-  line(76, 33, 71, 42);
-  tratto(OM_ROSSO, 52, 38, 52, 68); // busto
-  arco(OM_VERDE, 63, 45, 17, PI + giro, TWO_PI + giro); // braccia
-  arco(OM_BLU, 63, 45, 17, 0 + giro, PI + giro);
-  curva(OM_BLU, 52, 68, 37, 73, 37, 95); //gambe
-  curva(OM_VERDE, 52, 68, 67, 75, 67, 95);
-  testa(52, 27);
-  arco(OM_ROSSO, 52, 27, 25, PI + 0.2, TWO_PI - 0.1); // cappellino
-  tratto(OM_ROSSO, 33, 26, 40, 24); // visiera
+  tratto(OM_ROSSO, 3.3, -11.1, 14.4, 9.25); // busto
+  tratto(OM_ROSSO, 14.4, 9.25, -3.8, 28.25); 
+  tratto(OM_ROSSO, -3.8, 28.25, 1.4, 48.6); 
+  curva(OM_BLU, -22.6, -18.1, -8.9, -1.5, 3.3, -11.1); // braccia
+  curva(OM_VERDE, 13.9, 9.25, 6.75, 28, 28.3, 44); // gamba
+  tratto(OM_ROSSO, -17.1, -26.2, -0.9, -47.8); // mazza
+  tratto(OM_ROSSO, -29.6, -10.7, -27.7, -12.9); // mano
+  testa(-2.6, -23.8);
+  anello(OM_VERDE, -23.3, -41.6, 6.1, 3.1); // pallina
 }
 
 function ominoCalcio() {
-  anello(OM_GIALLO, 86, 77, 6, 4.5); // pallone
-  tratto(OM_ROSSO, 47, 45, 46, 68); // busto
-  curva(OM_BLU, 47, 43, 33, 38, 28, 53);
-  curva(OM_VERDE, 47, 43, 57, 47, 67, 38);
-  curva(OM_BLU, 46, 68, 47, 87, 28, 92);
-  curva(OM_BIANCO, 46, 68, 67, 65, 74, 80);
-  testa(49, 30);
+  tratto(OM_ROSSO, -11.4, -15.3, -11.7, 8.6); // busto
+  curva(OM_BLU, -11.4, -15.3, -21.2, -17.6, -29.5, -5.9); // braccia
+  curva(OM_VERDE, -11.4, -15.3, -1.2, -11.4, 8.8, -20.3);
+  curva(OM_BLU, -11.7, 8.6, -12.8, 30.8, -29.5, 33.6); //gambe
+  curva(OM_BIANCO, -11.7, 8.6, 8.8, 7.4, 16.1, 20.2);
+  testa(-9.5, -27.9);
+  anello(OM_GIALLO, 26.8, 18, 5.9, 4.6); // pallone
 }
