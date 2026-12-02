@@ -62,11 +62,11 @@ function disegnaBottoni() {
   textSize(size);
   textAlign(CENTER, CENTER);
 
-  // se anche un solo nome non ci sta nel suo bottone, scrivo solo gli anni (uguale per tutti)
+  // se anche un solo nome non ci sta nel suo bottone, scrivo solo anno edizione
   const soloAnno = ANNI.some((a) => textWidth(a.etichetta) > w - h * 0.6);
 
-  for (const a of ANNI) { //l'anno non l'etichetta
-    const scelto = a.anno === annoScelto;   // confronto con l'anno
+  for (const a of ANNI) {
+    const scelto = a.anno === annoScelto;
     const disattivo = anniDisattivi.includes(a.anno);
     const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
 
@@ -86,7 +86,6 @@ function disegnaBottoni() {
     x += w + spazio;
   }
 }
-
 
 // pagine raggiungibili dai bottoni in alto
 const PAGINE = [
