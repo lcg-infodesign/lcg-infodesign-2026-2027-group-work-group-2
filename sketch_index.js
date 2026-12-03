@@ -154,24 +154,21 @@ function draw() {
     disegnaNastro(n.punti, COLORI[n.da], opacita);
   }
 
-  //scritte departure e arrival sempre esterne
-  const dScritte = max(r * 1.5, r * 1.05 + larghezzaEtichette() + dimTesto() * 1.5);
-
   //Departure e Arrival
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(height * 0.028);
+  textSize(dimScritte());
   textAlign(CENTER, CENTER);
 
   push();
-  translate(-r * 1.5, 0);
+  translate(-L.dScritte, 0);
   rotate(-HALF_PI);
   text("Departure", 0, 0);
   pop();
 
   push();
-  translate(r * 1.5, 0);
+  translate(L.dScritte, 0);
   rotate(HALF_PI);
   text("Arrival", 0, 0);
   pop();
@@ -224,7 +221,7 @@ function disegnaArco(lato, u1, u2, r, colore) {
 }
 
 function dimTesto() {
-  return max(height * 0.020, 14); // mai sotto i 14px
+  return max(height * 0.020, 15); // mai sotto i 15px
 }
 
 function disegnaEtichetta(lato, u, r, testo) {
@@ -246,6 +243,20 @@ function larghezzaEtichette() {
   textFont("Trebuchet MS");
   textSize(dimTesto());
   return max(CONTINENTI.map((c) => textWidth(c)));
+}
+// grandezza di "Departure" e "Arrival"
+function dimScritte() {
+  return height * 0.028;
+}
+
+// spazio occupato di lato al cerchio, oltre il raggio: nomi dei continenti + margine fisso + scritta Departure/Arrival 
+function ingombroLaterale() {
+  return dimTesto() * 0.5 + larghezzaEtichette() + dimTesto() * 1.5 + dimScritte() * 1.2;
+}
+
+// distanza dal centro del cerchio al centro di "Departure"/"Arrival"
+function distanzaScritte(r) {
+  return r * 1.05 + ingombroLaterale() - dimScritte() * 0.6;
 }
 
 function windowResized() {
@@ -376,18 +387,20 @@ function disposizione() {
   const colonna = (w - spazio) / 2;
   const passo = colonna + spazio; // dall'inizio di una colonna all'inizio della successiva
   const alto = margine * 0.5 + h * 2;
-  const basso = height - margine * 0.5 - misureBottoniAnni().h - margine; // sopra i bottoni degli anni
+  const basso = height - margine * 0.5 - margine * 2; // sopra i bottoni degli anni
   const fondo = basso - margine; // il testo finisce qui, sopra i bottoni degli anni
 
   if (width / height >= SOGLIA) {
-    // finestra larga: cerchio a sinistra, testo e omino nelle ultime 3 colonne
-    const r = min(width, height) * 0.32;
     const cx = width / 3;
     const cy = height / 1.9;
+    // il cerchio si rimpicciolisce
+    const rMax = (cx - margine - ingombroLaterale()) / 1.05;
+    const r = max(min(min(width, height) * 0.32, rMax), 20);
+    const dScritte = distanzaScritte(r);
     // il testo parte dall'ottava colonna, ma mai prima della scritta "Arrival"
-    const x = max(margine + 7 * passo, cx + r * 1.5 + h * 1.5);
+    const x = max(margine + 7 * passo, cx + dScritte + dimScritte() * 0.6 + margine);
     return {
-      r, cx, cy,
+      r, cx, cy, dScritte,
       stretto: false,
       testo: { x, w: width - margine - x, fondo, limite: alto },
       // l'omino occupa la stessa altezza del cerchio e può arrivare quasi al bordo destro
@@ -395,9 +408,10 @@ function disposizione() {
     };
    } else {
     // finestra stretta il sankey è centrato in verticale
-    const rMax = (width / 2 - margine - larghezzaEtichette() - dimTesto() * 3) / 1.05;
-    const r = min(width * 0.28, (basso - alto) * 0.25, rMax);
     const cx = width / 2;
+    const rMax = (cx - margine - ingombroLaterale()) / 1.05;
+    const r = max(min(width * 0.28, (basso - alto) * 0.25, rMax), 20);
+    const dScritte = distanzaScritte(r);
     const wTesto = min(width - margine * 2, dimTesto() * 30); // righe non troppo lunghe
 
     textFont("Trebuchet MS");
@@ -414,7 +428,7 @@ function disposizione() {
     const cy = y0 + r * 1.3;
     const sotto = cy + r * 1.3; // sotto le etichette dei continenti
     return {
-      r, cx, cy,
+      r, cx, cy, dScritte,
       stretto: true,
       testo: { x: (width - wTesto) / 2, w: wTesto, fondo: min(sotto + gapTesto + hTesto, fondo), limite: sotto },
     };

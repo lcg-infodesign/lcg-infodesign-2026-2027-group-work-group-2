@@ -40,26 +40,17 @@ const ANNI = [
 let annoScelto = "2008"; //quando apre sito si parte a vedere dati del 2008
 let anniDisattivi = [];
 
-//bottoni edzioni
-const TESTO_BOTTONI_MIN = 14; // il testo dei bottoni degli anni non scende sotto i 14px
-
-// altezza e testo dei bottoni degli anni: seguono la finestra, ma il testo non va sotto 14px
-function misureBottoniAnni() {
-  const { h } = griglia();
-  const size = max(h * 0.45, TESTO_BOTTONI_MIN);
-  return { h: max(h, size / 0.45), size };
-}
 
 function disegnaBottoni() {
+  const { h } = griglia();
   const { margine, w, spazio } = griglia(); 
-  const { h, size } = misureBottoniAnni();
 
   let x = margine;
   const y = height - margine * 0.5 - h;
 
   bottoni = [];
   textFont(workSans);
-  textSize(size);
+  textSize(20);
   textAlign(CENTER, CENTER);
 
   // se anche un solo nome non ci sta nel suo bottone, scrivo solo anno edizione
@@ -100,7 +91,7 @@ let nastroPaeseSopra = null; // il nastro del sankey (pagina continent) sotto il
 
 // misure comuni a tutti i bottoni, ricalcolate a ogni frame
 function griglia() {
-  const margine = min(48, width * 0.025);
+  const margine = 48;
   const disponibile = width - 2 * margine;
   const w = disponibile * 0.19;
   const h = w / 5.5;
@@ -111,12 +102,11 @@ function griglia() {
 function disegnaNav() {
   const { margine, h } = griglia();
   const y = margine;
-  const dimensione = height * 0.023;
-  const gap = dimensione * 4.5;
+  const gap = width * 0.05;
 
   bottoniNav = [];
   textFont(workSans);
-  textSize(dimensione);
+  textSize(20);
   textAlign(LEFT, CENTER);
   noStroke();
 
@@ -242,13 +232,13 @@ window.addEventListener("pageshow", () => { //riallinea quando si torna indietro
   aggiornaPercorso(); // aggiorna e ripulisce il percorso anche da cache
 });
 
-function disegnaVoceBreadcrumb(testo, link, x, y, h, dimensione, cliccabile) { //disegna una voce del breadcrumb e gestisce il click
+function disegnaVoceBreadcrumb(testo, link, x, y, h, cliccabile) { //disegna una voce del breadcrumb e gestisce il click
   const sopra = mouseX > x && mouseX < x + textWidth(testo) && mouseY > y - h / 2 && mouseY < y + h / 2; //controlla se il mouse è sopra il testo
 
   if (sopra) fill("#5c45d2"); //se c'è il mouse sopra usa il colore hover
   else fill(255); //altrimenti usa il bianco
 
-  textSize(dimensione); //imposta la dimensione del carattere
+  textSize(20); //imposta la dimensione del carattere
   text(testo, x, y); //disegna la stringa nella posizione indicata
 
   if (cliccabile) { //registra l'area cliccabile solo se la voce può aprire una pagina
@@ -261,7 +251,12 @@ function disegnaVoceBreadcrumb(testo, link, x, y, h, dimensione, cliccabile) { /
 function disegnaBreadCrumb() {
   const file = fileCorrente(); // egge la pagina aperta
 
-  if (PAGINE_ESCLUSE_BREADCRUMB.includes(file)) { //in aboutUs e aboutDataset viene mostrato sempre e solo Global
+  if (PAGINE_ESCLUSE_BREADCRUMB.includes(file)) { //in aboutUs e aboutDataset viene mostrato sempre e solo global
+    disegnaLinkGlobal(); //disegna il link verso Index
+    return; //esce prima di disegnare il breadcrumb
+  }
+
+  if (windowWidth < 1000 || windowHeight < 400){
     disegnaLinkGlobal(); //disegna il link verso Index
     return; //esce prima di disegnare il breadcrumb
   }
@@ -285,12 +280,12 @@ function disegnaBreadCrumb() {
 
     if (i > 0) { // per tutte le voci dopo la prima disegna la freccia separatrice
       fill(255);
-      textSize(dimensione); // imposta la dimensione della freccia
+      textSize(20); // imposta la dimensione della freccia
       text(">", x, y); // disegna il carattere separatore
       x += textWidth(">") + gap; // sposta x oltre la freccia e lo spazio
     }
 
-    const wNome = disegnaVoceBreadcrumb(nome, percorso[i], x, y, h, dimensione, !ultima, ultima); // disegna il nome della pagina e ottiene la larghezza
+    const wNome = disegnaVoceBreadcrumb(nome, percorso[i], x, y, h, !ultima, ultima); // disegna il nome della pagina e ottiene la larghezza
     x += wNome + gap; // spazio prima della voce successiva
   }
 }
@@ -298,8 +293,7 @@ function disegnaBreadCrumb() {
 function disegnaLinkGlobal() {
   const { margine, h } = griglia();
   let x = margine;
-  const y = margine * 0.5 + h / 2; //come About
-  const dimensione = h * 0.45;
+  const y = margine;
   const nome = "Global";
 
   bottoniBreadcrumb = [];
@@ -307,7 +301,7 @@ function disegnaLinkGlobal() {
   textAlign(LEFT, CENTER);
   noStroke();
 
-  disegnaVoceBreadcrumb(nome, "index.html", x, y, h, dimensione, true, false); //disegna Global sempre cliccabile e bianco
+  disegnaVoceBreadcrumb(nome, "index.html", x, y, h, true, false); //disegna Global sempre cliccabile e bianco
 }
 
 let righeUniche = [];

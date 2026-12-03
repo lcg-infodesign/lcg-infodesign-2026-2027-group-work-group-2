@@ -227,8 +227,6 @@ function gestisciBlocchiTesto(disegna = true) {
   const col = (width - 2 * margine) / 12; //calcola larghezza di ogni singola colonna, togliendo dal conto i margini
   const wColonna = width < 850 ? width - 2 * margine : col * 5.8; //se la larghezza è inferiore di 850px usa tutta quella disponibile, altrimenti usa 5.8 colonne
 
-  const sizeT = max(h * 0.52, 20); //proporzionato a h come in ricorrenti.js
-  const sizeB = constrain(height * 0.023, 15, 18); //stessa scala base dei testi di ricorrenti.js
   const inter = 1.45;
   const gap = 60;
 
@@ -236,24 +234,24 @@ function gestisciBlocchiTesto(disegna = true) {
 
   for (const blocco of BLOCCHI) {
     const x = width < 850 ? margine : margine + col * blocco.colOffset;
-    const yTesto = y + sizeT * 1.4; //il ciclo disegna e calcola la corrdinata y di ognuno dei tre blocchi di testo
+    const yTesto = y + 24 * 1.4; //il ciclo disegna e calcola la corrdinata y di ognuno dei tre blocchi di testo
 
     if (disegna) {
       noStroke();
       fill(255);
       textFont(workSans);
-      textSize(sizeT);
+      textSize(24);
       textAlign(LEFT, TOP);
       text(blocco.titolo, x, y);
 
       textFont("Trebuchet MS");
-      textSize(sizeB);
-      textLeading(sizeB * inter);
+      textSize(20);
+      textLeading(20 * inter);
       textWrap(WORD);
       text(blocco.testo, x, yTesto, wColonna);
     }
 
-    y = yTesto + contaRighe(blocco.testo, wColonna, sizeB) * sizeB * inter + gap; //aggiorna la coordinata y, sommando l'altezza del paragrafo appena fatto e il gap sottostante, prima di scrivere il nuovo paragrafo
+    y = yTesto + contaRighe(blocco.testo, wColonna, 20) * 20 * inter + gap; //aggiorna la coordinata y, sommando l'altezza del paragrafo appena fatto e il gap sottostante, prima di scrivere il nuovo paragrafo
   }
   return y;
 }
@@ -297,9 +295,12 @@ function disegnaBottoneSheet(yBottone) {
 
   fill("#ffffff");
   textFont(workSans);
-  textSize(h * 0.45);
+  textSize(20);
   textAlign(CENTER, CENTER);
-  text("Discover the dataset", x + w / 2, y + h / 2);
+  // se "Discover the dataset" non ci sta nel bottone, scrivo solo "Dataset"
+  const lungo = "Discover the dataset"; 
+  const ciSta = textWidth(lungo) < w - h * 0.6;
+  text(ciSta ? lungo : "Dataset", x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più faccio vedre solo "Datase"
 
   //click gestito da mousePressed di ricorrenti.js
   bottoniNav.push({ link: "https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing", x, y, w, h });
