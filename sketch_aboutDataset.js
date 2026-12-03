@@ -60,16 +60,21 @@ function aggiornaClickConScroll() {
 function mouseWheel(event) {
   const { h } = griglia();
   const yBottone = gestisciBlocchiTesto(false);
-  const contenutoTotale = yBottone + h + 30; //30px di margine sotto al bottone finale per lasciare aria 
+  const contenutoTotale = yBottone + h + 30; //30px di margine sotto al bottone finale per lasciare aria
   const maxScroll = max(0, contenutoTotale - windowHeight);
 
   scrollY = constrain(scrollY + event.delta, 0, maxScroll);
   return false;
 }
 
+function altezzaSfondo() {
+  return max(width * 1.35, 1400); //spazio variabile dove disporre gli omini
+}
+
 //omini di sfondo
 function disegnaSfondoOmini() {
-  const scalaBase = constrain(min(width, height) / 480, 1.3, 2.4); //controlla scala min e max in base al ridimensionamento della pagina
+  const hSf = altezzaSfondo();
+  const scalaBase = constrain(width / 900, 1.3, 2.4); //scala legata alla larghezza, non a min(width, height)
   const spessoreTratto = 9;
 
   push();
@@ -78,45 +83,45 @@ function disegnaSfondoOmini() {
   strokeJoin(ROUND);
   strokeWeight(spessoreTratto);
 
-  // Nuotatrice 
+  // Nuotatrice
   push();
-  translate(width * 0.74, height * 0.16);
-  scale(scalaBase * 2.1);
+  translate(width * 0.74, hSf * 0.12);
+  scale(scalaBase * 2.5); 
   drawNuotatriceSfondo();
   pop();
 
-  // Corridore 
+  // Corridore
   push();
-  translate(width * 0.15, height * 0.44);
-  scale(scalaBase * 2.1);
+  translate(width * 0.2, hSf * 0.4);
+  scale(scalaBase * 2.5);
   drawCorridoreSfondo();
   pop();
 
-  // Ballerina 
+  // Ballerina
   push();
-  translate(width * 0.93, height * 0.80);
-  scale(scalaBase * 2.1);
+  translate(width * 0.86, hSf * 0.56);
+  scale(scalaBase * 2.5);
   drawBallerinaSfondo();
   pop();
 
-  // Tennista 
+  // Tennista
   push();
-  translate(width * 0.14, height * 1.05);
-  scale(scalaBase * 2.1);
+  translate(width * 0.24, hSf * 0.75);
+  scale(scalaBase * 2.5);
   drawTennistaSfondo();
   pop();
 
-  // Ciclista 
+  // Ciclista
   push();
-  translate(width * 0.68, height * 1.28);
-  scale(scalaBase * 2.1);
+  translate(width * 0.68, hSf * 1);
+  scale(scalaBase * 2.5);
   drawCiclistaSfondo();
   pop();
 
   pop();
 }
 
-// Arciere 
+// Arciere
 function drawArciereSfondo() {
   stroke(COLORI_SFONDO.Oceania);
   ellipse(-15, -55, 16, 16); // testa
@@ -133,7 +138,7 @@ function drawArciereSfondo() {
   line(5, 30, 5, 52);
 }
 
-// Tennista 
+// Tennista
 function drawTennistaSfondo() {
   stroke(COLORI_SFONDO.Oceania);
   ellipse(-15, -50, 16, 16); // testa
@@ -153,11 +158,11 @@ function drawTennistaSfondo() {
   line(-15, 15, -30, 38);  // gambe
   line(-30, 38, -32, 60);
   stroke(COLORI_SFONDO.Americas);
-  line(-15, 15, 2, 42);  
+  line(-15, 15, 2, 42);
   line(2, 42, 22, 55);
 }
 
-// Ciclista 
+// Ciclista
 function drawCiclistaSfondo() {
   stroke(COLORI_SFONDO.Oceania);
   ellipse(-42, 25, 42, 42); // ruote
@@ -172,10 +177,10 @@ function drawCiclistaSfondo() {
   stroke(COLORI_SFONDO.Europe);
   line(2, -2, -5, 28); // gamba
   stroke(COLORI_SFONDO.Americas);
-  line(-25, -22, 2, -2);                 
+  line(-25, -22, 2, -2);
 }
 
-// Ballerina 
+// Ballerina
 function drawBallerinaSfondo() {
   stroke(COLORI_SFONDO.Asia);
   ellipse(-20, -55, 16, 16); // testa
@@ -184,12 +189,12 @@ function drawBallerinaSfondo() {
   stroke(COLORI_SFONDO.Europe);
   arc(-20, -45, 65, 45, 0.25, PI - 0.25); // braccia
   stroke(COLORI_SFONDO.Oceania);
-  line(-20, 5, -18, 55); // gabme
+  line(-20, 5, -18, 55); // gambe
   stroke(COLORI_SFONDO.Africa);
-  line(-20, 5, 25, -8); 
+  line(-20, 5, 25, -8);
 }
 
-// Corridore 
+// Corridore
 function drawCorridoreSfondo() {
   stroke(COLORI_SFONDO.Asia);
   ellipse(5, -45, 16, 16); // testa
@@ -200,30 +205,30 @@ function drawCorridoreSfondo() {
   stroke(COLORI_SFONDO.Africa);
   line(-10, -22, -62, 32); // gambe
   stroke(COLORI_SFONDO.Oceania);
-  arc(-23, 18, 36, 38, 4.03, 7.26); 
+  arc(-23, 18, 36, 38, 4.03, 7.26);
 }
 
-// Nuotatrice 
+// Nuotatrice
 function drawNuotatriceSfondo() {
   stroke(COLORI_SFONDO.Asia);
   ellipse(12, -20, 16, 16);  // testa
   stroke(COLORI_SFONDO.Americas);
-  line(-18, -45, -5, -22); // braccio 
+  line(-18, -45, -5, -22); // braccio
   stroke(COLORI_SFONDO.Africa);
-  line(-35, -20, -5, -20);// busto
+  line(-35, -20, -5, -20); // busto
   stroke(COLORI_SFONDO.Oceania);
   arc(-35, -5, 30, 30, -HALF_PI, HALF_PI + 0.3); // gambe
   stroke(COLORI_SFONDO.Europe);
   arc(-48, 32, 42, 42, 0, PI);  // onde
   stroke(COLORI_SFONDO.Oceania);
-  arc(-6, 32, 42, 42, 0, PI);             
+  arc(-6, 32, 42, 42, 0, PI);
   stroke(COLORI_SFONDO.Americas);
-  arc(36, 32, 42, 42, 0, PI);            
+  arc(36, 32, 42, 42, 0, PI);
 }
 
 ///tre blocchi di testo
 function gestisciBlocchiTesto(disegna = true) {
-  const { margine, h } = griglia(); 
+  const { margine, h } = griglia();
   const col = (width - 2 * margine) / 12; //calcola larghezza di ogni singola colonna, togliendo dal conto i margini
   const wColonna = width < 850 ? width - 2 * margine : col * 5.8; //se la larghezza è inferiore di 850px usa tutta quella disponibile, altrimenti usa 5.8 colonne
 
@@ -282,7 +287,7 @@ function contaRighe(testo, larghezza, size) {
 //bottone in basso link a Google Sheets
 function disegnaBottoneSheet(yBottone) {
   const { margine, w, h, spazio } = griglia(); //misura griglia bottoni
-  const x = margine + 2 * (w + spazio); //colonna centrale della griglia 
+  const x = margine + 2 * (w + spazio); //colonna centrale della griglia
   const y = yBottone; //sotto l'ultimo blocco alla stessa distanza tra i blocchi
 
   const mouseYScorretto = mouseY + scrollY;
@@ -298,12 +303,12 @@ function disegnaBottoneSheet(yBottone) {
   textSize(20);
   textAlign(CENTER, CENTER);
   // se "Discover the dataset" non ci sta nel bottone, scrivo solo "Dataset"
-  const lungo = "Discover the dataset"; 
+  const lungo = "Discover the dataset";
   const ciSta = textWidth(lungo) < w - h * 0.6;
-  text(ciSta ? lungo : "Dataset", x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più faccio vedre solo "Datase"
+  text(ciSta ? lungo : "Dataset", x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più faccio vedere solo "Dataset"
 
   //click gestito da mousePressed di ricorrenti.js
-  bottoniNav.push({ link: "https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing", x, y, w, h });
+  bottoniNav.push({ link: "[docs.google.com](https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing)", x, y, w, h });
 }
 
 function windowResized() {
