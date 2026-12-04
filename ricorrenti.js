@@ -99,9 +99,10 @@ function griglia() {
   return { margine, w, h, spazio };
 }
 
-// schermo troppo piccolo in verticale 
+// schermo troppo piccolo
 const PAGINE_CON_CONTROLLO_ALTEZZA = ["index.html", "continent.html"];
-const ALTEZZA_MIN_RAPPORTO = 0.36; // altezza / larghezza
+const ALTEZZA_MIN_RAPPORTO = 0.36; // altezza minima / larghezza
+const LARGHEZZA_MIN = 900;
 
 function altezzaMinima() {
   return windowWidth * ALTEZZA_MIN_RAPPORTO;
@@ -109,13 +110,13 @@ function altezzaMinima() {
 
 function schermoTroppoPiccolo() {
   if (!PAGINE_CON_CONTROLLO_ALTEZZA.includes(fileCorrente())) return false;
-  return windowHeight < altezzaMinima();
+  return windowWidth < LARGHEZZA_MIN || windowHeight < altezzaMinima();
 }
 
-// se VERA grafici e bottoni non vengono disegnati 
+// i grafici e i bottoni degli anni non vengono disegnati e non sono cliccabili
 function gestisciSchermoPiccolo() {
   if (!schermoTroppoPiccolo()) return false;
-  if (typeof workSans === "undefined" || !workSans) return true; // font in caricamento
+  if (typeof workSans === "undefined" || !workSans) return true; 
 
   // grafici non cliccabili
   bottoni = [];
@@ -123,25 +124,23 @@ function gestisciSchermoPiccolo() {
   nastroPaeseSopra = null;
   cursor(ARROW);
 
-  // nav e breadcrumb restano, così si può comunque cambiare pagina
+  // nav e breadcrumb restano
   disegnaNav();
   disegnaBreadCrumb();
 
+  // messaggio al centro
   const titolo = "Screen too small";
-  const sotto = "Please increase the height of your window to view the charts.";
-  let dim = constrain(width * 0.03, 18, 40);
+  const sotto = "Please enlarge your window to view the charts.";
   noStroke();
   fill(255);
   textFont(workSans);
   textAlign(CENTER, CENTER);
 
   textSize(20);
-  text(titolo, width / 2, height / 2 - dim * 0.8);
+  text(titolo, width / 2, height / 2 - 16);
 
   textSize(18);
-  const maxL = width - 2 * griglia().margine;
-  fill(255);
-  text(sotto, width / 2, height / 2 + dim * 0.4);
+  text(sotto, width / 2, height / 2 + 12);
   return true;
 }
 
