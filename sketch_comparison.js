@@ -192,8 +192,8 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
   textAlign(LEFT, CENTER);
   text(titolo, x + w * 0.05, y + h * 0.17);
 
-  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
-  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.75, paeseA, valA, massimo, colA, unita);//per paese di arrivo
+  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
+  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
 }
 
 //mette per gdp il puntino delle migliaia dopo 3 cifre a partire da destra 
@@ -277,7 +277,7 @@ function disegnaRiquadri()  {
   strokeWeight(0.5);
   for (let i = 0; i < 2; i++) {
     const yLinea = alto + (i + 1) * (hBox + gap) - gap * 0.5 + 9;
-    line(x + w * 0.05, yLinea, x + w * 0.95, yLinea);
+    line(x + w * 0.05, yLinea, x + w, yLinea);
   }
   pop();
 }
