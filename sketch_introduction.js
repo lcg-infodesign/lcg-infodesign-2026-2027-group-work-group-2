@@ -47,12 +47,16 @@ function draw() {
   }
 }
 
+function cambiaPagina(direzione) {
+  scrollTarget = constrain(round(scrollPos) + direzione,0,2);
+}
+
 //titolo: dimensione e posizione (anche per disporre paragrafi)
 function titleSize(shrink) {
-  let size = max(lerp(width * 0.07, width * 0.05, shrink), 48); //mai sotto 48px
+  let size = max(lerp(width * 0.045, width * 0.045, shrink), 48);
   textFont(fontTitolo);
   textSize(size);
-  size *= min(1, (width * 0.9) / textWidth("Sport Migration?")); //se non ci sta in larghezza, si riduce
+  size *= min(1, (width * 0.9) / textWidth("Olympic athletes migrate?"));
   return size;
 }
 
@@ -71,11 +75,11 @@ function drawTitle(shrink) {
   fill(255, alpha);
   textAlign(CENTER, BASELINE);
 
-  // seconda riga
-  text("Sport Migration?", width / 2, cy + size * 0.95);
+  //seconda riga
+  text("Olympic athletes migrate?", width / 2, cy + size * 0.55);
 
   // prima riga
-  text("What is Olympic", width / 2, cy - size * 0.2);
+  text("Can you guess how many", width / 2, cy - size * 0.55);
 }
 
 //paragrafi centrati in un punto dello spazio tra titolo e bottone
@@ -211,23 +215,30 @@ function overButton(show) {
 
 //interazione
 function mouseWheel(event) {
-  scrollTarget = constrain(scrollTarget + event.delta / 3000, 0, 1); //rallenta lo scroll
-  return false; //blocca lo scroll della pagina
+  if (event.delta > 0) {
+    cambiaPagina(1);
+  }
+  return false;
 }
 
 function mousePressed() {
-  //bottoni di navigazione
-  for (const b of bottoniNav) {
-    if (mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h) {
-      window.location.href = b.link; //apre la pagina
-    }
+  //freccia: passa alla schermata successiva
+  if (overArrow(showArrow)) {
+    cambiaPagina(1);
   }
 
-  // freccia
-  if (overArrow(showArrow)) scrollTarget = 1; //scorre fino alla fine
+  //bottone apre link 
+  for (const b of bottoniNav) {
+    if (
+      mouseX > b.x && mouseX < b.x + b.w &&
+      mouseY > b.y && mouseY < b.y + b.h
+    ) {
+      window.location.href = b.link;
+    }
+  }
 }
 
 //ridurre la finestra
  function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
-} 
+}
