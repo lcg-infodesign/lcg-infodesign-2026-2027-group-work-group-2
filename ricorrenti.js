@@ -102,7 +102,8 @@ function griglia() {
 // schermo troppo piccolo
 const PAGINE_CON_CONTROLLO_ALTEZZA = ["index.html", "continent.html"];
 const ALTEZZA_MIN_RAPPORTO = 0.36; // altezza minima / larghezza
-const LARGHEZZA_MIN = 900;
+const LARGHEZZA_MIN = 800;
+const ALTEZZA_MIN = 600;
 
 function altezzaMinima() {
   return windowWidth * ALTEZZA_MIN_RAPPORTO;
@@ -110,7 +111,7 @@ function altezzaMinima() {
 
 function schermoTroppoPiccolo() {
   if (!PAGINE_CON_CONTROLLO_ALTEZZA.includes(fileCorrente())) return false;
-  return windowWidth < LARGHEZZA_MIN || windowHeight < altezzaMinima();
+  return windowWidth < LARGHEZZA_MIN || windowHeight < ALTEZZA_MIN || windowHeight < altezzaMinima();
 }
 
 // i grafici e i bottoni degli anni non vengono disegnati e non sono cliccabili
