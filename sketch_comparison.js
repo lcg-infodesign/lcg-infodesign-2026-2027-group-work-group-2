@@ -137,11 +137,6 @@ function disegnaPallini () {
 
 function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
   const u = griglia().h;
-  //contorno box
-  fill(BG);
-  stroke(255);
-  strokeWeight(3);
-  rect(x, y, w, h, min(30, w * 0.06, h * 0.2));
   //titolo box
   noStroke();
   fill(255);
@@ -150,8 +145,8 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
   textAlign(LEFT, CENTER);
   text(titolo, x + w * 0.05, y + h * 0.17);
 
-  disegnaRiga(x + w * 0.05, y + h * 0.37, y + h * 0.52, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa); //per paese di partenza
-  disegnaRiga(x + w * 0.05, y + h * 0.66, y + h * 0.81, h * 0.10, w * 0.75, paeseA, valA, massimo, colA); //per paese di arrivo
+  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa); //per paese di partenza
+  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.75, paeseA, valA, massimo, colA);//per paese di arrivo
 }
 
 function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo, colore) {
@@ -178,13 +173,22 @@ function disegnaRiquadri()  {
   const gap = margine * 0.7;                          
   const alto = height * 0.21;                         
   const hBox = (basso - alto - 2 * gap) / 3;           
-  const x = width * 0.565;                             
-  const w = width - margine - x;    
+  const x = width * 0.44;                             
+  const w = width - margine - x;     
 
   disegnaRiquadro (x,alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp); //riquadro gdp
   disegnaRiquadro (x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop); //riquadro popolazione
   disegnaRiquadro (x, alto + 2 * (hBox + gap)	, w, hBox, "Medals", datiDa.medaglie, datiA.medaglie,maxMedaglie); //riquadro medaglie
 
+  //linee divisorie
+  push();
+  stroke(255);
+  strokeWeight(0.5);
+  for (let i = 0; i < 2; i++) {
+    const yLinea = alto + (i + 1) * (hBox + gap) - gap * 0.5 + 9;
+    line(x + w * 0.05, yLinea, x + w * 0.95, yLinea);
+  }
+  pop();
 }
 
 function disegnaIntestazione() {
