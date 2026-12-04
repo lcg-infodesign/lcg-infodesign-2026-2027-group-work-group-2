@@ -9,6 +9,25 @@ let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
 
+//dizionario per la formattazione dei numeri delle barre con le relative unità di misura
+const FORMATI = {
+  gdp: {
+    formatta: (valore) => ({
+      testo: migliaia(String(round(valore))),
+      unita: "$"
+    })
+  },
+  pop: {
+    formatta: (valore) => formattaPopolazione(valore)
+  },
+  medaglie: {
+    formatta: (valore) => ({
+      testo: String(round(valore)),
+      unita: "medals"
+    })
+  }
+};
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   tabella = await loadTable("assets/olympic.csv", ",", true);
@@ -135,7 +154,35 @@ function disegnaPallini () {
 
 }
 
-function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
+function decimaliConVirgola(numero, divisore) {
+  const arrotondato = round((numero / divisore) * 10) / 10;
+  return String(arrotondato).replace(".", ",");
+}
+
+//assegno alla popolazione un'unità di misura diversa in base alla cifra 
+function formattaPopolazione(valore) {
+  if (valore >= 1000000000) {
+    return {
+      testo: decimaliConVirgola(valore, 1000000000),
+      unita: "billion"
+    };
+  }
+  if (valore >= 1000000) {
+    return {
+      testo: decimaliConVirgola(valore, 1000000),
+      unita: "milion"
+    };
+  }
+  if (valore >= 1000) {
+    return {
+      testo: migliaia(String(round(valore))),
+      unita: "thousand"
+    };
+  }
+}
+
+
+function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
   const u = griglia().h;
   //titolo box
   noStroke();
@@ -145,12 +192,32 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo) {
   textAlign(LEFT, CENTER);
   text(titolo, x + w * 0.05, y + h * 0.17);
 
-  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa); //per paese di partenza
-  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.75, paeseA, valA, massimo, colA);//per paese di arrivo
+  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.75, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
+  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.75, paeseA, valA, massimo, colA, unita);//per paese di arrivo
 }
 
-function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo, colore) {
+//mette per gdp il puntino delle migliaia dopo 3 cifre a partire da destra 
+function migliaia(testo) {
+  let risultato = "";
+  let contatore = 0;
+
+  for (let i = testo.length - 1; i >= 0; i--) {
+    risultato = testo[i] + risultato;
+    contatore++;
+    if (contatore === 3 && i > 0) { //non mette il puntino per i valori con meno di 3 cifre
+      risultato = "." + risultato;
+      contatore = 0;
+    }
+  }
+
+  return risultato;
+}
+
+function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo, colore, tipo) {
   const u = griglia().h;
+  const cfg = FORMATI[tipo] || {
+    formatta: (v) => ({ testo: String(round(v)), unita: "" })
+  };
 
   //nome del paese 
   noStroke();
@@ -159,12 +226,36 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   textSize(u * 0.3);
   textAlign(LEFT, CENTER);
   text(nome, x, yNome);
+
   //lunghezza barre
   let lunghezza = (valore / massimo) * lunghMax;
   if (valore > 0) lunghezza = max(lunghezza, spessore); //anche se ha un valore bassissimo vedo almeno un pallino
+
   //disegni barre
   fill(colore);
   rect(x, yBarra - spessore / 2, lunghezza, spessore, spessore / 2);
+
+  //valore numerico e unità di misura
+  const mancaDato = valore === null || valore === undefined;
+  const formattato = mancaDato ? { testo: "-", unita: "" } : cfg.formatta(valore);
+  const valoreTesto = formattato.testo;
+  const testoUnita = formattato.unita;
+
+  const xValore = x + lunghezza + u * 0.2;
+  fill(255);
+  textFont(workSans);
+  textSize(u * 0.3);
+  textAlign(LEFT, CENTER);
+  text(valoreTesto, xValore, yBarra);
+
+  const larghezzaNumero = textWidth(valoreTesto); //mi serve per capire quanto dopo posizionare l'unità di misura
+
+  //unità di misura
+  if (testoUnita) {
+    textFont("Trebuchet MS");
+    textSize(u * 0.26);
+    text(testoUnita, xValore + larghezzaNumero + u * 0.15, yBarra);
+  }
 }
 
 function disegnaRiquadri()  {
@@ -174,11 +265,11 @@ function disegnaRiquadri()  {
   const alto = height * 0.21;                         
   const hBox = (basso - alto - 2 * gap) / 3;           
   const x = width * 0.44;                             
-  const w = width - margine - x;     
+  const w = width - margine - x;
 
-  disegnaRiquadro (x,alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp); //riquadro gdp
-  disegnaRiquadro (x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop); //riquadro popolazione
-  disegnaRiquadro (x, alto + 2 * (hBox + gap)	, w, hBox, "Medals", datiDa.medaglie, datiA.medaglie,maxMedaglie); //riquadro medaglie
+  disegnaRiquadro (x,alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp"); //riquadro gdp
+  disegnaRiquadro (x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop"); //riquadro popolazione
+  disegnaRiquadro (x, alto + 2 * (hBox + gap)	, w, hBox, "Medals", datiDa.medaglie, datiA.medaglie,maxMedaglie, "medaglie"); //riquadro medaglie
 
   //linee divisorie
   push();
