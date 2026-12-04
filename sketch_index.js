@@ -553,12 +553,18 @@ function colore(hex) {
   strokeWeight(SPESSORE);
 }
 
-//omino più grande possibile dentro l'area
+//omini proporzionati
 function disegnaOmino(anno, area) {
   const om = OMINI[anno];
   if (!om || area.w <= 0 || area.h <= 0) return;
   const [x1, y1, x2, y2] = om.box;
-  const s = min(area.w / (x2 - x1), area.h / (y2 - y1));
+
+  // stessa scala per tutti gli omini: la calcolo sulla box più grande
+  const tutte = Object.values(OMINI).map((o) => o.box);
+  const larghezzaMax = max(tutte.map((b) => b[2] - b[0]));
+  const altezzaMax = max(tutte.map((b) => b[3] - b[1]));
+  const s = min(area.w / larghezzaMax, area.h / altezzaMax);
+  
   push();
   translate(area.x + area.w / 2, area.y + area.h / 2);
   scale(s);
