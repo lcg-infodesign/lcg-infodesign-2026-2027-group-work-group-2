@@ -1,10 +1,11 @@
 //font
-let fontTitolo
+let fontTitolo;
 let workSans; //bottoni
 
 //scroll
 let scrollTarget = 0;
 let scrollPos = 0; //posizione, insegue scrollTarget lentamente
+const NUM_PAGINE = 3; //pagina 0 = titolo, pagina 1 = animazione, pagina 2 = introduzione
 
 //apparizioni
 let showArrow = 0; //visibilità di freccia e bottone
@@ -24,19 +25,36 @@ function draw() {
 
   //scroll
   scrollPos = lerp(scrollPos, scrollTarget, 0.03); //lerp(start, stop, amt): più basso = più lento
-  const s = scrollPos;
+  const s = scrollPos; //0 = pagina 1, 1 = pagina 2, 2 = pagina 3
+  if (abs(scrollPos - scrollTarget) > 0.05) ultimoMovimento = millis(); //ricorda ultimo momento movimento scroll
 
   //fasi dello scroll
-  const shrink = map(s, 0, 0.4, 0, 1, true); //titolo rimpicciolisce e sale mentre scroll da 0 a 0.4
-  const showP1 = map(s, 0.35, 0.5, 0, 1, true); //primo paragrafo compare tra 0.35 e 0.5
-  const showP2 = map(s, 0.6, 0.7, 0, 1, true); //secondo paragrafo compare tra 0.6 e 0.7
-  showButton = map(s, 0.85, 1, 0, 1, true); //bottone compare tra 0.85 e 1
-  //la freccia appare dopo 0.3 secondi (in 0.5 secondi) e scompare appena inizia lo scroll
-  showArrow = constrain((millis() / 1000 - 0.3) / 0.5, 0, 1) * (1 - map(s, 0, 0.1, 0, 1, true));
+  const alphaTitolo1 = 1 - map(s, 0, 0.5, 0, 1, true); //pagina 1: titolo sparisce tra 0 e 0.5
 
-  drawTitle(shrink);
-  drawParagraph1(showP1);
-  drawParagraph2(showP2);
+  //pagina 3: il titolo compare al centro e sale, poi compaiono paragrafo e bottone
+  const fadeTitolo2 = map(s, 1, 1.08, 0, 1, true); //titolo compare al centro
+  const shrink = map(s, 1.05, 1.35, 0, 1, true); //titolo sale tra 1.05 e 1.35
+  const showP = map(s, 1.3, 1.45, 0, 1, true); //paragrafo compare tra 1.3 e 1.45
+  showButton = map(s, 1.45, 1.6, 0, 1, true); //bottone compare tra 1.45 e 1.6
+
+  //la freccia appare dopo 0.3 secondi in 0.25 secondi, resta su pagina 1 e 2, scompare quando inizia scroll verso pagina 3
+  showArrow = constrain((millis() / 1000 - 0.3) / 0.25, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
+
+  //pagina 1
+  drawTitle("Can you guess how many", "Olympic athletes migrate?", height / 2, alphaTitolo1);
+
+  //pagina 2 INSERIRE ANIMAZIONE
+
+  //pagina 3
+  const cy2 = lerp(height / 2, height * 0.42, shrink); //titolo sale, resta centrale
+  const alpha2 = fadeTitolo2; //nessun oscuramento
+  drawTitle("Did you guess it?", "Let’s discover this phenomenon", cy2, alpha2);
+  drawParagraph(
+    "Sport migration is the process of athletes, coaches, and other sports professionals relocating from one country or region to another in search of new opportunities in sport.",
+    height * 0.61,
+    showP
+  );
+
   drawArrow(showArrow);
   drawButton(showButton);
 
@@ -47,92 +65,90 @@ function draw() {
   }
 }
 
+let ultimoMovimento = 0; //ultimo istante in cui lo scroll si stava ancora muovendo
+
 function cambiaPagina(direzione) {
-  scrollTarget = constrain(round(scrollPos) + direzione,0,2);
+  //finché scroll sta ancora animando (e per un attimo dopo) ignora altri input
+  if (abs(scrollPos - scrollTarget) > 0.05 || millis() - ultimoMovimento < 300) return;
+  scrollTarget = constrain(scrollTarget + direzione, 0, NUM_PAGINE - 1);
 }
 
-//titolo: dimensione e posizione (anche per disporre paragrafi)
-function titleSize(shrink) {
-  let size = max(lerp(width * 0.045, width * 0.045, shrink), 48);
+//titolo: dimensione, si adatta alla riga più lunga
+function titleSize(riga1, riga2) {
+  let size = max(width * 0.045, 48);
   textFont(fontTitolo);
   textSize(size);
-  size *= min(1, (width * 0.9) / textWidth("Olympic athletes migrate?"));
+  const piuLarga = max(textWidth(riga1), textWidth(riga2));
+  size *= min(1, (width * 0.9) / piuLarga);
   return size;
 }
 
-function titleCy(shrink) {
-  return lerp(height / 2, height * 0.17, shrink); //centro verticale del titolo
-}
-
-function drawTitle(shrink) {
-  const size = titleSize(shrink);
-  const cy = titleCy(shrink);
-  const alpha = lerp(255, 130, shrink); //opacità
+//titolo su due righe, centrato verticalmente in cy
+function drawTitle(riga1, riga2, cy, show) {
+  if (show <= 0) return;
+  const size = titleSize(riga1, riga2);
 
   textFont(fontTitolo);
   textSize(size);
   noStroke();
-  fill(255, alpha);
+  fill(255, 255 * show);
   textAlign(CENTER, BASELINE);
 
-  //seconda riga
-  text("Olympic athletes migrate?", width / 2, cy + size * 0.55);
-
-  // prima riga
-  text("Can you guess how many", width / 2, cy - size * 0.55);
+  text(riga1, width / 2, cy - size * 0.55); //prima riga
+  text(riga2, width / 2, cy + size * 0.55); //seconda riga
 }
 
-//paragrafi centrati in un punto dello spazio tra titolo e bottone
-function drawParagraph(txt, style, pos, show) {
+//paragrafo centrato verticalmente in cy
+function drawParagraph(txt, cy, show) {
   if (show <= 0) return;
 
-  const top = titleCy(1) + titleSize(1) * 1.15; //fondo del titolo rimpicciolito
-  const bottom = buttonLayout().y; //inizio del bottone
-  const y = lerp(top, bottom, pos); //pos: 0 = sotto il titolo, 1 = sopra il bottone
-
-  const size = max(18, min(width * 0.0175, height * 0.032)); //mai meno di 18px 
+  const size = max(18, min(width * 0.0175, height * 0.032)); //mai meno di 18px
   const w = max(width * 0.6, min(width * 0.9, 400)); //larghezza del blocco
   const h = size * 8; //altezza del riquadro
 
   noStroke();
   fill(255, 255 * show);
   textFont("Trebuchet MS");
-  textStyle(style);
+  textStyle(NORMAL);
   textSize(size);
   textLeading(size * 1.2); //interlinea
   textAlign(CENTER, CENTER);
   textWrap(WORD); //va a capo tra una parola e l'altra
-  text(txt, width / 2 - w / 2, y - h / 2 + (1 - show) * 30, w, h);
-  textStyle(NORMAL);
-}
-
-function drawParagraph1(show) {
-  drawParagraph("Sport migration is a multifaceted social, economic, and geographical phenomenon involving the relocation of athletes, coaches, and sports professionals from one country or region to another driven by sports-related opportunities.", NORMAL, 0.33, show);
-}
-
-function drawParagraph2(show) {
-  drawParagraph("Professor Gijsbert Oonk of Erasmus University Rotterdam created a dataset on sports migration in the Olympic Games. Building on his work, our project analyzes this phenomenon across recent editions of the Olympic Games held between 2008 and 2024.", ITALIC, 0.67, show);
+  text(txt, width / 2 - w / 2, cy - h / 2 + (1 - show) * 30, w, h);
 }
 
 //misure del bottone
 function buttonLayout() {
-  const margine = min(48, width * 0.025);
+  const margine = 48;
   const disponibile = width - 2 * margine;
-  const w = disponibile * 0.19;
-  const h = w / 5.5;
+  let w = disponibile * 0.19;
+  let h = w / 5.5;
+
+  //se la finestra si restringe, bottone non scende sotto misura testo
+  let larghezzaTesto = 150; //stima, finché il font non è caricato
+  if (workSans) {
+    push();
+    textFont(workSans);
+    textSize(20);
+    larghezzaTesto = textWidth("Start exploring");
+    pop();
+  }
+  h = max(h, 36);
+  w = max(w, larghezzaTesto + h * 0.6);
+
   const x = width / 2 - w / 2; //centrato orizzontalmente
-  const y = height - margine * 0.5 - h; //angolo in alto a sinistra
+  const y = height - margine * 0.5 - h - height * 0.07; //angolo in alto a sinistra; il bottone sta più in alto del bordo di height * 0.07 (freccia segue questa posizione)
   return { x, y, w, h };
 }
 
 //freccia: diametro e posizione verticale
 function arrowSize() {
-  return buttonLayout().h * 1.5;
+  return buttonLayout().h * 1.15; //più piccola
 }
 
 function arrowY() {
   const b = buttonLayout();
-  return b.y + b.h / 2 - height * 0.13;
+  return b.y + b.h / 2; //stesso centro verticale del bottone "start exploring"
 }
 
 function drawArrow(show) {
@@ -146,22 +162,20 @@ function drawArrow(show) {
   noStroke();
 
   //sfondo cerchio
-  if (over && mouseIsPressed)  {
-    fill("#ffffff" + alpha); 
+  if (over && mouseIsPressed) {
+    fill("#ffffff" + alpha);
   } else if (over) {
-    fill ("#5c45d2" + alpha); 
+    fill("#5c45d2" + alpha);
   } else {
-    fill("#281977" + alpha); 
+    fill("#281977" + alpha);
   }
   circle(0, 0, d);
 
   //disegno freccia
-  if (over && mouseIsPressed)  {
-    stroke ("#281977" + alpha); 
-  } else if (over) {
-    stroke ("#ffffff" + alpha); 
+  if (over && mouseIsPressed) {
+    stroke("#281977" + alpha);
   } else {
-    stroke ("#ffffff" + alpha); 
+    stroke("#ffffff" + alpha);
   }
   strokeWeight(d * 0.05); //d è diametro cerchio
   line(0, -d * 0.17, 0, d * 0.17);
@@ -179,28 +193,25 @@ function drawButton(show) {
   const alpha = hex(round(255 * show), 2);
 
   noStroke();
-  if (over && mouseIsPressed)  {
-    fill("#ffffff" + alpha); 
+  if (over && mouseIsPressed) {
+    fill("#ffffff" + alpha);
   } else if (over) {
-    fill ("#5c45d2" + alpha); 
+    fill("#5c45d2" + alpha);
   } else {
-    fill("#281977" + alpha); 
+    fill("#281977" + alpha);
   }
   rect(b.x, b.y, b.w, b.h, b.h / 2);
 
-  if (over && mouseIsPressed)  {
-    fill ("#281977" + alpha); 
-  } else if (over) {
-    fill ("#ffffff" + alpha); 
+  if (over && mouseIsPressed) {
+    fill("#281977" + alpha);
   } else {
-    fill ("#ffffff" + alpha); 
+    fill("#ffffff" + alpha);
   }
   textFont(workSans);
-  textSize(b.h * 0.45);
+  textSize(20); 
   textAlign(CENTER, CENTER);
   text("Start exploring", b.x + b.w / 2, b.y + b.h / 2);
 }
-
 
 function overArrow(show) {
   return show > 0.5 && dist(mouseX, mouseY, width / 2, arrowY()) < arrowSize() / 2;
@@ -227,7 +238,7 @@ function mousePressed() {
     cambiaPagina(1);
   }
 
-  //bottone apre link 
+  //bottone apre link
   for (const b of bottoniNav) {
     if (
       mouseX > b.x && mouseX < b.x + b.w &&
@@ -239,6 +250,6 @@ function mousePressed() {
 }
 
 //ridurre la finestra
- function windowResized() {
+function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
