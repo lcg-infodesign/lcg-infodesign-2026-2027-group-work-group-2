@@ -123,6 +123,7 @@ function calcolaNastri() {
 
 function draw() {
   background(BG);
+  if (gestisciSchermoPiccolo()) return; // schermo piccolo (da ricorrenti.js)
   if (!tabella) return; // il csv si sta ancora caricando
 
   //da ricorrenti.js

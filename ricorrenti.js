@@ -99,6 +99,52 @@ function griglia() {
   return { margine, w, h, spazio };
 }
 
+// schermo troppo piccolo in verticale 
+const PAGINE_CON_CONTROLLO_ALTEZZA = ["index.html", "continent.html"];
+const ALTEZZA_MIN_RAPPORTO = 0.36; // altezza / larghezza
+
+function altezzaMinima() {
+  return windowWidth * ALTEZZA_MIN_RAPPORTO;
+}
+
+function schermoTroppoPiccolo() {
+  if (!PAGINE_CON_CONTROLLO_ALTEZZA.includes(fileCorrente())) return false;
+  return windowHeight < altezzaMinima();
+}
+
+// se VERA grafici e bottoni non vengono disegnati 
+function gestisciSchermoPiccolo() {
+  if (!schermoTroppoPiccolo()) return false;
+  if (typeof workSans === "undefined" || !workSans) return true; // font in caricamento
+
+  // grafici non cliccabili
+  bottoni = [];
+  nastroSopra = null;
+  nastroPaeseSopra = null;
+  cursor(ARROW);
+
+  // nav e breadcrumb restano, così si può comunque cambiare pagina
+  disegnaNav();
+  disegnaBreadCrumb();
+
+  const titolo = "Screen too small";
+  const sotto = "Please increase the height of your window to view the charts.";
+  let dim = constrain(width * 0.03, 18, 40);
+  noStroke();
+  fill(255);
+  textFont(workSans);
+  textAlign(CENTER, CENTER);
+
+  textSize(20);
+  text(titolo, width / 2, height / 2 - dim * 0.8);
+
+  textSize(18);
+  const maxL = width - 2 * griglia().margine;
+  fill(255);
+  text(sotto, width / 2, height / 2 + dim * 0.4);
+  return true;
+}
+
 function disegnaNav() {
   const { margine, h } = griglia();
   const y = margine;

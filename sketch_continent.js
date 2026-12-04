@@ -192,6 +192,7 @@ function misure() {
 
 function draw() {
   background(BG);
+  if (gestisciSchermoPiccolo()) return; // schermo piccolo (da ricorrenti.js)
   if (!tabella) return;
   if (!continenteDa || !continenteA) return; // evita errori in draw se mancano i continenti
   //da ricorrenti.js
