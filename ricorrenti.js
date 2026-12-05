@@ -123,6 +123,7 @@ function gestisciSchermoPiccolo() {
   bottoni = [];
   nastroSopra = null;
   nastroPaeseSopra = null;
+  bottoneReverse = null; // il titolo non viene disegnato: bottone reverse non cliccabile
   cursor(ARROW);
 
   // nav e breadcrumb restano
@@ -175,7 +176,7 @@ function disegnaNav() {
 }
 
 function mousePressed() {
-  // bottone reverse (solo pagina comparison)
+  // bottone reverse (pagine continent e comparison)
   if (bottoneReverse && mouseX > bottoneReverse.x && mouseX < bottoneReverse.x + bottoneReverse.w && mouseY > bottoneReverse.y && mouseY < bottoneReverse.y + bottoneReverse.h) {
     invertiPaesi();
     return;
@@ -430,9 +431,9 @@ function testoTitolo() {
 // disegna il titolo sotto il breadcrumb, allineato al margine sinistro
 function disegnaTitolo() {
   if (!fontTitolo) return; // il font si sta ancora caricando
-  // nella pagina comparison il titolo è "Paese [bottone] Paese"
-  if (fileCorrente() === "comparison.html" && paesiDaIndirizzo()) {
-    disegnaTitoloComparison();
+  // nella pagina comparison il titolo è "Paese [bottone] Paese", nella pagina continent "Continente [bottone] Continente"
+  if ((fileCorrente() === "comparison.html" && paesiDaIndirizzo()) || (fileCorrente() === "continent.html" && flussoDaIndirizzo())) {
+    disegnaTitoloContinentComparison();
     return;
   }
 
@@ -473,15 +474,37 @@ function calcolaAnniReverse(da, a) {
   return ANNI.map((x) => x.anno).filter((anno) => conta[anno] >= MIN_ATLETI);
 }
 
+function calcolaAnniReverseContinenti(da, a) {
+  if (da === a) return []; // stesso continente: il flusso inverso è lo stesso
+  const conta = {}; // atleti per "anno|paeseNascita|paeseGara"
+  for (const r of righeUniche) {
+    if (tabella.getString(r, "continent_ origin") !== a) continue;
+    if (tabella.getString(r, "continent_ destination") !== da) continue;
+    let nascita = tabella.getString(r, "birth_country_full");
+    const gara = tabella.getString(r, "gapminder_countryname");
+    if (STESSO_PAESE[nascita]) nascita = STESSO_PAESE[nascita];
+    if (nascita === "" || gara === "" || nascita === gara) continue; // non è migrato
+    const chiave = tabella.getString(r, "year") + "|" + nascita + "|" + gara;
+    conta[chiave] = (conta[chiave] || 0) + 1;
+  }
+  return ANNI.map((x) => x.anno).filter((anno) => Object.keys(conta).some((k) => k.startsWith(anno + "|") && conta[k] >= MIN_ATLETI));
+}
+
+// i due nomi del titolo con bottone reverse: paesi (comparison) o continenti (continent)
+function nomiReverse() {
+  return fileCorrente() === "continent.html" ? flussoDaIndirizzo() : paesiDaIndirizzo();
+}
+
+
+
 //funzioni titolo comparison
 // titolo "Japan [bottone] United States"
-function disegnaTitoloComparison() {
-  const paesi = paesiDaIndirizzo();
+function disegnaTitoloContinentComparison() {
+  const paesi = nomiReverse();
   const { margine, h } = griglia();
   const y = margine * 0.5 + h * 1.2; // come disegnaTitolo
 
-  const parametri = getURLParams(); 
-  if (anniReverse === null) anniReverse = calcolaAnniReverse(decodeURIComponent(parametri.da || ""), decodeURIComponent(parametri.a || ""));
+  if (anniReverse === null) anniReverse = fileCorrente() === "continent.html" ? calcolaAnniReverseContinenti(paesi.da, paesi.a) : calcolaAnniReverse(paesi.da, paesi.a);
 
   textFont(fontTitolo);
   let dimensione = max(h * 0.8, TITOLO_MIN);
@@ -555,17 +578,15 @@ function disegnaBottoneReverse(x, y, w, h) {
   bottoneReverse = { x, y, w, h };
 }
 
-// apre la comparison con i paesi invertiti
+// riapre la stessa pagina (comparison o continent) con i nomi invertiti
 function invertiPaesi() {
   if (anniReverse.length === 0) return; // nessun dato: non inverte
 
-  const parametri = getURLParams();
-  const da = decodeURIComponent(parametri.da || "");
-  const a = decodeURIComponent(parametri.a || "");
+  const { da, a } = nomiReverse();
   const anno = anniReverse.includes(annoScelto) ? annoScelto : anniReverse[0]; // se l'anno non ha dati, il primo che li ha
   storeItem("anno", anno);
   window.location.href =
-    "comparison.html?da=" + encodeURIComponent(a) +
+    fileCorrente() + "?da=" + encodeURIComponent(a) +
     "&a=" + encodeURIComponent(da) +
     "&anno=" + anno;
 }
