@@ -8,80 +8,90 @@ const TEAM = [
   { nome: "Lucia\nLizier",         ruolo: "Coding and\ndebugging",                 disegno: drawNuotatrice }
 ];
 
+// Dimensioni fisse per omini e celle 
+const SCALA_OMINO = 1;
+const CELL_H = 200;
+
 async function setup() {
   createCanvas(windowWidth, windowHeight);
   workSans = await loadFont("assets/WorkSans-Bold.ttf");
-  fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf"); 
+  fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
+  aggiornaDimensioniCanvas();
 }
 
 function draw() {
   background(BG);
 
-  //estremità e angoli tondi
+  // estremità e angoli tondi
   strokeCap(ROUND);
   strokeJoin(ROUND);
 
   if (!workSans || !fontTitolo) return;
 
-  //da ricorrenti.js
+  // da ricorrenti.js
   disegnaNav();
   disegnaLinkGlobal();
   disegnaTitolo();
 
-  //pazio occupato dall'header 
-  const { margine, h } = griglia();
-  const yHeader = margine * 0.5 + h;
-
   // Griglia team sotto l'header
-  disegnaTeam(margine, yHeader+ margine*3);
+  disegnaTeam();
 }
 
 function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
+  aggiornaDimensioniCanvas();
 }
 
-//Griglia team
-function disegnaTeam(margine, yInizio) {
-  // adaptive (da 3x2 a 2x3)
-  const stretto = width < 768 || width < height;
-  const cols = stretto ? 2 : 3;
-  const rows = stretto ? 3 : 2;
+function calcolaLayout() {
+  const { margine, h } = griglia();
+  const yHeader = margine * 0.5 + h;
+  const yInizio = yHeader + margine * 3;
 
-  // Spazi 
-  const gapX = margine * 0.65;
-  const gapY = margine * 0.75;
+  // 3 colonne desktop, 2 tablet, 1 schermi molto stretti
+  const cols = windowWidth < 600 ? 1 : (windowWidth < 950 ? 2 : 3);
+  const rows = ceil(TEAM.length / cols);
 
-  // Dimensioni celle
+  const gapX = margine * 0.7;
+  const gapY = margine * 0.7;
+
+  const altezzaGriglia = rows * CELL_H + gapY * (rows - 1);
+  const altezzaNecessaria = yInizio + altezzaGriglia + margine;
+
+  return { margine, yInizio, cols, rows, gapX, gapY, altezzaGriglia, altezzaNecessaria };
+}
+
+// se stringo verticalmente si attiva lo scroll
+function aggiornaDimensioniCanvas() {
+  const { altezzaNecessaria } = calcolaLayout();
+  resizeCanvas(windowWidth, max(windowHeight, altezzaNecessaria));
+}
+
+// Griglia team
+function disegnaTeam() {
+  const { margine, yInizio, cols, gapX, gapY, altezzaGriglia } = calcolaLayout();
+
   const cellW = (width - 2 * margine - gapX * (cols - 1)) / cols;
-  const maxCellH = (height - yInizio - margine - gapY * (rows - 1)) / rows;
-  const cellH = min(cellW * 0.52, maxCellH);
+  const cellH = CELL_H;
 
-  // gliglia centrata
-  const altezzaGriglia = rows * cellH + gapY * (rows - 1);
-  const spazioLibero = height - yInizio - margine;
+  // Centra verticalmente solo se avanza spazio nella finestra
+  const spazioLibero = windowHeight - yInizio - margine;
   const startY = yInizio + max(0, (spazioLibero - altezzaGriglia) * 0.45);
 
-  // scala omini
-  const scalaOmino = min(cellW / 380, cellH / 195);
-
-  // disegno per ogni persona del team
   for (let i = 0; i < TEAM.length; i++) {
     const col = i % cols;
     const row = floor(i / cols);
 
-    // Angolo in alto a sinistra della cella
     const x = margine + col * (cellW + gapX);
     const y = startY + row * (cellH + gapY);
 
-    disegnaPersona(TEAM[i], x, y, cellW, cellH, scalaOmino);
+    disegnaPersona(TEAM[i], x, y, cellW, cellH, SCALA_OMINO);
   }
 }
 
-// team
+// Singola card persona
 function disegnaPersona(persona, x, y, w, h, scalaOmino) {
-  // omino a sinistra.
+  // omino a sinistra
   push();
-  translate(x + w * 0.2, y + h * 0.5); // sposta l'origine al centro dell'omino
+  translate(x + w * 0.2, y + h * 0.5);
   scale(scalaOmino);
   strokeWeight(12);
   noFill();
@@ -91,25 +101,25 @@ function disegnaPersona(persona, x, y, w, h, scalaOmino) {
   // colonna di testo a destra
   const xTesto = x + w * 0.44;
 
-  // altezze del nome (2 righe) e del ruolo (al massimo 2 righe)
-  const hNome = h * 0.185 * 2;
-  const hRuolo = h * 0.09 * 2;
-  const gapNomeRuolo = h * 0.04; // distanza tra nome e ruolo
-  const yTesto = y + (h - (hNome + gapNomeRuolo + hRuolo)) / 2; // blocco di testo centrato in altezza, come l'omino
+  // altezze fisse coerenti con textLeading (28 e 24)
+  const hNome = 56;
+  const hRuolo = 48;
+  const gapNomeRuolo = 10;
+  const yTesto = y + (h - (hNome + gapNomeRuolo + hRuolo)) / 2;
 
   // nome
   fill(255);
   noStroke();
   textFont(workSans);
-  textSize(h * 0.145);
-  textLeading(h * 0.185); //interlinea
+  textSize(24);
+  textLeading(28);
   textAlign(LEFT, TOP);
   text(persona.nome, xTesto, yTesto);
 
-  // ruolo, subito sotto il nome
+  // ruolo
   textFont("Trebuchet MS");
-  textSize(h * 0.07);
-  textLeading(h * 0.09);
+  textSize(20);
+  textLeading(24);
   textAlign(LEFT, TOP);
   text(persona.ruolo, xTesto, yTesto + hNome + gapNomeRuolo);
 }
