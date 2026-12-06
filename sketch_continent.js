@@ -151,6 +151,19 @@ function altezzaColonna(paesi, m) {
   return totale * m.pxAtleta + max(0, paesi.length - 1) * m.gap;
 }
 
+// larghezza del nome più lungo
+function larghezzaNomi(paesi, continente, m) {
+  let massimo = 0;
+  textFont("Trebuchet MS");
+  textSize(m.dimTesto); // stessa dimensione dei nomi dei paesi
+  for (const p of paesi) massimo = max(massimo, textWidth(p));
+
+  textFont(workSans);
+  textSize(griglia().h * 0.4); // stessa dimensione del nome del continente
+  massimo = max(massimo, textWidth(continente));
+  return massimo;
+}
+
 //controllo dove finisce il nastro prima e quello successivo lo scrivo dopo
 function calcolaNastri(m) {
   nastri = [];
@@ -175,18 +188,22 @@ function calcolaNastri(m) {
 
 //posizione del grafico
 function misure() {
-  const r = min(width, height) * 0.35; //serve per la dimensione del testo
+  const r = min(width, height) * 0.35;
   const m = {
-    xSx: width * 0.2, // margine di sinistra
-    xDx: width * 0.8, // margine di destra
-    yTop: height * 0.3,//nizio e fine della "finestra" in cui scorre il grafico
+    yTop: height * 0.3,
     yBottom: height * 0.84,
-    spessore: r * 0.05,//stesso spessore della barra del grafico della visione globale
-    distacco: r * 0.025, // stessa distanza nastro-arco del grafico globale
-    dimTesto: r * 0.06, //stessa textSize
+    spessore: r * 0.05,
+    distacco: r * 0.025,
+    dimTesto: r * 0.06,
   };
-  m.gap = m.dimTesto * 0.9;//spazio tra un paese e l'altro, in pixel
-  m.pxAtleta = height * 0.01; //spessore nastro per un singolo atleta, sempre uguale in ogni grafico 
+  m.gap = m.dimTesto * 0.9;
+  m.pxAtleta = height * 0.01;
+
+  // margini: si parte dal bordo della griglia e si fa spazio al nome più lungo
+  const { margine } = griglia();
+  const spazioTesto = m.dimTesto * 2; // distanza tra nome e barra
+  m.xSx = margine + larghezzaNomi(paesiSx, continenteDa, m) + spazioTesto + m.spessore;
+  m.xDx = width - margine - larghezzaNomi(paesiDx, continenteA, m) - spazioTesto - m.spessore;
   return m;
 }
 
@@ -207,7 +224,7 @@ function draw() {
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(griglia().h * 0.4);
+  textSize(m.dimTesto * 1.3)
   textAlign(RIGHT, CENTER); // sinistra: il testo finisce vicino alla barra
   text(continenteDa, m.xSx - m.spessore - m.dimTesto * 2, m.yTop - m.dimTesto * 2.5);
   textAlign(LEFT, CENTER); // destra: il testo parte vicino alla barra

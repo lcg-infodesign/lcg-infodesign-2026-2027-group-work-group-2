@@ -502,7 +502,7 @@ function nomiReverse() {
 function disegnaTitoloContinentComparison() {
   const paesi = nomiReverse();
   const { margine, h } = griglia();
-  const y = margine * 0.5 + h * 1.2; // come disegnaTitolo
+  const y = margine * 1.7;
 
   if (anniReverse === null) anniReverse = fileCorrente() === "continent.html" ? calcolaAnniReverseContinenti(paesi.da, paesi.a) : calcolaAnniReverse(paesi.da, paesi.a);
 
