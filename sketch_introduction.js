@@ -7,6 +7,14 @@ let scrollTarget = 0;
 let scrollPos = 0; //posizione, insegue scrollTarget lentamente
 const NUM_PAGINE = 3; //pagina 0 = titolo, pagina 1 = animazione, pagina 2 = introduzione
 
+//velocità di risposta dello scroll
+const PAUSA_GESTO = 150; //millisecondi per considerare finita una scrollata
+const PAUSA_CAMBIO = 600; //millisecondi minimi tra un cambio pagina e successivo
+const SOGLIA_CLICK = 0.2; //freccia e bottone diventano cliccabili quando loro visibilità supera questo valore (da 0 a 1)
+
+//pagina aperta da "start exploring" (click o scroll)
+const LINK_START = "index.html";
+
 //apparizioni
 let showArrow = 0; //visibilità di freccia e bottone
 let showButton = 0;
@@ -24,9 +32,8 @@ function draw() {
   background("#190A32");
 
   //scroll
-  scrollPos = lerp(scrollPos, scrollTarget, 0.03); //lerp(start, stop, amt): più basso = più lento
+  scrollPos = lerp(scrollPos, scrollTarget, 0.035); //lerp(start, stop, amt): più basso = più lento
   const s = scrollPos; //0 = pagina 1, 1 = pagina 2, 2 = pagina 3
-  if (abs(scrollPos - scrollTarget) > 0.05) ultimoMovimento = millis(); //ricorda ultimo momento movimento scroll
 
   //fasi dello scroll
   const alphaTitolo1 = 1 - map(s, 0, 0.5, 0, 1, true); //pagina 1: titolo sparisce tra 0 e 0.5
@@ -65,12 +72,19 @@ function draw() {
   }
 }
 
-let ultimoMovimento = 0; //ultimo istante in cui lo scroll si stava ancora muovendo
+let ultimoCambio = 0; //ultimo istante in cui è cambiata pagina
+let ultimoWheel = 0; //ultimo evento mouse rotellina
 
 function cambiaPagina(direzione) {
-  //finché scroll sta ancora animando (e per un attimo dopo) ignora altri input
-  if (abs(scrollPos - scrollTarget) > 0.05 || millis() - ultimoMovimento < 300) return;
+  //ignora cambi pagina troppo ravvicinati (evita di saltare pagine)
+  if (millis() - ultimoCambio < PAUSA_CAMBIO) return;
+  //su ultima pagina, con bottone visibile, scrollare verso il basso equivale a cliccare "start exploring"
+  if (direzione > 0 && scrollTarget === NUM_PAGINE - 1 && showButton > SOGLIA_CLICK) {
+    window.location.href = LINK_START;
+    return;
+  }
   scrollTarget = constrain(scrollTarget + direzione, 0, NUM_PAGINE - 1);
+  ultimoCambio = millis(); //ricorda quando è cambiata la pagina
 }
 
 //titolo: dimensione, si adatta alla riga più lunga
@@ -188,7 +202,7 @@ function drawButton(show) {
   bottoniNav = []; //si svuota a ogni frame: il bottone è cliccabile solo quando è visibile
   if (show <= 0) return;
   const b = buttonLayout();
-  if (show > 0.5) bottoniNav.push({ link: "index.html", x: b.x, y: b.y, w: b.w, h: b.h });
+  if (show > SOGLIA_CLICK) bottoniNav.push({ link: LINK_START, x: b.x, y: b.y, w: b.w, h: b.h });
   const over = overButton(show);
   const alpha = hex(round(255 * show), 2);
 
@@ -214,19 +228,21 @@ function drawButton(show) {
 }
 
 function overArrow(show) {
-  return show > 0.5 && dist(mouseX, mouseY, width / 2, arrowY()) < arrowSize() / 2;
+  return show > SOGLIA_CLICK && dist(mouseX, mouseY, width / 2, arrowY()) < arrowSize() / 2;
 }
 
 function overButton(show) {
   const b = buttonLayout();
-  return show > 0.5 && //visibilità bottone
+  return show > SOGLIA_CLICK && //visibilità bottone
     mouseX > b.x && mouseX < b.x + b.w &&
     mouseY > b.y && mouseY < b.y + b.h;
 }
 
 //interazione
 function mouseWheel(event) {
-  if (event.delta > 0) {
+  const nuovaScrollata = millis() - ultimoWheel > PAUSA_GESTO; //prima rotellina dopo pausa
+  ultimoWheel = millis(); //aggiornato a ogni evento
+  if (nuovaScrollata && event.delta > 0) {
     cambiaPagina(1);
   }
   return false;
