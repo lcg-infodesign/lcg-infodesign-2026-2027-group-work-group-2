@@ -55,7 +55,7 @@ function draw() {
   //pagina 3
   const cy2 = lerp(height / 2, height * 0.42, shrink); //titolo sale, resta centrale
   const alpha2 = fadeTitolo2; //nessun oscuramento
-  drawTitle("Did you guess it?", "Let’s discover this phenomenon", cy2, alpha2);
+  drawTitle("Did you guess it?", "Let’s discover this phenomenon", cy2, alpha2, 0.78); //0.78, più piccolo del titolo pagina 1
   drawParagraph(
     "Sport migration is the process of athletes, coaches, and other sports professionals relocating from one country or region to another in search of new opportunities in sport.",
     height * 0.61,
@@ -97,10 +97,10 @@ function titleSize(riga1, riga2) {
   return size;
 }
 
-//titolo su due righe, centrato verticalmente in cy
-function drawTitle(riga1, riga2, cy, show) {
+//titolo su due righe, centrato verticalmente in cy (scala: 1 = grandezza normale, meno di 1 = più piccolo)
+function drawTitle(riga1, riga2, cy, show, scala = 1) {
   if (show <= 0) return;
-  const size = titleSize(riga1, riga2);
+  const size = titleSize(riga1, riga2) * scala;
 
   textFont(fontTitolo);
   textSize(size);
@@ -116,7 +116,7 @@ function drawTitle(riga1, riga2, cy, show) {
 function drawParagraph(txt, cy, show) {
   if (show <= 0) return;
 
-  const size = max(18, min(width * 0.0175, height * 0.032)); //mai meno di 18px
+  const size = max(16, min(width * 0.0158, height * 0.029)); //mai meno di 16px
   const w = max(width * 0.6, min(width * 0.9, 400)); //larghezza del blocco
   const h = size * 8; //altezza del riquadro
 
