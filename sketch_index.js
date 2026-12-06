@@ -451,7 +451,12 @@ function disegnaBox(L) {
   y = max(y, T.limite); // se lo spazio non basta, non salgo sopra il grafico
 
   // omino solo in finestra larga: sotto la soglia tolgo
-  if (!L.stretto) disegnaOmino(annoScelto, L.omino);
+  // la base dell'omino sta a metà altezza del testo, così è in parte sovrapposto sotto le righe
+  if (!L.stretto) {
+    const hTesto = (righe.length - 1) * interlinea + size;
+    const basePiede = y + hTesto * SOVRAPPOSIZIONE_OMINO; // y = inizio del testo
+    disegnaOmino(annoScelto, { x: L.omino.x, y: basePiede - L.omino.h, w: L.omino.w, h: L.omino.h });
+  }
 
   noStroke();
   fill(255);
@@ -535,6 +540,7 @@ const OM_GIALLO = "#F2FF00";
 const OM_BIANCO = "#FFFFFF";
 const ALPHA_OMINO = 70;
 const SPESSORE = 6;
+const SOVRAPPOSIZIONE_OMINO = 0.5; // quanto il testo copre l'omino: 0 = la base dell'omino tocca l'inizio del testo, 1 = arriva alla fine del testo
 
 //li disegno dentro una box
 const OMINI = {
@@ -566,9 +572,9 @@ function disegnaOmino(anno, area) {
   const s = min(area.w / larghezzaMax, area.h / altezzaMax);
   
   push();
-  translate(area.x + area.w / 2, area.y + area.h / 2);
+  translate(area.x + area.w / 2, area.y + area.h); // centro in orizzontale, fondo dell'area in basso
   scale(s);
-  translate(-(x1 + x2) / 2, -(y1 + y2) / 2); // centro del disegno al centro dell'area
+  translate(-(x1 + x2) / 2, -y2); // il bordo inferiore dell'omino va sulla linea di base
   strokeCap(ROUND);
   noFill();
   om.disegna();
