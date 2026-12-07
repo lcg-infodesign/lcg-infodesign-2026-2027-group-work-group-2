@@ -545,9 +545,9 @@ const SOVRAPPOSIZIONE_OMINO = 0.5; // quanto il testo copre l'omino: 0 = la base
 //li disegno dentro una box
 const OMINI = {
   "2008": { disegna: ominoNuoto, box: [-46, -36, 47, 36] },
-  "2012": { disegna: ominoBasket, box: [-30, -46, 30, 47] },
+  "2012": { disegna: ominoBasket, box: [-30, -46, 30, 38] },
   "2016": { disegna: ominoCorsa, box: [-31, -30, 31, 31] },
-  "2020": { disegna: ominoBaseball, box: [-33, -51, 32, 52] },
+  "2020": { disegna: ominoBaseball, box: [-33, -40, 32, 41] },
   "2024": { disegna: ominoCalcio, box: [-33, -37, 33, 37] },
 };
 
@@ -626,13 +626,13 @@ function ominoNuoto() {
 }
 
 function ominoBasket() {
-  tratto(OM_ROSSO, -4.4, -10.6, -2.4, 17.2); // busto
-  curva(OM_BLU, -2.4, 17.2, -2.4, 41.1, 14.2, 41.7); // gambe
-  curva(OM_BIANCO, -2.4, 17.2, -16.3, 26.7, -16.7, 43.3);
-  curva(OM_GIALLO, -4.4, -10.6, 11.4, -10.6, 18.7, -21.3); // braccia
+  tratto(OM_ROSSO, -4.4, -10.6, -2.4, 10); // busto
+  curva(OM_BLU, -2.4, 10, -2.4, 32, 14.2, 33); // gambe 
+  curva(OM_BIANCO, -2.4, 10, -16.3, 20, -16.7, 34.5);
+  curva(OM_GIALLO, -4.4, -10.6, 11.4, -10.6, 18.7, -21.3); // braccia 
   curva(OM_VERDE, -4.4, -10.6, -15.2, -13.3, -26.6, 2.4);
-  testa(-4.9, -25.3);
-  anello(OM_ROSSO, 20.4, -36.2, 11.7, 6.7); // palla
+  testa(-4.9, -25.3); // invariata
+  anello(OM_ROSSO, 20.4, -36.2, 11.7, 6.7); // palla 
 }
 
 function ominoCorsa() {
@@ -644,15 +644,15 @@ function ominoCorsa() {
 }
 
 function ominoBaseball() {
-  tratto(OM_ROSSO, 3.3, -11.1, 14.4, 9.25); // busto
-  tratto(OM_ROSSO, 14.4, 9.25, -3.8, 28.25); 
-  tratto(OM_ROSSO, -3.8, 28.25, 1.4, 48.6); 
-  curva(OM_BLU, -22.6, -18.1, -8.9, -1.5, 3.3, -11.1); // braccia
-  curva(OM_VERDE, 13.9, 9.25, 6.75, 28, 28.3, 44); // gamba
-  tratto(OM_ROSSO, -17.1, -26.2, -0.9, -47.8); // mazza
-  tratto(OM_ROSSO, -29.6, -10.7, -27.7, -12.9); // mano
-  testa(-2.6, -23.8);
-  anello(OM_VERDE, -23.3, -41.6, 6.1, 3.1); // pallina
+  tratto(OM_ROSSO, 3.3, -8.7, 14.4, 7.2); // busto
+  tratto(OM_ROSSO, 14.4, 7.2, -3.8, 22); 
+  tratto(OM_ROSSO, -3.8, 22, 1.4, 37.9); 
+  curva(OM_BLU, -22.6, -14.1, -8.9, -1.2, 3.3, -8.7); // braccia
+  curva(OM_VERDE, 13.9, 7.2, 6.75, 21.8, 28.3, 34.3); // gamba
+  tratto(OM_ROSSO, -17.1, -20.4, -0.9, -37.3); // mazza
+  tratto(OM_ROSSO, -29.6, -8.3, -27.7, -10.1); // mano
+  testa(-2.6, -18.6);
+  anello(OM_VERDE, -23.3, -32.4, 6.1, 3.1); // pallina
 }
 
 function ominoCalcio() {
