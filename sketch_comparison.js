@@ -8,6 +8,9 @@ let paeseDa, paeseA;
 let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
+let scrollY = 0;
+const SOGLIA_LARGHEZZA = 950;
+let finePalliniY = 0;
 
 //dizionario per la formattazione dei numeri delle barre con le relative unità di misura
 const FORMATI = {
@@ -118,13 +121,14 @@ function aggiornaDati() {
   console.log(datiDa, datiA);
 }
 
+
 function disegnaPallini () {
   const COLONNE_PALLINI = 30;
   const RIGHE_MAX = 21;    
   const { margine, h } = griglia();
   const x0 = margine; //partenza da sinistra
-  const y0 = height * 0.33; //partenza dall'alto
-  const altezza = (height - h - margine)- y0;   // spazio fino ai bottoni degli anni
+  const y0 = windowHeight * 0.33; //partenza dall'alto
+  const altezza = (windowHeight - h - margine)- y0;   // spazio fino ai bottoni degli anni
   const larghezza = width * 0.5;
   const passo = min(larghezza / COLONNE_PALLINI, altezza / RIGHE_MAX);
   const diametro = passo * 0.75;
@@ -134,6 +138,7 @@ function disegnaPallini () {
   for (let i=0; i < totale; i++) {
     const colonna = i % COLONNE_PALLINI;
     const riga = floor(i / COLONNE_PALLINI); 
+    ultimaRiga = riga;
 
     const cx = x0 + colonna * passo + passo / 2; //centro pallino x
     const cy = y0 + riga * passo + passo / 2; //centro pallino y
@@ -151,7 +156,7 @@ function disegnaPallini () {
     circle(cx, cy, diametro);
 
   }
-
+  finePalliniY = totale > 0 ? y0 + (ultimaRiga + 1) * passo : y0;
 }
 
 function decimaliConVirgola(numero, divisore) {
@@ -183,16 +188,17 @@ function formattaPopolazione(valore) {
 
 
 function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
+  const rientro = 0;
   //titolo box
   noStroke();
   fill(255);
   textFont(workSans);
   textSize(24);
   textAlign(LEFT, CENTER);
-  text(titolo, x + w * 0.05, y + 12);
+  text(titolo, x + rientro, y + 12);
 
-  disegnaRiga(x + w * 0.05, y + 60, y + 90, 18, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
-  disegnaRiga(x + w * 0.05, y + 120, y + 150, 18, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
+  disegnaRiga(x + rientro, y + 60, y + 90, 18, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
+  disegnaRiga(x + rientro, y + 120, y + 150, 18, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
 }
 
 //mette per gdp il puntino delle migliaia dopo 3 cifre a partire da destra 
@@ -256,19 +262,28 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   }
 }
 
-function disegnaRiquadri()  {
-  const { margine, h } = griglia();
+function disegnaRiquadri() {
+  const { margine } = griglia();
   const gap = margine * 0.7;                          
-  const alto = height * 0.21;                         
   const hBox = 155;           
-  const x = width * 0.44;                             
-  const w = width - margine - x;
+  const sottoSoglia = width < SOGLIA_LARGHEZZA;
 
-  disegnaRiquadro (x,alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp"); //riquadro gdp
-  disegnaRiquadro (x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop"); //riquadro popolazione
-  disegnaRiquadro (x, alto + 2 * (hBox + gap)	, w, hBox, "Medals", datiDa.medaglie, datiA.medaglie,maxMedaglie, "medaglie"); //riquadro medaglie
+  const x = sottoSoglia ? margine : width * 0.44;
+  const w = sottoSoglia ? width - margine * 2 : width - margine - x;
+  const alto = sottoSoglia ? finePalliniY + 25 : windowHeight * 0.21;
 
-  //linee divisorie
+  const altezzaNecessaria = sottoSoglia
+    ? ceil(alto + 2 * (hBox + gap) + hBox + margine)
+    : windowHeight;
+
+  if (abs(height - altezzaNecessaria) > 2) {
+    resizeCanvas(width, altezzaNecessaria);
+  }
+
+  disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp");
+  disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop");
+  disegnaRiquadro(x, alto + 2 * (hBox + gap), w, hBox, "Medals", datiDa.medaglie, datiA.medaglie, maxMedaglie, "medaglie");
+
   push();
   stroke(255);
   strokeWeight(0.5);
@@ -285,13 +300,13 @@ function disegnaIntestazione() {
   noStroke();
   textAlign(LEFT, CENTER);
   let x = margine;
-  const y = height * 0.3;
+  const y = windowHeight * 0.3;
   //testo sopra paese...atleti
   const genitivo = paeseA.endsWith("s") ? "'" : "'s"; //controllo sul genitivo sassone
   fill(255);
   textFont(workSans);
   textSize(24);
-  text(paeseA + genitivo + " Athletes", margine, height * 0.24);
+  text(paeseA + genitivo + " Athletes", margine, windowHeight * 0.24);
   //numero totale atleti
   fill(255);
   textFont(workSans);
@@ -319,6 +334,7 @@ function disegnaIntestazione() {
 
 function draw() {
   background(BG);
+  if (gestisciSchermoPiccolo()) return; // schermo piccolo (da ricorrenti.js)
   if (!tabella) return;
   
   //da ricorrenti.js

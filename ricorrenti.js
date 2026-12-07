@@ -109,7 +109,11 @@ function altezzaMinima() {
   return windowWidth * ALTEZZA_MIN_RAPPORTO;
 }
 
+// pagine in cui voglio fare apparire l'avviso solo quando si restringe in altezza e non in larghezza
+const PAGINE_SOLO_ALTEZZA = ["comparison.html"];
+
 function schermoTroppoPiccolo() {
+  if (PAGINE_SOLO_ALTEZZA.includes(fileCorrente())) return windowHeight < ALTEZZA_MIN;
   if (!PAGINE_CON_CONTROLLO_ALTEZZA.includes(fileCorrente())) return false;
   return windowWidth < LARGHEZZA_MIN || windowHeight < ALTEZZA_MIN || windowHeight < altezzaMinima();
 }
