@@ -222,7 +222,7 @@ function disegnaArco(lato, u1, u2, r, colore) {
 }
 
 function dimTesto() {
-  return max(height * 0.02, 15); // mai sotto i 15px
+  return 20;
 }
 
 function disegnaEtichetta(lato, u, r, testo) {
