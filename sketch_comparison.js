@@ -183,17 +183,16 @@ function formattaPopolazione(valore) {
 
 
 function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
-  const u = griglia().h;
   //titolo box
   noStroke();
   fill(255);
   textFont(workSans);
   textSize(24);
   textAlign(LEFT, CENTER);
-  text(titolo, x + w * 0.05, y + h * 0.17);
+  text(titolo, x + w * 0.05, y + 12);
 
-  disegnaRiga(x + w * 0.05, y + h * 0.42, y + h * 0.59, h * 0.10, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
-  disegnaRiga(x + w * 0.05, y + h * 0.8, y + h * 0.97, h * 0.10, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
+  disegnaRiga(x + w * 0.05, y + 60, y + 90, 18, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
+  disegnaRiga(x + w * 0.05, y + 120, y + 150, 18, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
 }
 
 //mette per gdp il puntino delle migliaia dopo 3 cifre a partire da destra 
@@ -214,7 +213,6 @@ function migliaia(testo) {
 }
 
 function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo, colore, tipo) {
-  const u = griglia().h;
   const cfg = FORMATI[tipo] || {
     formatta: (v) => ({ testo: String(round(v)), unita: "" })
   };
@@ -241,7 +239,7 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   const valoreTesto = formattato.testo;
   const testoUnita = formattato.unita;
 
-  const xValore = x + lunghezza + u * 0.2;
+  const xValore = x + lunghezza + 10;
   fill(255);
   textFont(workSans);
   textSize(20);
@@ -254,16 +252,15 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   if (testoUnita) {
     textFont("Trebuchet MS");
     textSize(18);
-    text(testoUnita, xValore + larghezzaNumero + u * 0.15, yBarra);
+    text(testoUnita, xValore + larghezzaNumero + 5, yBarra);
   }
 }
 
 function disegnaRiquadri()  {
   const { margine, h } = griglia();
-  const basso = height - margine * 0.5 - h - margine;  
   const gap = margine * 0.7;                          
   const alto = height * 0.21;                         
-  const hBox = (basso - alto - 2 * gap) / 3;           
+  const hBox = 155;           
   const x = width * 0.44;                             
   const w = width - margine - x;
 
@@ -276,14 +273,14 @@ function disegnaRiquadri()  {
   stroke(255);
   strokeWeight(0.5);
   for (let i = 0; i < 2; i++) {
-    const yLinea = alto + (i + 1) * (hBox + gap) - gap * 0.5 + 9;
+    const yLinea = alto + (i + 1) * (hBox + gap) - gap * 0.5;
     line(x + w * 0.05, yLinea, x + w, yLinea);
   }
   pop();
 }
 
 function disegnaIntestazione() {
-  const { margine, h } = griglia();
+  const { margine} = griglia();
   push();
   noStroke();
   textAlign(LEFT, CENTER);
@@ -305,7 +302,7 @@ function disegnaIntestazione() {
   textFont("Trebuchet MS");
   textSize(20);
   text("athletes", x, y);
-  x += textWidth("athletes") + h * 0.8; //sposto la coordinata x verso destra 
+  x += textWidth("athletes") + 40; //sposto la coordinata x verso destra 
   //numero atleti migrati
   fill(colDa);
   textFont(workSans);
