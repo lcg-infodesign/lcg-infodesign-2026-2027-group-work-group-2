@@ -194,7 +194,7 @@ function misure() {
     yBottom: height * 0.84,
     spessore: r * 0.05,
     distacco: r * 0.025,
-    dimTesto: r * 0.06,
+    dimTesto: 20,
   };
   m.gap = m.dimTesto * 0.9;
   m.pxAtleta = height * 0.01;

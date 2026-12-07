@@ -188,7 +188,7 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(u * 0.45);
+  textSize(24);
   textAlign(LEFT, CENTER);
   text(titolo, x + w * 0.05, y + h * 0.17);
 
@@ -223,7 +223,7 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   noStroke();
   fill(255);
   textFont("Trebuchet MS");
-  textSize(u * 0.3);
+  textSize(20);
   textAlign(LEFT, CENTER);
   text(nome, x, yNome);
 
@@ -244,7 +244,7 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   const xValore = x + lunghezza + u * 0.2;
   fill(255);
   textFont(workSans);
-  textSize(u * 0.3);
+  textSize(20);
   textAlign(LEFT, CENTER);
   text(valoreTesto, xValore, yBarra);
 
@@ -253,7 +253,7 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
   //unità di misura
   if (testoUnita) {
     textFont("Trebuchet MS");
-    textSize(u * 0.26);
+    textSize(18);
     text(testoUnita, xValore + larghezzaNumero + u * 0.15, yBarra);
   }
 }
@@ -293,29 +293,29 @@ function disegnaIntestazione() {
   const genitivo = paeseA.endsWith("s") ? "'" : "'s"; //controllo sul genitivo sassone
   fill(255);
   textFont(workSans);
-  textSize(h * 0.5);
+  textSize(24);
   text(paeseA + genitivo + " Athletes", margine, height * 0.24);
   //numero totale atleti
   fill(255);
   textFont(workSans);
-  textSize(h * 0.45);
+  textSize(24);
   text((totale), x, y);
   x += textWidth((totale)) + 6; //sposto la coordinata x verso destra 
   //scritta athleths
   textFont("Trebuchet MS");
-  textSize(h * 0.3);
+  textSize(20);
   text("athletes", x, y);
   x += textWidth("athletes") + h * 0.8; //sposto la coordinata x verso destra 
   //numero atleti migrati
   fill(colDa);
   textFont(workSans);
-  textSize(h * 0.45);
+  textSize(24);
   text((nMigrati), x, y);
   x += textWidth((nMigrati)) + 6; //sposto la coordinata x verso destra 
   //scritta born in 
   fill(255);
   textFont("Trebuchet MS");
-  textSize(h * 0.3);
+  textSize(20);
   text("born in " + paeseDa, x, y);
   pop();
 }
