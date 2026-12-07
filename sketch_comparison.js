@@ -9,7 +9,7 @@ let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
 let scrollY = 0;
-const SOGLIA_LARGHEZZA = 950;
+const SOGLIA_LARGHEZZA = 1320;
 let finePalliniY = 0;
 
 //dizionario per la formattazione dei numeri delle barre con le relative unità di misura
@@ -126,10 +126,11 @@ function disegnaPallini () {
   const COLONNE_PALLINI = 30;
   const RIGHE_MAX = 21;    
   const { margine, h } = griglia();
+  const sottoSoglia = width < SOGLIA_LARGHEZZA;
   const x0 = margine; //partenza da sinistra
   const y0 = windowHeight * 0.33; //partenza dall'alto
   const altezza = (windowHeight - h - margine)- y0;   // spazio fino ai bottoni degli anni
-  const larghezza = width * 0.5;
+  const larghezza = sottoSoglia ? width - margine * 2 : width * 0.5;
   const passo = min(larghezza / COLONNE_PALLINI, altezza / RIGHE_MAX);
   const diametro = passo * 0.75;
   
@@ -187,8 +188,7 @@ function formattaPopolazione(valore) {
 }
 
 
-function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita) {
-  const rientro = 0;
+function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita, rientro = 0) {
   //titolo box
   noStroke();
   fill(255);
@@ -263,7 +263,7 @@ function disegnaRiga(x, yNome, yBarra, spessore, lunghMax, nome, valore, massimo
 }
 
 function disegnaRiquadri() {
-  const { margine } = griglia();
+  const { margine, h } = griglia();
   const gap = margine * 0.7;                          
   const hBox = 155;           
   const sottoSoglia = width < SOGLIA_LARGHEZZA;
@@ -272,17 +272,20 @@ function disegnaRiquadri() {
   const w = sottoSoglia ? width - margine * 2 : width - margine - x;
   const alto = sottoSoglia ? finePalliniY + 25 : windowHeight * 0.21;
 
+  const rientro = sottoSoglia ? 0 : w * 0.05;
+
+  const fondoMedals = alto + 2 * (hBox + gap) + hBox; //punto più basso dove arriva la riga medals (nella versione responsive)
   const altezzaNecessaria = sottoSoglia
-    ? ceil(alto + 2 * (hBox + gap) + hBox + margine)
+    ? ceil(fondoMedals + h + margine * 2)
     : windowHeight;
 
   if (abs(height - altezzaNecessaria) > 2) {
     resizeCanvas(width, altezzaNecessaria);
   }
 
-  disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp");
-  disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop");
-  disegnaRiquadro(x, alto + 2 * (hBox + gap), w, hBox, "Medals", datiDa.medaglie, datiA.medaglie, maxMedaglie, "medaglie");
+  disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
+  disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop", rientro);
+  disegnaRiquadro(x, alto + 2 * (hBox + gap), w, hBox, "Medals", datiDa.medaglie, datiA.medaglie, maxMedaglie, "medaglie", rientro);
 
   push();
   stroke(255);
