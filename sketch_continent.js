@@ -1,16 +1,15 @@
 const PX_ATLETA = 0.5; // altezza di 1 atleta
 
-
-let scorri = 0; //di quanti pixel scende il grafico con la rotella
+let scorri = 0; // di quanti pixel scende il grafico con la rotella
 
 let tabella;
 
 let parametri;
-let continenteDa; 
+let continenteDa;
 let continenteA;
 
 let flussi = {}; // flussi[paeseNascita][paeseGara] = numero di atleti
-let paesiSx = [];// paesi di nascita in ordine (dal più grande)
+let paesiSx = []; // paesi di nascita in ordine (dal più grande)
 let paesiDx = []; // paesi di gara in ordine
 let totSx = {};
 let totDx = {};
@@ -19,14 +18,32 @@ let colonnaSx = {}; // { u1, u2 } per ogni paese a sinistra
 let colonnaDx = {};
 let nastri = [];
 
+//bordo sfumato
+function disegnaBordoSfumatoBasso(m) {
+  const altezzaBordo = 50; //altezza della sfumatura
+  const yInizio = m.yBottom - altezzaBordo;
+  const yFine = m.yBottom + m.dimTesto;
+
+  const ctx = drawingContext;
+  const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
+
+  grad.addColorStop(0, "rgba(25, 10, 50, 0)"); //opacità zero, trasparente
+  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)"); //regolazione delle sfumatura intermedia
+  grad.addColorStop(1, "rgba(25, 10, 50, 1)"); //opacità 1, come colore dello sfondo
+
+  ctx.save();
+  ctx.fillStyle = grad; //colore come gradiente
+  ctx.fillRect(0, yInizio, width, yFine - yInizio); //rettangolo che contiene la sfumatura
+  ctx.restore();
+}
 
 async function setup() {
   parametri = getURLParams();
-  continenteDa = parametri.da || getItem("flussoDa"); // ecupera il continente di partenza dall'URL (se arrivo dalla pagina comparison) o da sessionStorage (se vado da comparison a continents)
-  continenteA = parametri.a || getItem("flussoA"); //fa la stessa cosa con il continente di arrivo
+  continenteDa = parametri.da || getItem("flussoDa");
+  continenteA = parametri.a || getItem("flussoA");
 
-  if (parametri.da) storeItem("flussoDa", parametri.da); //salva il continente di partenza se passato nell'URL
-  if (parametri.a) storeItem("flussoA", parametri.a); //fa la stessa cosa con quello di arrivo
+  if (parametri.da) storeItem("flussoDa", parametri.da);
+  if (parametri.a) storeItem("flussoA", parametri.a);
 
   createCanvas(windowWidth, windowHeight);
   tabella = await loadTable("assets/olympic.csv", ",", true);
@@ -34,12 +51,11 @@ async function setup() {
   workSans = await loadFont("assets/WorkSans-Bold.ttf");
   fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
 
-  const annoSalvato = parametri.anno || getItem("anno"); //legge l'anno dall'URL 
-  if (parametri.anno) storeItem("anno", parametri.anno); //aggiorna l'anno salvato se presente nell'URL
+  const annoSalvato = parametri.anno || getItem("anno");
+  if (parametri.anno) storeItem("anno", parametri.anno);
   if (ANNI.some((a) => a.anno === annoSalvato)) annoScelto = annoSalvato;
-  
+
   calcolaAnniDisattivi();
-  // se l'anno scelto è grigio, passo al primo anno che ha dati
   if (anniDisattivi.includes(annoScelto)) {
     const primo = ANNI.find((a) => !anniDisattivi.includes(a.anno));
     if (primo) annoScelto = primo.anno;
@@ -47,6 +63,7 @@ async function setup() {
 
   aggiornaDati();
 }
+
 // per ogni edizione controllo se esiste almeno una coppia di paesi con minimo 2 atleti
 function calcolaAnniDisattivi() {
   anniDisattivi = [];
@@ -70,7 +87,7 @@ function calcolaAnniDisattivi() {
       const coppia = paeseNascita + "|" + paeseGara;
       conteggio[coppia] = (conteggio[coppia] || 0) + 1;
       if (conteggio[coppia] >= MIN_ATLETI) {
-        trovato = true; // basta una coppia: l'edizione ha dati
+        trovato = true;
         break;
       }
     }
@@ -81,15 +98,14 @@ function calcolaAnniDisattivi() {
 
 // da ricorrenti.js quando clicco un anno
 function aggiornaDati() {
-  if (!continenteDa || !continenteA) return; //nessun flusso, niente da contare
+  if (!continenteDa || !continenteA) return;
   contaFlussi();
-  scorri = 0; //a ogni cambio di anno il grafico riparte dall'alto
+  scorri = 0;
 }
 
 function contaFlussi() {
-  const conteggio = {}; // "paeseNascita|paeseGara" dà il numero
+  const conteggio = {};
 
-  //controllo
   for (const i of righeUniche) {
     if (tabella.getString(i, "year") !== annoScelto) continue;
     if (tabella.getString(i, "continent_ origin") !== continenteDa) continue;
@@ -99,7 +115,7 @@ function contaFlussi() {
     const paeseGara = tabella.getString(i, "gapminder_countryname");
     if (STESSO_PAESE[paeseNascita]) paeseNascita = STESSO_PAESE[paeseNascita];
     if (paeseNascita === "" || paeseGara === "") continue;
-    if (paeseNascita === paeseGara) continue; // non è migrato
+    if (paeseNascita === paeseGara) continue;
 
     const coppia = paeseNascita + "|" + paeseGara;
     conteggio[coppia] = (conteggio[coppia] || 0) + 1;
@@ -112,7 +128,7 @@ function contaFlussi() {
   for (const coppia in conteggio) {
     const [sx, dx] = coppia.split("|");
     const valore = conteggio[coppia];
-    if (valore < MIN_ATLETI) continue; //salto flussi con solo 1 atleta
+    if (valore < MIN_ATLETI) continue;
     if (!flussi[sx]) flussi[sx] = {};
     flussi[sx][dx] = (flussi[sx][dx] || 0) + valore;
     totSx[sx] = (totSx[sx] || 0) + valore;
@@ -124,12 +140,12 @@ function contaFlussi() {
   paesiDx = ordina(totDx);
 }
 
-//dal più grande al più piccolo
+// dal più grande al più piccolo
 function ordina(totali) {
   return Object.keys(totali).sort((a, b) => totali[b] - totali[a]);
 }
 
-//ogni paese ha una y di inizio (u1) e di fine (u2) in pixel,
+// ogni paese ha una y di inizio (u1) e di fine (u2) in pixel
 function calcolaColonne(m) {
   colonnaSx = segmenti(paesiSx, totSx, m);
   colonnaDx = segmenti(paesiDx, totDx, m);
@@ -146,7 +162,7 @@ function segmenti(paesi, totali, m) {
   return risultato;
 }
 
-//altezza totale di una colonna (paesi + spazi), serve per sapere quanto si può scorrere
+// altezza totale di una colonna (paesi + spazi), serve per sapere quanto si può scorrere
 function altezzaColonna(paesi, m) {
   return totale * m.pxAtleta + max(0, paesi.length - 1) * m.gap;
 }
@@ -155,16 +171,16 @@ function altezzaColonna(paesi, m) {
 function larghezzaNomi(paesi, continente, m) {
   let massimo = 0;
   textFont("Trebuchet MS");
-  textSize(m.dimTesto); // stessa dimensione dei nomi dei paesi
+  textSize(m.dimTesto);
   for (const p of paesi) massimo = max(massimo, textWidth(p));
 
   textFont(workSans);
-  textSize(griglia().h * 0.4); // stessa dimensione del nome del continente
+  textSize(griglia().h * 0.4);
   massimo = max(massimo, textWidth(continente));
   return massimo;
 }
 
-//controllo dove finisce il nastro prima e quello successivo lo scrivo dopo
+// controllo dove finisce il nastro prima e quello successivo lo scrivo dopo
 function calcolaNastri(m) {
   nastri = [];
   const usatoSx = {};
@@ -176,9 +192,17 @@ function calcolaNastri(m) {
     for (const dx of paesiDx) {
       const valore = (flussi[sx] && flussi[sx][dx]) || 0;
       if (valore === 0) continue;
-      const l = valore * m.pxAtleta; //larghezza del nastro proporzionale agli atleti
+      const l = valore * m.pxAtleta;
 
-      nastri.push({ da: sx, a: dx, valore, u1: usatoSx[sx], u2: usatoSx[sx] + l, v1: usatoDx[dx], v2: usatoDx[dx] + l });
+      nastri.push({
+        da: sx,
+        a: dx,
+        valore,
+        u1: usatoSx[sx],
+        u2: usatoSx[sx] + l,
+        v1: usatoDx[dx],
+        v2: usatoDx[dx] + l,
+      });
 
       usatoSx[sx] += l;
       usatoDx[dx] += l;
@@ -186,12 +210,15 @@ function calcolaNastri(m) {
   }
 }
 
-//posizione del grafico
+// posizione del grafico
 function misure() {
   const r = min(width, height) * 0.35;
+  const { margine, h } = griglia();
+  const yBottoni = height - margine * 0.5 - h;
+
   const m = {
     yTop: height * 0.3,
-    yBottom: height * 0.84,
+    yBottom: yBottoni - 16,
     spessore: r * 0.05,
     distacco: r * 0.025,
     dimTesto: 20,
@@ -199,9 +226,7 @@ function misure() {
   m.gap = m.dimTesto * 0.9;
   m.pxAtleta = height * 0.01;
 
-  // margini: si parte dal bordo della griglia e si fa spazio al nome più lungo
-  const { margine } = griglia();
-  const spazioTesto = m.dimTesto * 2; // distanza tra nome e barra
+  const spazioTesto = m.dimTesto * 2;
   m.xSx = margine + larghezzaNomi(paesiSx, continenteDa, m) + spazioTesto + m.spessore;
   m.xDx = width - margine - larghezzaNomi(paesiDx, continenteA, m) - spazioTesto - m.spessore;
   return m;
@@ -209,51 +234,45 @@ function misure() {
 
 function draw() {
   background(BG);
-  if (gestisciSchermoPiccolo()) return; // schermo piccolo (da ricorrenti.js)
+  if (gestisciSchermoPiccolo()) return;
   if (!tabella) return;
-  if (!continenteDa || !continenteA) return; // evita errori in draw se mancano i continenti
-  //da ricorrenti.js
-  disegnaBottoni();
+  if (!continenteDa || !continenteA) return;
+
   disegnaNav();
-  disegnaBreadCrumb();// mostro solo nav, breadcrumb e bottoni
+  disegnaBreadCrumb();
   disegnaTitolo();
 
   const m = misure();
 
-  // nomi dei continenti sopra le colonne, allineati come i nomi dei paesi
   noStroke();
   fill(255);
   textFont(workSans);
-  textSize(m.dimTesto * 1.3)
-  textAlign(RIGHT, CENTER); // sinistra: il testo finisce vicino alla barra
+  textSize(m.dimTesto * 1.3);
+  textAlign(RIGHT, CENTER);
   text(continenteDa, m.xSx - m.spessore - m.dimTesto * 2, m.yTop - m.dimTesto * 2.5);
-  textAlign(LEFT, CENTER); // destra: il testo parte vicino alla barra
+  textAlign(LEFT, CENTER);
   text(continenteA, m.xDx + m.spessore + m.dimTesto * 2, m.yTop - m.dimTesto * 2.5);
 
   calcolaColonne(m);
   calcolaNastri(m);
 
-  //per lo scorrimento (aiutati da AI)
-  const altezza = max(altezzaColonna(paesiSx, m), altezzaColonna(paesiDx, m)); //altezza grafico
-  const scorriMax = max(0, altezza - (m.yBottom - m.yTop)); //quanto l'altezza della colonna sporge dallo spazio a disposizione
-  scorri = constrain(scorri, 0, scorriMax); //limite allo scorrimento
+  const altezza = max(altezzaColonna(paesiSx, m), altezzaColonna(paesiDx, m));
+  const scorriMax = max(0, altezza - (m.yBottom - m.yTop));
+  scorri = constrain(scorri, 0, scorriMax);
 
-  //hover
-  const dentroFinestra = mouseY > m.yTop && mouseY < m.yBottom; //verifico che il mouse sia dentro al grafico
+  const dentroFinestra = mouseY > m.yTop && mouseY < m.yBottom;
   nastroPaeseSopra = null;
   for (const n of nastri) {
     n.punti = puntiNastro(n, m);
-    if (dentroFinestra && dentroForma(mouseX, mouseY, n.punti)) nastroPaeseSopra = n; //verifica che sia dentro finestra e dentro forma
+    if (dentroFinestra && dentroForma(mouseX, mouseY, n.punti)) nastroPaeseSopra = n;
   }
 
-  //disegno dentro un riquadro (così non finisce sotto ai bottoni)
   push();
   drawingContext.save();
   drawingContext.beginPath();
-  drawingContext.rect(0, m.yTop - m.dimTesto, width, m.yBottom - m.yTop + m.dimTesto * 2); //margine prima dei nomi dei paesi
+  drawingContext.rect(0, m.yTop - m.dimTesto, width, m.yBottom - m.yTop + m.dimTesto * 2);
   drawingContext.clip();
 
-  //opacità hover
   for (const n of nastri) {
     let opacita = 150;
     if (nastroPaeseSopra === n) opacita = 255;
@@ -267,9 +286,12 @@ function draw() {
   drawingContext.restore();
   pop();
 
+  disegnaBordoSfumatoBasso(m);
+
   if (scorriMax > 0) disegnaBarraScorrimento(m, altezza, scorriMax);
 
-  //etichette e manina
+  disegnaBottoni();
+
   if (nastroPaeseSopra) {
     disegnaInfo(nastroPaeseSopra, m);
     cursor(HAND);
@@ -278,47 +300,45 @@ function draw() {
   }
 }
 
-//scorrimento solo del grafico
+// scorrimento solo del grafico
 function mouseWheel(event) {
   scorri += event.delta;
-  return false; //se non c'è niente da scorrere non scorre
+  return false;
 }
 
-//barra di scorrimento
+// barra di scorrimento
 function disegnaBarraScorrimento(m, altezza, scorriMax) {
-  const x = width * 0.97; //posizione x
+  const x = width * 0.97;
   const hFinestra = m.yBottom - m.yTop;
-  const hCursore = hFinestra * (hFinestra / altezza);//cursore proporzionale a quanto scorre
+  const hCursore = hFinestra * (hFinestra / altezza);
   const y = m.yTop + (hFinestra - hCursore) * (scorri / scorriMax);
   noStroke();
-  fill(255, 40);//intera barra
+  fill(255, 40);
   rect(x, m.yTop, 6, hFinestra, 4);
-  fill(255, 180);//barra che indica cosa vediamo
+  fill(255, 180);
   rect(x, y, 6, hCursore, 4);
 }
 
 function yColonna(u, m) {
-  return m.yTop + u - scorri; //m.yTop da dove partono colonne in altezza; u indica altezza di un paese; scorri è lo scorrimento
+  return m.yTop + u - scorri;
 }
 
-//rettangoli di partenza e arrivo
+// rettangoli di partenza e arrivo
 function disegnaBarra(lato, seg, nome, m) {
   const y1 = yColonna(seg.u1, m);
   const y2 = yColonna(seg.u2, m);
   noStroke();
-  //segmenti dei colori del continente
   fill(lato === "sinistra" ? COLORI[continenteDa] : COLORI[continenteA]);
   if (lato === "sinistra") rect(m.xSx - m.spessore, y1 - 3, m.spessore, y2 - y1 + 5, 10);
   else rect(m.xDx, y1 - 3, m.spessore, y2 - y1 + 5, 10);
-  fill(255); // nomi de paesi sono bianchi
+  fill(255);
 
-  // nomi paesi fuori dal rettangolo
   textFont("Trebuchet MS");
   textSize(m.dimTesto);
-  const yTesto = (y1 + y2) / 2; //posizione y del testo centrata sul rettangolo del paese
+  const yTesto = (y1 + y2) / 2;
   if (lato === "sinistra") {
-    textAlign(RIGHT, CENTER); 
-    text(nome, m.xSx - m.spessore - m.dimTesto * 2, yTesto); 
+    textAlign(RIGHT, CENTER);
+    text(nome, m.xSx - m.spessore - m.dimTesto * 2, yTesto);
   } else {
     textAlign(LEFT, CENTER);
     text(nome, m.xDx + m.spessore + m.dimTesto * 2, yTesto);
@@ -337,8 +357,8 @@ function puntoBezier(p0, p1, p2, p3, t) {
   };
 }
 
-//disegna la curva
-function curva(punti, xDa, yDa, xA, yA, passi) { 
+// disegna la curva
+function curva(punti, xDa, yDa, xA, yA, passi) {
   const xMezzo = (xDa + xA) / 2;
   const p0 = { x: xDa, y: yDa };
   const p1 = { x: xMezzo, y: yDa };
@@ -348,9 +368,8 @@ function curva(punti, xDa, yDa, xA, yA, passi) {
 }
 
 function puntiNastro(n, m) {
-  const passi = 60; //curva morbida
+  const passi = 60;
   const punti = [];
-  //spazio tra barre e nastri a inizio e fine
   const xInizio = m.xSx + m.distacco;
   const xFine = m.xDx - m.distacco;
   curva(punti, xInizio, yColonna(n.u1, m), xFine, yColonna(n.v1, m), passi);
@@ -368,7 +387,7 @@ function disegnaNastro(punti, colore, opacita) {
   endShape(CLOSE);
 }
 
-// smouse dentro al natro se tracciando una retta da esso questa interseca il natro un numero dispari di volte 
+// mouse dentro al nastro
 function dentroForma(x, y, punti) {
   let dentro = false;
   for (let i = 0, j = punti.length - 1; i < punti.length; j = i++) {
@@ -402,7 +421,7 @@ function disegnaInfo(n, m) {
 
   fill(BG);
   stroke(255);
-  strokeWeight(1.5); //DA FARE UGUALE AGLI ALTRI RETTANGOLI
+  strokeWeight(1.5);
   rect(x, y, w, h, dim * 0.4);
 
   noStroke();
