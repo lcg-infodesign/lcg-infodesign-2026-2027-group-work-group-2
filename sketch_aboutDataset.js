@@ -308,7 +308,7 @@ function disegnaBottoneSheet(yBottone) {
   text(ciSta ? lungo : "Dataset", x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più faccio vedere solo "Dataset"
 
   //click gestito da mousePressed di ricorrenti.js
-  bottoniNav.push({ link: "[docs.google.com](https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing)", x, y, w, h });
+  bottoniNav.push({ link: "https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing", x, y, w, h });
 }
 
 function windowResized() {
