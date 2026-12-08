@@ -89,7 +89,7 @@ let bottoni = [];
 let nastroSopra = null; // il nastro del chord sotto il mouse
 let nastroPaeseSopra = null; // il nastro del sankey (pagina continent) sotto il mouse
 
-// misure comuni a tutti i bottoni, ricalcolate a ogni frame
+// misure comuni a tutti i bottoni
 function griglia() {
   const margine = 48;
   const disponibile = width - 2 * margine;
@@ -100,28 +100,15 @@ function griglia() {
 }
 
 // schermo troppo piccolo
-const PAGINE_CON_CONTROLLO_ALTEZZA = ["index.html", "continent.html"];
-const ALTEZZA_MIN_RAPPORTO = 0.36; // altezza minima / larghezza
-const LARGHEZZA_MIN = 800;
-const ALTEZZA_MIN = 600;
+const ALTEZZA_MIN = 450;
+const LARGHEZZA_MIN = 700;
 
-function altezzaMinima() {
-  return windowWidth * ALTEZZA_MIN_RAPPORTO;
-}
-
-// pagine in cui voglio fare apparire l'avviso solo quando si restringe in altezza e non in larghezza
-const PAGINE_SOLO_ALTEZZA = ["comparison.html"];
-
-function schermoTroppoPiccolo() {
-  if (PAGINE_SOLO_ALTEZZA.includes(fileCorrente())) return windowHeight < ALTEZZA_MIN;
-  if (!PAGINE_CON_CONTROLLO_ALTEZZA.includes(fileCorrente())) return false;
-  return windowWidth < LARGHEZZA_MIN || windowHeight < ALTEZZA_MIN || windowHeight < altezzaMinima();
-}
-
-// i grafici e i bottoni degli anni non vengono disegnati e non sono cliccabili
 function gestisciSchermoPiccolo() {
-  if (!schermoTroppoPiccolo()) return false;
-  if (typeof workSans === "undefined" || !workSans) return true; 
+  const troppoBassa = windowHeight < ALTEZZA_MIN;
+  const troppoStretta = fileCorrente() === "continent.html" && windowWidth < LARGHEZZA_MIN; // solo nella pagina continent
+
+  if (!troppoBassa && !troppoStretta) return false;
+  if (typeof workSans === "undefined" || !workSans) return true;
 
   // grafici non cliccabili
   bottoni = [];
@@ -603,4 +590,4 @@ const COLORI_SFONDO = {
   Africa:   [255, 255, 255, OPACITA_SFONDO],
   Asia:     [242, 255, 0, OPACITA_SFONDO],
   Europe:   [0, 254, 147, OPACITA_SFONDO],
-};
+}
