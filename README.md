@@ -34,9 +34,10 @@ Come ci ha spiegato il professor Oonk, nelle edizioni precedenti bisogna tenere 
 Abbiamo modificato `Crete` a `Greece`, questo ci è apparso come una svista, dato che Creta fa parte della Grecia da inizio XX sec e `SIN` a `Singapore`, qui pensiamo sia stata una svista tra Codice della squadra e Nome del paese.
 
 **Dati integrati**\
-Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per `Hong Kong SAR China`, assenti nella fonte originale. Le fonti consultate sono:\
-[Statistics Times, popolazione di Hong Kong](https://statisticstimes.com/demographics/country/hong-kong-population.php)\
-[World Bank, PIL pro capite (PPP) di Hong Kong](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD?locations=HK)
+Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per `Aruba`, `Bermuda`, `British` `Virgin Islandsv`, `Cayman Islands`, `Cook Islands`, `Eritrea`, `Guam`, `Hong Kong SAR China`, `Kosovo`, `Liechtenstein`, `Netherlands Antilles`, `Puerto Rico`, `South Sudan`, `Virgin Islands`, assenti nella fonte originale. Le fonti consultate sono:\
+[Statistics Times, popolazione](https://statisticstimes.com/demographics/country/hong-kong-population.php)\
+[World Bank, PIL pro capite (PPP)](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD?locations=HK)\
+[UNdata, PIL pro capite (PPP)](https://data.un.org/Default.aspx)
 
 
 ### Obiettivi di conoscenza
