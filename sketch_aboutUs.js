@@ -1,3 +1,5 @@
+const CELL_W_MAX = 420; // larghezza massima di una cella
+
 //team
 const TEAM = [
   { nome: "Maria Giulia\nTumedei", ruolo: "Visual Design and\nData Visualization", disegno: drawArciere },
@@ -9,8 +11,8 @@ const TEAM = [
 ];
 
 // Dimensioni fisse per omini e celle 
-const SCALA_OMINO = 1;
-const CELL_H = 200;
+const SCALA_OMINO = 1.3;
+const CELL_H = 240;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -44,10 +46,10 @@ function windowResized() {
 function calcolaLayout() {
   const { margine, h } = griglia();
   const yHeader = margine * 0.5 + h;
-  const yInizio = yHeader + margine * 3;
+  const yInizio = yHeader + margine * 2.5;
 
   // 3 colonne desktop, 2 tablet, 1 schermi molto stretti
-  const cols = windowWidth < 600 ? 1 : (windowWidth < 950 ? 2 : 3);
+  const cols = windowWidth < 895 ? 1 : (windowWidth < 1270 ? 2 : 3);
   const rows = ceil(TEAM.length / cols);
 
   const gapX = margine * 0.7;
@@ -69,37 +71,44 @@ function aggiornaDimensioniCanvas() {
 function disegnaTeam() {
   const { margine, yInizio, cols, gapX, gapY, altezzaGriglia } = calcolaLayout();
 
-  const cellW = (width - 2 * margine - gapX * (cols - 1)) / cols;
-  const cellH = CELL_H;
+  const cellW = max(380, min(CELL_W_MAX, (width - 2 * margine - gapX * (cols - 1)) / cols));
+  const cellH = CELL_H; // questa riga mancava
+
+  // larghezza totale della griglia e offset per centrarla orizzontalmente
+  const larghezzaGriglia = cols * cellW + gapX * (cols - 1);
+  const xInizio = (width - larghezzaGriglia) / 2;
 
   // Centra verticalmente solo se avanza spazio nella finestra
   const spazioLibero = windowHeight - yInizio - margine;
-  const startY = yInizio + max(0, (spazioLibero - altezzaGriglia) * 0.45);
+  const startY = yInizio + max(0, (spazioLibero - altezzaGriglia) * 0.2);
 
   for (let i = 0; i < TEAM.length; i++) {
     const col = i % cols;
     const row = floor(i / cols);
 
-    const x = margine + col * (cellW + gapX);
+    const x = xInizio + col * (cellW + gapX);
     const y = startY + row * (cellH + gapY);
 
-    disegnaPersona(TEAM[i], x, y, cellW, cellH, SCALA_OMINO);
+    disegnaPersona(TEAM[i], x, y, cellW, cellH, SCALA_OMINO); // omino sempre della stessa dimensione
   }
 }
 
 // Singola card persona
 function disegnaPersona(persona, x, y, w, h, scalaOmino) {
   // omino a sinistra
+  const xOmino = 90; // distanza del centro dell'omino dal bordo sinistro della cella
+  const xTestoFisso = 200; // distanza del testo dal bordo sinistro della cella
+
   push();
-  translate(x + w * 0.2, y + h * 0.5);
+  translate(x + xOmino, y + h * 0.5);
   scale(scalaOmino);
-  strokeWeight(12);
+  strokeWeight(12 / scalaOmino);
   noFill();
   persona.disegno();
   pop();
 
   // colonna di testo a destra
-  const xTesto = x + w * 0.44;
+  const xTesto = x + xTestoFisso;
 
   // altezze fisse coerenti con textLeading (28 e 24)
   const hNome = 56;
