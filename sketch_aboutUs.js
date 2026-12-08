@@ -61,7 +61,7 @@ function calcolaLayout() {
   return { margine, yInizio, cols, rows, gapX, gapY, altezzaGriglia, altezzaNecessaria };
 }
 
-// se stringo verticalmente si attiva lo scroll
+// scroll
 function aggiornaDimensioniCanvas() {
   const { altezzaNecessaria } = calcolaLayout();
   resizeCanvas(windowWidth, max(windowHeight, altezzaNecessaria));
@@ -96,8 +96,8 @@ function disegnaTeam() {
 // Singola card persona
 function disegnaPersona(persona, x, y, w, h, scalaOmino) {
   // omino a sinistra
-  const xOmino = 90; // distanza del centro dell'omino dal bordo sinistro della cella
-  const xTestoFisso = 200; // distanza del testo dal bordo sinistro della cella
+  const xOmino = 90; 
+  const xTestoFisso = 200; 
 
   push();
   translate(x + xOmino, y + h * 0.5);
@@ -110,7 +110,7 @@ function disegnaPersona(persona, x, y, w, h, scalaOmino) {
   // colonna di testo a destra
   const xTesto = x + xTestoFisso;
 
-  // altezze fisse coerenti con textLeading (28 e 24)
+  // altezze fisse 
   const hNome = 56;
   const hRuolo = 48;
   const gapNomeRuolo = 10;
