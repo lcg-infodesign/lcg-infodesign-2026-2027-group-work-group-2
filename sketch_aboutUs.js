@@ -2,11 +2,11 @@ const CELL_W_MAX = 420; // larghezza massima di una cella
 
 //team
 const TEAM = [
-  { nome: "Maria Giulia\nTumedei", ruolo: "Visual Design and\nData Visualization", disegno: drawArciere },
-  { nome: "Vera\nNicoli",          ruolo: "Visual Design",                         disegno: drawTennista },
+  { nome: "Maria Giulia\nTumedei", ruolo: "Visual Design and\nWireframe", disegno: drawArciere },
+  { nome: "Vera\nNicoli",          ruolo: "Visual Design and\nWireframe",                         disegno: drawTennista },
   { nome: "Matilde\nSciumè",       ruolo: "Coding and\ndebugging",                 disegno: drawCiclista },
-  { nome: "Alba\nDe Battista",     ruolo: "Coding",                                disegno: drawBallerina },
-  { nome: "Lavinia\nGiorgis",      ruolo: "Animations and\nIllustrations",         disegno: drawCorridore },
+  { nome: "Alba\nDe Battista",     ruolo: "Coding and\nData Visualization",                                disegno: drawBallerina },
+  { nome: "Lavinia\nGiorgis",      ruolo: "Animations and\nPrototyping",         disegno: drawCorridore },
   { nome: "Lucia\nLizier",         ruolo: "Coding and\ndebugging",                 disegno: drawNuotatrice }
 ];
 
