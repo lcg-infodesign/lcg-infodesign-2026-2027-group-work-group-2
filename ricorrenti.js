@@ -491,6 +491,7 @@ function testoTitolo() {
  return resto === "" ? TITOLO_FISSO : TITOLO_FISSO + " " + resto;
 }
 
+const yBaseTitolo = 115;
 
 // disegna il titolo sotto il breadcrumb, allineato al margine sinistro
 function disegnaTitolo() {
@@ -520,8 +521,8 @@ function disegnaTitolo() {
  noStroke();
  fill(255);
  textSize(dimensione);
- textAlign(LEFT, TOP);
- text(testoTitolo(), x, y);
+ textAlign(LEFT, BASELINE);
+ text(testoTitolo(), x, yBaseTitolo);
 }
 
 
@@ -602,15 +603,15 @@ function disegnaTitoloContinentComparison() {
  }
 
 
- const centro = y + hB / 2; // nomi e bottone allineati sullo stesso centro
+ const centro = yBaseTitolo - dimensione * 0.35; // nomi e bottone allineati sullo stesso centro
  let x = margine;
 
 
  noStroke();
  fill(255);
  textSize(dimensione);
- textAlign(LEFT, CENTER);
- text(paesi.da, x, centro);
+ textAlign(LEFT, BASELINE);
+ text(paesi.da, x, yBaseTitolo);
  x += textWidth(paesi.da) + gap;
 
 
@@ -620,7 +621,8 @@ function disegnaTitoloContinentComparison() {
 
  noStroke();
  fill(255);
- text(paesi.a, x, centro);
+ textAlign(LEFT, BASELINE);
+ text(paesi.a, x, yBaseTitolo);
 }
 
 
