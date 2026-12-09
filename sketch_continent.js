@@ -227,8 +227,10 @@ function misure() {
   m.pxAtleta = height * 0.01;
 
   const spazioTesto = m.dimTesto * 2;
-  m.xSx = margine + larghezzaNomi(paesiSx, continenteDa, m) + spazioTesto + m.spessore;
-  m.xDx = width - margine - larghezzaNomi(paesiDx, continenteA, m) - spazioTesto - m.spessore;
+  // grafico centrato, prende il nome più lingo
+  const nomi = max(larghezzaNomi(paesiSx, continenteDa, m), larghezzaNomi(paesiDx, continenteA, m));
+  m.xSx = margine + nomi + spazioTesto + m.spessore;
+  m.xDx = width - margine - nomi - spazioTesto - m.spessore;
   return m;
 }
 
