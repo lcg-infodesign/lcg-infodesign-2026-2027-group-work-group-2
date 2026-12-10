@@ -1,4 +1,5 @@
 const PX_ATLETA = 0.5; // altezza di 1 atleta
+const NOME_PIU_LUNGO = "Bosnia and Herzegovina"; //nazione con nome più lungo
 
 let scorri = 0; // di quanti pixel scende il grafico con la rotella
 
@@ -228,7 +229,9 @@ function misure() {
 
   const spazioTesto = m.dimTesto * 2;
   // grafico centrato, prende il nome più lingo
-  const nomi = max(larghezzaNomi(paesiSx, continenteDa, m), larghezzaNomi(paesiDx, continenteA, m));
+  textFont("Trebuchet MS");
+  textSize(m.dimTesto);
+  const nomi = textWidth(NOME_PIU_LUNGO);
   m.xSx = margine + nomi + spazioTesto + m.spessore;
   m.xDx = width - margine - nomi - spazioTesto - m.spessore;
   return m;

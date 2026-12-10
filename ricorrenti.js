@@ -1,7 +1,6 @@
 const BG = "#190A32";
 const MIN_ATLETI = 2; //i flussi con meno di 2 atleti vengono ignorati
 
-
 //colore di ogni continente
 const COLORI = {
  Americas: "#FF0051",
