@@ -91,6 +91,7 @@ function draw() {
   drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1, (1 - showT1) * RISALITA_COMPARSA);
 
   //pagina 2 INSERIRE ANIMAZIONE
+  disegnaAnimazione(s);
 
   //pagina 3
   const L3 = layoutPagina3(); //finestra stretta: righe aumentano e vengono ridistribuite
