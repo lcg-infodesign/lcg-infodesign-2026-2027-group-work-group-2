@@ -8,7 +8,8 @@ let paeseDa, paeseA;
 let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
-let scrollY = 0;
+let scorri = 0;
+let fineContenutoY = 0; //esattamente dove finisce il contenuto
 const SOGLIA_LARGHEZZA = 1024;
 let finePalliniY = 0;
 
@@ -273,14 +274,7 @@ function disegnaRiquadri() {
 
   const rientro = sottoSoglia ? 0 : w * 0.05;
 
-  const fondoMedals = alto + 2 * (hBox + gap) + hBox; //punto più basso dove arriva la riga medals (nella versione responsive)
-  const altezzaNecessaria = sottoSoglia
-    ? ceil(fondoMedals + h + margine * 2)
-    : windowHeight;
-
-  if (abs(height - altezzaNecessaria) > 2) {
-    resizeCanvas(width, altezzaNecessaria);
-  }
+  fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap);
 
   disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
   disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop", rientro);
@@ -343,10 +337,45 @@ function draw() {
   disegnaBreadCrumb();
   disegnaTitolo(); // "Migration flow" + paesi cliccati (ricorrenti.js)
 
-  disegnaPallini(); 
-  disegnaIntestazione(); 
+  const { margine, h } = griglia();
+  const yTop = 165;
+  const yBottom = height - margine * 0.5 - h - 20;
+  const scorriMax = max(0, fineContenutoY - yBottom);
+  scorri = constrain(scorri, 0, scorriMax);
+
+  push();
+  drawingContext.save();
+  drawingContext.beginPath();
+  drawingContext.rect(0, yTop, width, yBottom - yTop);
+  drawingContext.clip();
+  translate(0, -scorri);
+  disegnaPallini();
+  disegnaIntestazione();
   disegnaRiquadri();
+  drawingContext.restore();
+  pop();
+
+  if (scorri < scorriMax) disegnaSfumato(yTop, yBottom, scorriMax);
+
   disegnaBottoni();
+}
+
+//scorrimento con la rotella del mouse
+function mouseWheel(event) {
+  scorri += event.delta;
+  return false;
+}
+
+//funzione per aggiungere lo sfumato quando è necessario scorrere
+function disegnaSfumato(yTop, yBottom, scorriMax) {
+  const alt = 40;
+  const ctx = drawingContext;
+  noStroke();
+  const g = ctx.createLinearGradient(0, yBottom - alt, 0, yBottom);
+  g.addColorStop(0, "rgba(25, 10, 50, 0)");
+  g.addColorStop(1, BG);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, yBottom - alt, width, alt);
 }
 
 function windowResized() {
