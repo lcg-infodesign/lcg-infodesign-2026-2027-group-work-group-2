@@ -33,6 +33,11 @@ const TITOLO_1 = ["Can you guess how many", "Olympic athletes migrate?"];
 const TITOLO_3 = ["Did you guess it?", "Let’s discover this phenomenon"];
 const TESTO_3 = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic Games.";
 
+//comparsa del primo titolo all'apertura della pagina
+const VELOCITA_LERP = 0.035; //stessa velocità per scroll e per comparsa titolo
+const RISALITA_COMPARSA = 30; //pixel di risalita mentre compare 
+let apertura = 0; //da 0 a 1 dopo apertura pagina
+
 //apparizioni
 let showArrow = 0; //visibilità di freccia e bottone
 let showButton = 0;
@@ -50,11 +55,15 @@ function draw() {
   background("#190A32");
 
   //scroll
-  scrollPos = lerp(scrollPos, scrollTarget, 0.035); //lerp(start, stop, amt): più basso = più lento
+  scrollPos = lerp(scrollPos, scrollTarget, VELOCITA_LERP); //lerp(start, stop, amt): più basso = più lento
   const s = scrollPos; //0 = pagina 1, 1 = pagina 2, 2 = pagina 3
 
+  //apertura pagina: va da 0 a 1 con la stessa velocità dello scroll, fa comparire primo titolo
+  apertura = lerp(apertura, 1, VELOCITA_LERP);
+  const showT1 = map(apertura, 0.3, 0.64, 0, 1, true); //titolo compare tra 0.3 e 0.64
+
   //fasi dello scroll
-  const alphaTitolo1 = 1 - map(s, 0, 0.5, 0, 1, true); //pagina 1: titolo sparisce tra 0 e 0.5
+  const alphaTitolo1 = showT1 * (1 - map(s, 0, 0.5, 0, 1, true)); //pagina 1: compare all'apertura, sparisce tra 0 e 0.5 di scroll
 
   //pagina 3: il titolo compare al centro e sale, poi compaiono paragrafo e bottone
   const fadeTitolo2 = map(s, 1, 1.08, 0, 1, true); //titolo compare al centro
@@ -66,7 +75,7 @@ function draw() {
   showArrow = constrain((millis() / 1000 - 0.3) / 0.25, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
 
   //pagina 1
-  drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1);
+  drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1, (1 - showT1) * RISALITA_COMPARSA);
 
   //pagina 2 INSERIRE ANIMAZIONE
 
@@ -173,7 +182,7 @@ function layoutPagina3() {
 }
 
 //titolo su più righe, centrato verticalmente in cy
-function drawTitle(righe, size, cy, show) {
+function drawTitle(righe, size, cy, show, salita = 0) { //salita: di quanto è più in basso mentre compare (px)
   if (show <= 0) return;
 
   textFont(fontTitolo);
@@ -184,7 +193,7 @@ function drawTitle(righe, size, cy, show) {
   textAlign(CENTER, BASELINE);
 
   for (let i = 0; i < righe.length; i++) {
-    const y = cy + (i - (righe.length - 1) / 2) * size * INTERLINEA_TITOLO;
+    const y = cy + (i - (righe.length - 1) / 2) * size * INTERLINEA_TITOLO + salita;
     text(righe[i], width / 2, y); //con due righe: -0.55 e +0.55 della dimensione
   }
 }
