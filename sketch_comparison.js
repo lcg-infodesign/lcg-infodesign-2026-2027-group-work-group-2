@@ -9,7 +9,7 @@ let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
 let scrollY = 0;
-const SOGLIA_LARGHEZZA = 1320;
+const SOGLIA_LARGHEZZA = 1500;
 let finePalliniY = 0;
 
 //dizionario per la formattazione dei numeri delle barre con le relative unità di misura
