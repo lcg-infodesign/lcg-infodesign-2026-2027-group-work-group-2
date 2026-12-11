@@ -15,6 +15,24 @@ const SOGLIA_CLICK = 0.2; //freccia e bottone diventano cliccabili quando loro v
 //pagina aperta da "start exploring" (click o scroll)
 const LINK_START = "index.html";
 
+//testi: due grandezze
+//finestra stretta: testi vanno a capo, ridistribuiti
+const SOGLIA_TESTI = 1.4; //se finestra è più stretta di 1.4 volte la sua altezza cambia disposizione e testi passano a grandezza piccola
+const DIM_GRANDE = { titolo1: 72, titolo3: 58, paragrafo: 24 }; //schermo grande
+const DIM_PICCOLA = { titolo1: 52, titolo3: 42, paragrafo: 20 }; //schermo più piccolo
+
+//grandezza dei testi al momento
+function dimTesti() {
+  return width / height >= SOGLIA_TESTI ? DIM_GRANDE : DIM_PICCOLA;
+}
+
+const INTERLINEA_TITOLO = 1.1; //in proporzione alla dimensione
+const INTERLINEA_PARAGRAFO = 1.3;
+
+const TITOLO_1 = ["Can you guess how many", "Olympic athletes migrate?"];
+const TITOLO_3 = ["Did you guess it?", "Let’s discover this phenomenon"];
+const TESTO_3 = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic Games.";
+
 //apparizioni
 let showArrow = 0; //visibilità di freccia e bottone
 let showButton = 0;
@@ -48,19 +66,16 @@ function draw() {
   showArrow = constrain((millis() / 1000 - 0.3) / 0.25, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
 
   //pagina 1
-  drawTitle("Can you guess how many", "Olympic athletes migrate?", height / 2, alphaTitolo1);
+  drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1);
 
   //pagina 2 INSERIRE ANIMAZIONE
 
   //pagina 3
-  const cy2 = lerp(height / 2, height * 0.42, shrink); //titolo sale, resta centrale
+  const L3 = layoutPagina3(); //finestra stretta: righe aumentano e vengono ridistribuite
+  const cy2 = lerp(height / 2, L3.cyT, shrink); //titolo sale, resta centrale
   const alpha2 = fadeTitolo2; //nessun oscuramento
-  drawTitle("Did you guess it?", "Let’s discover this phenomenon", cy2, alpha2, 0.78); //0.78, più piccolo del titolo pagina 1
-  drawParagraph(
-    "Sport migration is the process of athletes, coaches, and other sports professionals relocating from one country or region to another in search of new opportunities in sport.",
-    height * 0.61,
-    showP
-  );
+  drawTitle(L3.righeT, dimTesti().titolo3, cy2, alpha2);
+  drawParagraph(L3.righeP, L3.cyP, showP);
 
   drawArrow(showArrow);
   drawButton(showButton);
@@ -87,59 +102,121 @@ function cambiaPagina(direzione) {
   ultimoCambio = millis(); //ricorda quando è cambiata la pagina
 }
 
-//titolo: dimensione, si adatta alla riga più lunga
-function titleSize(riga1, riga2) {
-  let size = max(width * 0.045, 48);
-  textFont(fontTitolo);
+//divide testo in righe che stanno nella larghezza massima: la dimensione resta fissa, il testo va solo a capo
+function righeTesto(txt, size, font, maxW) {
+  textFont(font);
+  textStyle(NORMAL);
   textSize(size);
-  const piuLarga = max(textWidth(riga1), textWidth(riga2));
-  size *= min(1, (width * 0.9) / piuLarga);
-  return size;
+  const spazio = textWidth("a a") - textWidth("aa"); //misuro spazio per differenza
+  const righe = [];
+  let riga = "";
+  let wRiga = 0;
+  for (const parola of txt.split(" ")) {
+    const w = textWidth(parola);
+    if (riga === "") {
+      riga = parola;
+      wRiga = w;
+    } else if (wRiga + spazio + w > maxW) {
+      righe.push(riga); //non ci sta: va a capo
+      riga = parola;
+      wRiga = w;
+    } else {
+      riga += " " + parola;
+      wRiga += spazio + w;
+    }
+  }
+  if (riga !== "") righe.push(riga);
+  return righe;
 }
 
-//titolo su due righe, centrato verticalmente in cy (scala: 1 = grandezza normale, meno di 1 = più piccolo)
-function drawTitle(riga1, riga2, cy, show, scala = 1) {
+//titolo: ogni frase può andare a capo se non sta nella larghezza della finestra
+function righeTitolo(frasi, size) {
+  return frasi.flatMap((f) => righeTesto(f, size, fontTitolo, width * 0.9));
+}
+
+//paragrafo: stessa larghezza blocco di prima, ma dimensione fissa
+function righeParagrafo(txt) {
+  const w = max(width * 0.6, min(width * 0.9, 400)); //larghezza del blocco
+  return righeTesto(txt, dimTesti().paragrafo, "Trebuchet MS", w);
+}
+
+//altezza di un blocco di righe
+function altezzaTitolo(righe, size) {
+  return righe.length * size * INTERLINEA_TITOLO;
+}
+
+function altezzaParagrafo(righe) {
+  return righe.length * dimTesti().paragrafo * INTERLINEA_PARAGRAFO;
+}
+
+//posizione di titolo e paragrafo pagina 3: se con finestra stretta righe aumentano e si sovrappongono, vengono ridistribuiti
+function layoutPagina3() {
+  const righeT = righeTitolo(TITOLO_3, dimTesti().titolo3);
+  const righeP = righeParagrafo(TESTO_3);
+  const hT = altezzaTitolo(righeT, dimTesti().titolo3);
+  const hP = altezzaParagrafo(righeP);
+  const gap = max(24, height * 0.04); //spazio minimo tra titolo e paragrafo
+
+  //posizioni di base
+  let cyT = height * 0.42;
+  let cyP = height * 0.61;
+
+  //se si toccano, si dispongono uno sotto l'altro al centro della finestra
+  if (cyP - hP / 2 - (cyT + hT / 2) < gap) {
+    const gruppo = hT + gap + hP;
+    const sopraBottone = buttonLayout().y - 24; //testo non deve scendere sul bottone
+    const inizio = max(48, min(height / 2 - gruppo / 2, sopraBottone - gruppo));
+    cyT = inizio + hT / 2;
+    cyP = inizio + hT + gap + hP / 2;
+  }
+  return { righeT, righeP, cyT, cyP };
+}
+
+//titolo su più righe, centrato verticalmente in cy
+function drawTitle(righe, size, cy, show) {
   if (show <= 0) return;
-  const size = titleSize(riga1, riga2) * scala;
 
   textFont(fontTitolo);
+  textStyle(NORMAL);
   textSize(size);
   noStroke();
   fill(255, 255 * show);
   textAlign(CENTER, BASELINE);
 
-  text(riga1, width / 2, cy - size * 0.55); //prima riga
-  text(riga2, width / 2, cy + size * 0.55); //seconda riga
+  for (let i = 0; i < righe.length; i++) {
+    const y = cy + (i - (righe.length - 1) / 2) * size * INTERLINEA_TITOLO;
+    text(righe[i], width / 2, y); //con due righe: -0.55 e +0.55 della dimensione
+  }
 }
 
 //paragrafo centrato verticalmente in cy
-function drawParagraph(txt, cy, show) {
+function drawParagraph(righe, cy, show) {
   if (show <= 0) return;
 
-  const size = max(16, min(width * 0.0158, height * 0.029)); //mai meno di 16px
-  const w = max(width * 0.6, min(width * 0.9, 400)); //larghezza del blocco
-  const h = size * 8; //altezza del riquadro
+  const interlinea = dimTesti().paragrafo * INTERLINEA_PARAGRAFO;
 
   noStroke();
   fill(255, 255 * show);
   textFont("Trebuchet MS");
   textStyle(NORMAL);
-  textSize(size);
-  textLeading(size * 1.2); //interlinea
+  textSize(dimTesti().paragrafo);
   textAlign(CENTER, CENTER);
-  textWrap(WORD); //va a capo tra una parola e l'altra
-  text(txt, width / 2 - w / 2, cy - h / 2 + (1 - show) * 30, w, h);
+
+  for (let i = 0; i < righe.length; i++) {
+    const y = cy + (i - (righe.length - 1) / 2) * interlinea + (1 - show) * 30;
+    text(righe[i], width / 2, y);
+  }
 }
 
-//misure del bottone
+//misure bottone
 function buttonLayout() {
   const margine = 48;
   const disponibile = width - 2 * margine;
   let w = disponibile * 0.19;
   let h = w / 5.5;
 
-  //se la finestra si restringe, bottone non scende sotto misura testo
-  let larghezzaTesto = 150; //stima, finché il font non è caricato
+  //se finestra si restringe, bottone non scende sotto misura testo
+  let larghezzaTesto = 150; //stima, finché font non è caricato
   if (workSans) {
     push();
     textFont(workSans);
