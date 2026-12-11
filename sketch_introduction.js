@@ -38,6 +38,12 @@ const VELOCITA_LERP = 0.035; //stessa velocità per scroll e per comparsa titolo
 const RISALITA_COMPARSA = 30; //pixel di risalita mentre compare 
 let apertura = 0; //da 0 a 1 dopo apertura pagina
 
+//tempo di lettura: i bottoni compaiono dopo i testi
+const RITARDO_FRECCIA = 1.4; //secondi da apertura prima che compaia freccia 
+const RITARDO_BOTTONE = 0.8; //da quando paragrafo è visibile prima di "start exploring" 
+const DURATA_COMPARSA_BOTTONI = 0.25; //secondi che impiegano freccia e bottone a comparire
+let inizioLettura = null; //momento in cui paragrafo pagina 3 è visibile
+
 //apparizioni
 let showArrow = 0; //visibilità di freccia e bottone
 let showButton = 0;
@@ -69,10 +75,17 @@ function draw() {
   const fadeTitolo2 = map(s, 1, 1.08, 0, 1, true); //titolo compare al centro
   const shrink = map(s, 1.05, 1.35, 0, 1, true); //titolo sale tra 1.05 e 1.35
   const showP = map(s, 1.3, 1.45, 0, 1, true); //paragrafo compare tra 1.3 e 1.45
-  showButton = map(s, 1.45, 1.6, 0, 1, true); //bottone compare tra 1.45 e 1.6
 
-  //la freccia appare dopo 0.3 secondi in 0.25 secondi, resta su pagina 1 e 2, scompare quando inizia scroll verso pagina 3
-  showArrow = constrain((millis() / 1000 - 0.3) / 0.25, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
+  //bottone compare dopo che paragrafo è visibile da RITARDO_BOTTONE secondi, se si torna indietro riparte il conteggio
+  if (showP >= 0.99) {
+    if (inizioLettura === null) inizioLettura = millis();
+  } else {
+    inizioLettura = null;
+  }
+  showButton = inizioLettura === null ? 0 : constrain(((millis() - inizioLettura) / 1000 - RITARDO_BOTTONE) / DURATA_COMPARSA_BOTTONI, 0, 1);
+
+  //la freccia appare dopo RITARDO_FRECCIA secondi, resta su pagina 1 e 2, scompare quando inizia scroll verso pagina 3
+  showArrow = constrain((millis() / 1000 - RITARDO_FRECCIA) / DURATA_COMPARSA_BOTTONI, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
 
   //pagina 1
   drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1, (1 - showT1) * RISALITA_COMPARSA);
