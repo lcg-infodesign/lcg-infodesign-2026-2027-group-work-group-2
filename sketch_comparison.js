@@ -9,7 +9,7 @@ let datiDa, datiA;
 let colA, colDa;
 let maxMedaglie, maxPop, maxGdp;
 let scrollY = 0;
-const SOGLIA_LARGHEZZA = 1500;
+const SOGLIA_LARGHEZZA = 1024;
 let finePalliniY = 0;
 
 //dizionario per la formattazione dei numeri delle barre con le relative unità di misura
@@ -128,10 +128,9 @@ function disegnaPallini () {
   const { margine, h } = griglia();
   const sottoSoglia = width < SOGLIA_LARGHEZZA;
   const x0 = margine; //partenza da sinistra
-  const y0 = windowHeight * 0.33; //partenza dall'alto
-  const altezza = (windowHeight - h - margine)- y0;   // spazio fino ai bottoni degli anni
-  const larghezza = sottoSoglia ? width - margine * 2 : width * 0.5;
-  const passo = min(larghezza / COLONNE_PALLINI, altezza / RIGHE_MAX);
+  const y0 = 272; //partenza dall'alto
+  const larghezza = sottoSoglia ? width - margine * 2 : width * 0.43;
+  const passo = min(larghezza / COLONNE_PALLINI, 25);
   const diametro = passo * 0.75;
   
 
@@ -197,8 +196,8 @@ function disegnaRiquadro (x, y, w, h, titolo, valDa, valA, massimo, unita, rient
   textAlign(LEFT, CENTER);
   text(titolo, x + rientro, y + 12);
 
-  disegnaRiga(x + rientro, y + 60, y + 90, 18, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
-  disegnaRiga(x + rientro, y + 120, y + 150, 18, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
+  disegnaRiga(x + rientro, y + 50, y + 80, 18, w * 0.8, paeseDa, valDa, massimo, colDa, unita); //per paese di partenza
+  disegnaRiga(x + rientro, y + 110, y + 140, 18, w * 0.8, paeseA, valA, massimo, colA, unita);//per paese di arrivo
 }
 
 //mette per gdp il puntino delle migliaia dopo 3 cifre a partire da destra 
@@ -268,9 +267,9 @@ function disegnaRiquadri() {
   const hBox = 155;           
   const sottoSoglia = width < SOGLIA_LARGHEZZA;
 
-  const x = sottoSoglia ? margine : width * 0.44;
+  const x = sottoSoglia ? margine : width * 0.48;
   const w = sottoSoglia ? width - margine * 2 : width - margine - x;
-  const alto = sottoSoglia ? finePalliniY + 25 : windowHeight * 0.21;
+  const alto = sottoSoglia ? finePalliniY + 25 : 170;
 
   const rientro = sottoSoglia ? 0 : w * 0.05;
 
@@ -303,35 +302,34 @@ function disegnaIntestazione() {
   noStroke();
   textAlign(LEFT, CENTER);
   let x = margine;
-  const y = windowHeight * 0.3;
   //testo sopra paese...atleti
   const genitivo = paeseA.endsWith("s") ? "'" : "'s"; //controllo sul genitivo sassone
   fill(255);
   textFont(workSans);
   textSize(24);
-  text(paeseA + genitivo + " Athletes", margine, windowHeight * 0.24);
+  text(paeseA + genitivo + " Athletes", margine, 185);
   //numero totale atleti
   fill(255);
   textFont(workSans);
   textSize(24);
-  text((totale), x, y);
+  text((totale), x, 240);
   x += textWidth((totale)) + 6; //sposto la coordinata x verso destra 
   //scritta athleths
   textFont("Trebuchet MS");
   textSize(20);
-  text("athletes", x, y);
+  text("athletes", x, 240);
   x += textWidth("athletes") + 40; //sposto la coordinata x verso destra 
   //numero atleti migrati
   fill(colDa);
   textFont(workSans);
   textSize(24);
-  text((nMigrati), x, y);
+  text((nMigrati), x, 240);
   x += textWidth((nMigrati)) + 6; //sposto la coordinata x verso destra 
   //scritta born in 
   fill(255);
   textFont("Trebuchet MS");
   textSize(20);
-  text("born in " + paeseDa, x, y);
+  text("born in " + paeseDa, x, 240);
   pop();
 }
 
@@ -344,11 +342,11 @@ function draw() {
   disegnaNav();
   disegnaBreadCrumb();
   disegnaTitolo(); // "Migration flow" + paesi cliccati (ricorrenti.js)
-  disegnaBottoni();
 
   disegnaPallini(); 
   disegnaIntestazione(); 
   disegnaRiquadri();
+  disegnaBottoni();
 }
 
 function windowResized() {
