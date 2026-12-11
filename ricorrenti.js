@@ -627,7 +627,7 @@ function disegnaTitoloContinentComparison() {
 
 // bottone
 function disegnaBottoneReverse(x, y, w, h) {
- const attivo = anniReverse.length > 0;
+ const attivo = anniReverse.includes(annoScelto);
  const sopra = mouseX > x && mouseX < x + w && mouseY > y && mouseY < y + h;
 
 
@@ -669,7 +669,7 @@ function disegnaBottoneReverse(x, y, w, h) {
 
 // riapre la stessa pagina (comparison o continent) con i nomi invertiti
 function invertiPaesi() {
- if (anniReverse.length === 0) return; // nessun dato: non inverte
+ if (!anniReverse.includes(annoScelto)) return;
 
 
  const { da, a } = nomiReverse();
