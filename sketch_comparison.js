@@ -368,14 +368,20 @@ function mouseWheel(event) {
 
 //funzione per aggiungere lo sfumato quando è necessario scorrere
 function disegnaSfumato(yTop, yBottom, scorriMax) {
-  const alt = 40;
+  const altezzaBordo = 50;
+  const yInizio = yBottom - altezzaBordo;
+  const yFine = yBottom + 20;
+
   const ctx = drawingContext;
-  noStroke();
-  const g = ctx.createLinearGradient(0, yBottom - alt, 0, yBottom);
-  g.addColorStop(0, "rgba(25, 10, 50, 0)");
-  g.addColorStop(1, BG);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, yBottom - alt, width, alt);
+  const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
+  grad.addColorStop(0, "rgba(25, 10, 50, 0)");
+  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
+  grad.addColorStop(1, "rgba(25, 10, 50, 1)");
+
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, yInizio, width, yFine - yInizio);
+  ctx.restore();
 }
 
 function windowResized() {
