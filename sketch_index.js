@@ -13,6 +13,7 @@ let totale = 0; //per mantenere proporzione dei flussi
 let archiSx = {}; 
 let archiDx = {};
 let nastri = []; 
+let scorri = 0;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -120,6 +121,23 @@ function calcolaNastri() {
   }
 }
 
+function disegnaSfumato(yTop, yBottom, scorriMax) {
+  const altezzaBordo = 50;
+  const yInizio = yBottom - altezzaBordo;
+  const yFine = yBottom + 20;
+
+  const ctx = drawingContext;
+  const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
+  grad.addColorStop(0, "rgba(25, 10, 50, 0)");
+  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
+  grad.addColorStop(1, "rgba(25, 10, 50, 1)");
+
+  ctx.save();
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, yInizio, width, yFine - yInizio);
+  ctx.restore();
+}
+
 
 function draw() {
   background(BG);
@@ -127,7 +145,6 @@ function draw() {
   if (!tabella) return; // il csv si sta ancora caricando
 
   //da ricorrenti.js
-  disegnaBottoni();
   disegnaNav();
   disegnaBreadCrumb();
   disegnaTitolo();
@@ -135,18 +152,42 @@ function draw() {
   //posizione e grandezza del cerchio e dei box, tutto da disposizione()
   const L = disposizione();
   const r = L.r;
-  const { h } = griglia(); // serve per la dimensione di Departure/Arrival
+  const { margine, h } = griglia(); // serve per la dimensione di Departure/Arrival
+
+  const yTop = 165;
+  const yBottom = height - margine * 0.5 - h - 20;
+
+  //punto più basso del contenuto
+  const fondoCerchio = L.cy + r * 1.15 + dimTesto();
+  const fondoTesto = L.testo ? L.testo.fondo : 0;
+  const fineContenuto = max(fondoCerchio, fondoTesto);
+  const scorriMax = max(0, fineContenuto - yBottom);
+  scorri = constrain(scorri, 0, scorriMax);
 
   //hover nastri: mouse misurato dallo stesso centro del translate
   const mx = mouseX - L.cx;
-  const my = mouseY - L.cy;
+  const my = mouseY - (L.cy - scorri);
   nastroSopra = null;
   for (const n of nastri) {
     n.punti = puntiNastro(n.u1, n.u2, n.v1, n.v2, r * 0.95);
-    if (dentroForma(mx, my, n.punti)) nastroSopra = n;
+    if (mouseY > yTop && mouseY < yBottom && dentroForma(mx, my, n.punti)) {
+      nastroSopra = n;
+    }
   }
 
-  translate(L.cx, L.cy);
+  push();
+  drawingContext.save();
+  drawingContext.beginPath();
+  drawingContext.rect(0, yTop, width, yBottom - yTop);
+  drawingContext.clip();
+
+  push();
+  translate(0, -scorri);// torno alle coordinate normali (annulla il translate)
+  disegnaBox(L);// i box: dopo resetMatrix e dopo aver creato L
+  pop();
+  
+  push();
+  translate(L.cx, L.cy - scorri);
 
   for (const n of nastri) {
     let opacita = 150;
@@ -180,9 +221,14 @@ function draw() {
     disegnaEtichetta("sinistra", (archiSx[c].u1 + archiSx[c].u2) / 2, r, c);
     disegnaEtichetta("destra", (archiDx[c].u1 + archiDx[c].u2) / 2, r, c);
   }
+  pop();
 
-  resetMatrix(); // torno alle coordinate normali (annulla il translate)
-  disegnaBox(L); // i box: dopo resetMatrix e dopo aver creato L
+  drawingContext.restore();
+  pop();
+
+  if (scorri < scorriMax) disegnaSfumato(yTop, yBottom, scorriMax);
+
+  disegnaBottoni();
 
   //riquadro info e manina sopra i box, così non vengono coperti
   if (nastroSopra) {
@@ -221,6 +267,11 @@ function disegnaArco(lato, u1, u2, r, colore) {
   arc(0, 0, r * 2, r * 2, a1 + accorcia, a2 - accorcia);
 }
 
+function mouseWheel(event) {
+  scorri += event.delta;
+  return false;
+}
+
 function dimTesto() {
   return 20;
 }
@@ -247,7 +298,7 @@ function larghezzaEtichette() {
 }
 // grandezza di "Departure" e "Arrival"
 function dimScritte() {
-  return height * 0.028;
+  return 24;
 }
 
 // spazio occupato di lato al cerchio, oltre il raggio: nomi dei continenti + margine fisso + scritta Departure/Arrival 
@@ -388,15 +439,15 @@ function disposizione() {
   const colonna = (w - spazio) / 2;
   const passo = colonna + spazio; // dall'inizio di una colonna all'inizio della successiva
   const alto = margine * 0.5 + h * 2;
-  const basso = height - margine * 0.5 - margine * 2; // sopra i bottoni degli anni
+  const basso = 700; // sopra i bottoni degli anni
   const fondo = basso - margine; // il testo finisce qui, sopra i bottoni degli anni
 
   if (width / height >= SOGLIA) {
     const cx = width / 3;
-    const cy = height / 1.9;
+    const cy = 430;
     // il cerchio si rimpicciolisce
     const rMax = (cx - margine - ingombroLaterale()) / 1.05;
-    const r = max(min(min(width, height) * 0.32, rMax), 20);
+    const r = max(min(width * 0.22, 250, rMax), 20);
     const dScritte = distanzaScritte(r);
     // il testo parte dall'ottava colonna, ma mai prima della scritta "Arrival"
     const x = max(margine + 7 * passo, cx + dScritte + dimScritte() * 0.6 + margine);
