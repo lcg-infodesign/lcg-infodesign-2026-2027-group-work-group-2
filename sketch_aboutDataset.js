@@ -58,7 +58,7 @@ function aggiornaClickConScroll() {
 }
 
 function mouseWheel(event) {
-  const { h } = griglia();
+  const h = altezzaBottone();
   const yBottone = gestisciBlocchiTesto(false);
   const contenutoTotale = yBottone + h + 30; //30px di margine sotto al bottone finale per lasciare aria
   const maxScroll = max(0, contenutoTotale - windowHeight);
@@ -284,10 +284,25 @@ function contaRighe(testo, larghezza, size) {
   return righe;
 }
 
+//altezza bottone
+function altezzaBottone() {
+  return max(griglia().h, 36);
+}
+
 //bottone in basso link a Google Sheets
 function disegnaBottoneSheet(yBottone) {
-  const { margine, w, h, spazio } = griglia(); //misura griglia bottoni
-  const x = margine + 2 * (w + spazio); //colonna centrale della griglia
+  const g = griglia(); //misura griglia bottoni
+  const h = altezzaBottone();
+
+  //testo sempre a 20px: se finestra si restringe bottone non scende sotto misura del testo
+  textFont(workSans);
+  textSize(20);
+  const lungo = "Discover the dataset";
+  const ciSta = textWidth(lungo) + h * 0.6 <= g.w; //nome intero se ci sta nella larghezza della griglia, altrimenti solo "Dataset"
+  const testo = ciSta ? lungo : "Dataset";
+  const w = max(g.w, textWidth(testo) + h * 0.6);
+
+  const x = width / 2 - w / 2; //colonna centrale della griglia, centrato orizzontalmente
   const y = yBottone; //sotto l'ultimo blocco alla stessa distanza tra i blocchi
 
   const mouseYScorretto = mouseY + scrollY;
@@ -302,10 +317,7 @@ function disegnaBottoneSheet(yBottone) {
   textFont(workSans);
   textSize(20);
   textAlign(CENTER, CENTER);
-  // se "Discover the dataset" non ci sta nel bottone, scrivo solo "Dataset"
-  const lungo = "Discover the dataset";
-  const ciSta = textWidth(lungo) < w - h * 0.6;
-  text(ciSta ? lungo : "Dataset", x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più faccio vedere solo "Dataset"
+  text(testo, x + w / 2, y + h / 2); //quando "Discover the dataset" non ci sta più, solo "Dataset"
 
   //click gestito da mousePressed di ricorrenti.js
   bottoniNav.push({ link: "https://docs.google.com/spreadsheets/d/1bBfkbnhPlMpUxN2Nf1iuXnHpjvYUomeceLQjjU1IGlI/edit?usp=sharing", x, y, w, h });
