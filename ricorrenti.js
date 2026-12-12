@@ -47,23 +47,31 @@ let anniDisattivi = [];
 
 
 function disegnaBottoni() {
- const { h } = griglia();
- const { margine, w, spazio } = griglia();
+ const g = griglia();
+ const { margine } = g;
+ const disponibile = width - 2 * margine;
+ const y0 = margine * 0.5;
 
-
- let x = margine;
- const y = height - margine * 0.5 - h;
-
-
- bottoni = [];
  textFont(workSans);
  textSize(20);
  textAlign(CENTER, CENTER);
 
+ //testo sempre a 20px, bottone non scende sotto misura del testo
+ const h = max(g.h, 36); // altezza minima
+ const margineTesto = h * 0.6; //spazio interno ai lati testo
+ const wNomi = max(ANNI.map((a) => textWidth(a.etichetta))) + margineTesto; //larghezza minima (con nome città)
+ const wAnni = max(ANNI.map((a) => textWidth(a.anno))) + margineTesto; //larghezza minima (solo anno)
 
- // se anche un solo nome non ci sta nel suo bottone, scrivo solo anno edizione
- const soloAnno = ANNI.some((a) => textWidth(a.etichetta) > w - h * 0.6);
+ //nome completo se bottoni ci stanno, altrimenti solo anno edizione
+ const GAP_MIN = 12;
+ const soloAnno = COLONNE * max(g.w, wNomi) + (COLONNE - 1) * GAP_MIN > disponibile;
+ const w = max(g.w, soloAnno ? wAnni : wNomi);
+ const spazio = max((disponibile - COLONNE * w) / (COLONNE - 1), 0);
 
+ let x = margine;
+ const y = height - y0 - h;
+
+ bottoni = [];
 
  for (const a of ANNI) {
    const scelto = a.anno === annoScelto;
