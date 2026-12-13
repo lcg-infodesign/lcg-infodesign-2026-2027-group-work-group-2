@@ -213,19 +213,19 @@ function calcolaNastri(m) {
 
 // posizione del grafico
 function misure() {
-  const r = min(width, height) * 0.35;
+  const r = min(width, 760) * 0.35;
   const { margine, h } = griglia();
   const yBottoni = height - margine * 0.5 - h;
 
   const m = {
-    yTop: height * 0.3,
+    yTop: 760 * 0.3,
     yBottom: yBottoni - 16,
     spessore: r * 0.05,
     distacco: r * 0.025,
     dimTesto: 20,
   };
   m.gap = m.dimTesto * 0.9;
-  m.pxAtleta = height * 0.01;
+  m.pxAtleta = 760 * 0.01;
 
   const spazioTesto = m.dimTesto * 2;
   // grafico centrato, prende il nome più lingo
