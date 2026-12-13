@@ -270,7 +270,7 @@ function disegnaRiquadri() {
 
   const x = sottoSoglia ? margine : width * 0.48;
   const w = sottoSoglia ? width - margine * 2 : width - margine - x;
-  const alto = sottoSoglia ? finePalliniY + 25 : 170;
+  const alto = sottoSoglia ? finePalliniY + 45 : 170;
 
   const rientro = sottoSoglia ? 0 : w * 0.05;
 
@@ -339,7 +339,7 @@ function draw() {
 
   const { margine, h } = griglia();
   const yTop = 165;
-  const yBottom = height - margine * 0.5 - h - 20;
+  const yBottom = height - margine * 0.5 - h - 70;
   const scorriMax = max(0, fineContenutoY - yBottom);
   scorri = constrain(scorri, 0, scorriMax);
 
