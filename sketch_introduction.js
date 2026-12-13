@@ -12,18 +12,19 @@ const PAUSA_GESTO = 150; //millisecondi per considerare finita una scrollata
 const PAUSA_CAMBIO = 600; //millisecondi minimi tra un cambio pagina e successivo
 const SOGLIA_CLICK = 0.2; //freccia e bottone diventano cliccabili quando loro visibilità supera questo valore (da 0 a 1)
 
-//pagina aperta da "start exploring" (click o scroll)
+//pagina aperta da "start exploring" 
 const LINK_START = "index.html";
 
 //testi: due grandezze
 //finestra stretta: testi vanno a capo, ridistribuiti
 const SOGLIA_TESTI = 1.4; //se finestra è più stretta di 1.4 volte la sua altezza cambia disposizione e testi passano a grandezza piccola
+const LARGHEZZA_TESTI_GRANDI = 1000; //sotto questa larghezza testi hanno grandezza piccola, anche se rapporto resta alto
 const DIM_GRANDE = { titolo1: 72, titolo3: 58, paragrafo: 24 }; //schermo grande
 const DIM_PICCOLA = { titolo1: 52, titolo3: 42, paragrafo: 20 }; //schermo più piccolo
 
 //grandezza dei testi al momento
 function dimTesti() {
-  return width / height >= SOGLIA_TESTI ? DIM_GRANDE : DIM_PICCOLA;
+  return width / height >= SOGLIA_TESTI && width >= LARGHEZZA_TESTI_GRANDI ? DIM_GRANDE : DIM_PICCOLA;
 }
 
 const INTERLINEA_TITOLO = 1.1; //in proporzione alla dimensione
@@ -50,6 +51,11 @@ let showButton = 0;
 
 //bottoni di navigazione
 let bottoniNav = []; //posizione dei bottoni cliccabili
+
+//finestra stretta, testi ritagliati: si scorrono
+const SPAZIO_SOPRA_BOTTONI = 24; //distanza minima testi-bottoni
+let scorriTestoTarget = 0; //di quanto i testi sono saliti
+let scorriTesto = 0; 
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
@@ -87,18 +93,31 @@ function draw() {
   //la freccia appare dopo RITARDO_FRECCIA secondi, resta su pagina 1 e 2, scompare quando inizia scroll verso pagina 3
   showArrow = constrain((millis() / 1000 - RITARDO_FRECCIA) / DURATA_COMPARSA_BOTTONI, 0, 1) * (1 - map(s, 1, 1.1, 0, 1, true));
 
-  //pagina 1
-  drawTitle(righeTitolo(TITOLO_1, dimTesti().titolo1), dimTesti().titolo1, height / 2, alphaTitolo1, (1 - showT1) * RISALITA_COMPARSA);
+  //testi troppo alti, scorrono dentro area sopra bottoni
+  scorriTestoTarget = constrain(scorriTestoTarget, 0, scorriMaxPagina());
+  scorriTesto = lerp(scorriTesto, scorriTestoTarget, 0.2);
 
-  //pagina 2 INSERIRE ANIMAZIONE
+  //pagina 1 
+  const L1 = layoutPagina1();
+  push();
+  ritagliaTesti();
+  drawTitle(L1.righe, dimTesti().titolo1, L1.cy - scorriTesto, alphaTitolo1, (1 - showT1) * RISALITA_COMPARSA);
+  pop();
+  disegnaSfumato(L1.scorriMax, alphaTitolo1);
+
+  //pagina 2
   disegnaAnimazione(s);
 
   //pagina 3
-  const L3 = layoutPagina3(); //finestra stretta: righe aumentano e vengono ridistribuite
-  const cy2 = lerp(height / 2, L3.cyT, shrink); //titolo sale, resta centrale
+  const L3 = layoutPagina3(); //finestra stretta: righe aumentano, ridistribuite
+  const cy2 = lerp(height / 2, L3.cyT, shrink); //titolo sale
   const alpha2 = fadeTitolo2; //nessun oscuramento
-  drawTitle(L3.righeT, dimTesti().titolo3, cy2, alpha2);
-  drawParagraph(L3.righeP, L3.cyP, showP);
+  push();
+  ritagliaTesti();
+  drawTitle(L3.righeT, dimTesti().titolo3, cy2 - scorriTesto, alpha2);
+  drawParagraph(L3.righeP, L3.cyP - scorriTesto, showP);
+  pop();
+  disegnaSfumato(L3.scorriMax, alpha2);
 
   drawArrow(showArrow);
   drawButton(showButton);
@@ -122,7 +141,54 @@ function cambiaPagina(direzione) {
     return;
   }
   scrollTarget = constrain(scrollTarget + direzione, 0, NUM_PAGINE - 1);
+  scorriTestoTarget = 0; //nella nuova pagina, testi partono dall'inizio
   ultimoCambio = millis(); //ricorda quando è cambiata la pagina
+}
+
+//area sopra freccia e bottone: testi non possono scendere oltre
+function limiteTesti() {
+  return buttonLayout().y - SPAZIO_SOPRA_BOTTONI;
+}
+
+function ritagliaTesti() {
+  drawingContext.beginPath();
+  drawingContext.rect(0, 0, width, limiteTesti());
+  drawingContext.clip();
+}
+
+//sfumatura 
+function disegnaSfumato(scorriMax, alpha) {
+  if (scorriMax <= 0 || scorriTesto >= scorriMax - 1 || alpha <= 0) return;
+  const yFine = limiteTesti();
+  const yInizio = yFine - 50;
+  const ctx = drawingContext;
+  const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
+  grad.addColorStop(0, "rgba(25, 10, 50, 0)");
+  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
+  grad.addColorStop(1, "rgba(25, 10, 50, 1)");
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, yInizio, width, yFine - yInizio);
+  ctx.restore();
+}
+
+//pagina 1, titolo mai sopra bordo alto della finestra
+function layoutPagina1() {
+  const size = dimTesti().titolo1;
+  const righe = righeTitolo(TITOLO_1, size);
+  const hT = altezzaTitolo(righe, size);
+  const cy = max(height / 2, 24 + hT / 2);
+  return { righe, cy, scorriMax: max(0, cy + hT / 2 - limiteTesti()) };
+}
+
+//quanto si possono scorrere testi pagina
+function scorriMaxPagina() {
+  if (!fontTitolo) return 0; //font non ancora caricati
+  const pagina = round(scrollTarget);
+  if (pagina === 0) return layoutPagina1().scorriMax;
+  if (pagina === NUM_PAGINE - 1) return layoutPagina3().scorriMax;
+  return 0;
 }
 
 //divide testo in righe che stanno nella larghezza massima: la dimensione resta fissa, il testo va solo a capo
@@ -192,7 +258,7 @@ function layoutPagina3() {
     cyT = inizio + hT / 2;
     cyP = inizio + hT + gap + hP / 2;
   }
-  return { righeT, righeP, cyT, cyP };
+  return { righeT, righeP, cyT, cyP, scorriMax: max(0, cyP + hP / 2 - limiteTesti()) };
 }
 
 //titolo su più righe, centrato verticalmente in cy
@@ -342,6 +408,21 @@ function overButton(show) {
 function mouseWheel(event) {
   const nuovaScrollata = millis() - ultimoWheel > PAUSA_GESTO; //prima rotellina dopo pausa
   ultimoWheel = millis(); //aggiornato a ogni evento
+
+  //se testi sono più alti dello spazio disponibile, rotellina li scorre prima di cambiare pagina
+  const fermo = abs(scrollPos - scrollTarget) < 0.3; //non durante il cambio pagina
+  const scorriMax = scorriMaxPagina();
+  if (fermo && scorriMax > 0) {
+    if (event.delta > 0 && scorriTestoTarget < scorriMax) {
+      scorriTestoTarget = min(scorriTestoTarget + event.delta, scorriMax);
+      return false;
+    }
+    if (event.delta < 0 && scorriTestoTarget > 0) {
+      scorriTestoTarget = max(scorriTestoTarget + event.delta, 0);
+      return false;
+    }
+  }
+
   if (nuovaScrollata && event.delta > 0) {
     cambiaPagina(1);
   }
