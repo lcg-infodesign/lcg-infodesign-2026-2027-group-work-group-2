@@ -123,16 +123,14 @@ function griglia() {
 
 
 // schermo troppo piccolo
-const ALTEZZA_MIN = 450;
 const LARGHEZZA_MIN = 700;
 
 
 function gestisciSchermoPiccolo() {
- const troppoBassa = windowHeight < ALTEZZA_MIN;
  const troppoStretta = fileCorrente() === "continent.html" && windowWidth < LARGHEZZA_MIN; // solo nella pagina continent
 
 
- if (!troppoBassa && !troppoStretta) return false;
+ if (!troppoStretta) return false;
  if (typeof workSans === "undefined" || !workSans) return true;
 
 
@@ -362,8 +360,7 @@ function disegnaBreadCrumb() {
  const { margine, h } = griglia();
  let x = margine;
  const y = margine;
- const dimensione = height * 0.023;
- const gap = dimensione * 0.6; //spazio prima e dopo il >
+ const gap = margine * 0.2; //spazio prima e dopo il >
 
 
  bottoniBreadcrumb = [];
