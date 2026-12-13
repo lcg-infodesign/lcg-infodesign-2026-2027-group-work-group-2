@@ -18,6 +18,8 @@ const ANIM_DIM_DIDASCALIA = 18;
 const ANIM_DIM_NUMERO_MIN = 48; //su schermi piccoli il testo non scende sotto queste misure
 const ANIM_DIM_DIDASCALIA_MIN = 14;
 const ANIM_MARGINE = 48; //stesso margine dei bottoni del sito
+const ANIM_ALTEZZA_MIN = 450; //stesse soglie delle altre pagine (ALTEZZA_MIN e LARGHEZZA_MIN in ricorrenti.js)
+const ANIM_LARGHEZZA_MIN = 700; //sotto queste misure niente pallini: numero e didascalia al centro
 
 //colori in ordine di comparsa e frequenza (somma 100)
 const ANIM_COLORI = ["#00FE93", "#FF0051", "#ffffff", "#F2FF00", "#1600FF"];
@@ -176,6 +178,12 @@ function disegnaAnimazione(s) {
   let visibili = floor(animQuanti);
   let alpha = hex(round(255 * visibile), 2); //stesso metodo di sketch_introduction.js
 
+  //schermo troppo piccolo: niente pallini, numero e didascalia al centro
+  if (height < ANIM_ALTEZZA_MIN || width < ANIM_LARGHEZZA_MIN) {
+    animTestoCentrato(visibili, visibile, L);
+    return;
+  }
+
   //pallini
   noStroke();
   for (let i = 0; i < visibili; i++) {
@@ -187,7 +195,7 @@ function disegnaAnimazione(s) {
   }
 
   //numero
-  let x = L.sinistra + (L.passo - L.diametro) / 2; //allineato al bordo del primo pallino
+  let x = L.sinistra + (L.passo - L.diametro) / 2;//allineato al bordo del primo pallino
   fill(255, 255 * visibile);
   textFont(fontTitolo);
   textStyle(NORMAL);
@@ -206,5 +214,29 @@ function disegnaAnimazione(s) {
     } else {
       text(ANIM_DIDASCALIA, x + L.larghezzaNumero + 14, L.numeroY);
     }
+  }
+}
+
+//versione per schermi piccoli nuemero e dida al centro pallini via
+function animTestoCentrato(visibili, visibile, L) {
+  let centroX = width / 2;
+  let centroY = (ANIM_MARGINE + arrowY() - arrowSize() / 2) / 2; //a metà tra il bordo in alto e la freccia
+  let numeroY = centroY + (L.dimNumero * 0.75 - L.dimDidascalia * 1.6) / 2; //blocco numero + didascalia centrato
+
+  textAlign(CENTER, BASELINE);
+  textStyle(NORMAL);
+
+  //numero
+  fill(255, 255 * visibile);
+  textFont(fontTitolo);
+  textSize(L.dimNumero);
+  text(visibili, centroX, numeroY);
+
+  //didascalia: compare quando il numero arriva a 952
+  if (visibili === ANIM_TOTALE) {
+    fill(255, min(animFrameFine * 12, 255) * visibile);
+    textFont("Trebuchet MS");
+    textSize(L.dimDidascalia);
+    text(ANIM_DIDASCALIA, centroX, numeroY + L.dimDidascalia * 1.6);
   }
 }
