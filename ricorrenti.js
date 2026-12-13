@@ -127,7 +127,8 @@ const LARGHEZZA_MIN = 700;
 
 
 function gestisciSchermoPiccolo() {
- const troppoStretta = fileCorrente() === "continent.html" && windowWidth < LARGHEZZA_MIN; // solo nella pagina continent
+ const pagina = fileCorrente();
+const troppoStretta = (pagina === "continent.html" || pagina === "index.html") && windowWidth < LARGHEZZA_MIN;
 
 
  if (!troppoStretta) return false;
