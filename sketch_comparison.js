@@ -274,7 +274,7 @@ function disegnaRiquadri() {
 
   const rientro = sottoSoglia ? 0 : w * 0.05;
 
-  fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap);
+  fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap+35);
 
   disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
   disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop", rientro);
@@ -339,7 +339,7 @@ function draw() {
 
   const { margine, h } = griglia();
   const yTop = 165;
-  const yBottom = height - margine * 0.5 - h - 70;
+  const yBottom = height - margine * 0.5 - h - 20;
   const scorriMax = max(0, fineContenutoY - yBottom);
   scorri = constrain(scorri, 0, scorriMax);
 
@@ -369,9 +369,9 @@ function mouseWheel(event) {
 
 //funzione per aggiungere lo sfumato quando è necessario scorrere
 function disegnaSfumato(yTop, yBottom, scorriMax) {
-  const altezzaBordo = 50;
+  const altezzaBordo = 45;
   const yInizio = yBottom - altezzaBordo;
-  const yFine = yBottom + 20;
+  const yFine = yBottom + 16;
 
   const ctx = drawingContext;
   const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
