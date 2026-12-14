@@ -90,7 +90,7 @@ function disegnaSfondoOmini() {
 
   // Nuotatrice
   push();
-  translate(width * 0.74, hSf * 0.12);
+  translate(width * 0.74, hSf * 0.15);
   scale(scalaBase * 2.5); 
   drawNuotatriceSfondo();
   pop();
