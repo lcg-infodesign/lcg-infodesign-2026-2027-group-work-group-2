@@ -748,7 +748,6 @@ function invertiPaesi() {
    "&anno=" + anno;
 }
 
-
 // opacità ridotta per gli omini decorativi di sfondo (es. pagina About Dataset)
 const OPACITA_SFONDO = 55;
 const COLORI_SFONDO = {
@@ -759,13 +758,13 @@ const COLORI_SFONDO = {
  Europe:   [0, 254, 147, OPACITA_SFONDO],
 }
 
-// Altezza della fascia sticky in alto (copre margine superiore + testo nav/breadcrumb + respiro sotto)
+//Fascia sticky in alto 
 function altezzaHeaderSticky() {
   const { margine, h } = griglia();
-  return margine + h / 2 + 16; // puoi aumentare o ridurre il 16 per regolare lo spazio sotto le voci
+  return margine + h / 2 + 16; 
 }
 
-// Disegna l'header fisso (sfondo coprente + breadcrumb + nav)
+//Header fisso
 function disegnaHeaderSticky() {
   const hHeader = altezzaHeaderSticky();
 
