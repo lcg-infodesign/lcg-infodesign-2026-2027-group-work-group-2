@@ -34,15 +34,11 @@ function draw() {
 
   push();
   translate(0, -scorri);
-  disegnaNav();
-  disegnaLinkGlobal();
   disegnaTitolo();
   disegnaTeam();
   pop();
 
-  //le coordinate cliccabili di nav e breadcrumb vanno corrette con lo scorrimento
-  for (const b of bottoniNav) b.y -= scorri;
-  for (const b of bottoniBreadcrumb) b.y -= scorri;
+  disegnaHeaderSticky();
 
   scorri = disegnaBarraScorrimento(20, height - 20, scorri, scorriMax);
 }

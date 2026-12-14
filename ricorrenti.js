@@ -758,3 +758,21 @@ const COLORI_SFONDO = {
  Asia:     [242, 255, 0, OPACITA_SFONDO],
  Europe:   [0, 254, 147, OPACITA_SFONDO],
 }
+
+// Altezza della fascia sticky in alto (copre margine superiore + testo nav/breadcrumb + respiro sotto)
+function altezzaHeaderSticky() {
+  const { margine, h } = griglia();
+  return margine + h / 2 + 16; // puoi aumentare o ridurre il 16 per regolare lo spazio sotto le voci
+}
+
+// Disegna l'header fisso (sfondo coprente + breadcrumb + nav)
+function disegnaHeaderSticky() {
+  const hHeader = altezzaHeaderSticky();
+
+  noStroke();
+  fill(BG);
+  rect(0, 0, width, hHeader);
+
+  disegnaBreadCrumb();
+  disegnaNav();
+}

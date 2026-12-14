@@ -30,6 +30,8 @@ async function setup() {
 
 function draw() {
   background("#190A32");
+  bottoniNav = [];
+
   push();
   translate(0, -scrollY);
 
@@ -37,8 +39,6 @@ function draw() {
   const yBottone = gestisciBlocchiTesto(true);
 
   //da ricorrenti.js
-  disegnaNav();
-  disegnaLinkGlobal();
   disegnaTitolo();
 
   disegnaBottoneSheet(yBottone);
@@ -50,15 +50,16 @@ function draw() {
   scrollY = disegnaBarraScorrimento(20, height - 20, scrollY, maxScroll);
 
   aggiornaClickConScroll(); //aggiorna le coordinate cliccabili considerando la presenza dello scroll
+
+  const bottoniSheet = [...bottoniNav];
+  disegnaHeaderSticky();
+  bottoniNav.push(...bottoniSheet);
 }
 
 function aggiornaClickConScroll() {
   for (const b of bottoniNav) {
     b.y -= scrollY;
   }
-  for (const b of bottoniBreadcrumb) {
-    b.y -= scrollY;
-  } //per ogni elemento sottrae scrollY alla rispettiva coordinata verticale
 }
 
 function mouseWheel(event) {
