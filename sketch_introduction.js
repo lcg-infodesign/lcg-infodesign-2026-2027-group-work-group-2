@@ -1,11 +1,10 @@
-
 let fontTitolo;
 let workSans;
 
 const BG = "#190A32";
 const LINK_START = "index.html";
 
-const TITOLO_1 = "Can you guess how many\nOlympic athletes migrate?";
+const TITOLO_1 = "Can you guess how\u00a0many Olympic athletes migrate?";
 const TITOLO_3 = "Did you guess it?\nLet’s discover this phenomenon";
 const TESTO_3 = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic\u00a0Games.";
 
@@ -52,7 +51,18 @@ function draw() {
 
   disegnaAnimazione(s);
 
-  const L = disposizione();
+  // sfumatura e rettangolo schermata animazione
+  if (s > 0.5 && s < 1.1) {
+    const yBottom = arrowY() - arrowSize() / 2 - 24;
+
+    disegnaSfumato(yBottom);
+
+    noStroke();
+    fill(BG);
+    rect(0, yBottom + 18, width, height - (yBottom + 18) + 1);
+  }
+
+  const L = disposizione(); //layout
   scorri = constrain(scorri, 0, scorriMax);
 
   //testi mai sotto yBottom
@@ -66,6 +76,7 @@ function draw() {
   pop();
 
   if (scorri < scorriMax) disegnaSfumato(L.yBottom);
+
 
   drawArrow();
   drawButton();
@@ -150,16 +161,20 @@ function disegnaTesto(t, cy, opacita) {
 }
 
 
-//sfumatura
 function disegnaSfumato(yBottom) {
+  const altezzaBordo = 50;
+  const yInizio = yBottom - altezzaBordo;
+  const yFine = yBottom + 20;
+
   const ctx = drawingContext;
-  const grad = ctx.createLinearGradient(0, yBottom - 50, 0, yBottom);
+  const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
   grad.addColorStop(0, "rgba(25, 10, 50, 0)");
+  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
   grad.addColorStop(1, "rgba(25, 10, 50, 1)");
 
   ctx.save();
   ctx.fillStyle = grad;
-  ctx.fillRect(0, yBottom - 50, width, 50);
+  ctx.fillRect(0, yInizio, width, yFine - yInizio);
   ctx.restore();
 }
 
@@ -265,6 +280,7 @@ function drawButton() {
 
   pop();
 }
+
 
 function paginaSuccessiva() {
   if (millis() - ultimoCambio < 600) return; 
