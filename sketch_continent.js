@@ -293,7 +293,7 @@ function draw() {
 
   disegnaBordoSfumatoBasso(m);
 
-  if (scorriMax > 0) disegnaBarraScorrimento(m, altezza, scorriMax);
+  scorri = disegnaBarraScorrimento(m.yTop, m.yBottom, scorri, scorriMax);
 
   disegnaBottoni();
 
@@ -309,19 +309,6 @@ function draw() {
 function mouseWheel(event) {
   scorri += event.delta;
   return false;
-}
-
-// barra di scorrimento
-function disegnaBarraScorrimento(m, altezza, scorriMax) {
-  const x = width * 0.97;
-  const hFinestra = m.yBottom - m.yTop;
-  const hCursore = hFinestra * (hFinestra / altezza);
-  const y = m.yTop + (hFinestra - hCursore) * (scorri / scorriMax);
-  noStroke();
-  fill(255, 40);
-  rect(x, m.yTop, 6, hFinestra, 4);
-  fill(255, 180);
-  rect(x, y, 6, hCursore, 4);
 }
 
 function yColonna(u, m) {

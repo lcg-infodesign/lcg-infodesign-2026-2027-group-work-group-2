@@ -45,6 +45,10 @@ function draw() {
 
   pop();
 
+  const maxScroll = max(0, yBottone + altezzaBottone() + 30 - windowHeight); // stesso calcolo di mouseWheel
+  scrollY = constrain(scrollY, 0, maxScroll);
+  scrollY = disegnaBarraScorrimento(20, height - 20, scrollY, maxScroll);
+
   aggiornaClickConScroll(); //aggiorna le coordinate cliccabili considerando la presenza dello scroll
 }
 

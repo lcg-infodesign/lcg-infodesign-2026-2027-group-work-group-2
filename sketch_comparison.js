@@ -356,6 +356,7 @@ function draw() {
   pop();
 
   if (scorri < scorriMax) disegnaSfumato(yTop, yBottom, scorriMax);
+  scorri = disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax); //da ricorrenti (barra di scorrimento)
 
   disegnaBottoni();
 }

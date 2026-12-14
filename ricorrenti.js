@@ -121,6 +121,64 @@ function griglia() {
  return { margine, w, h, spazio };
 }
 
+// BARRA DI SCORRIMENTO
+const BARRA_LARGHEZZA = 6;
+const BARRA_MARGINE_DX = 14; // distanza dal bordo destro
+const BARRA_AREA_CLICK = 24; // zona sensibile attorno alla barra, 
+
+const barra = { attiva: false, trascina: false, offset: 0, y: 0, yTop: 0, hFinestra: 0, hCursore: 0 };
+
+function barraX() {
+  return width - BARRA_MARGINE_DX - BARRA_LARGHEZZA;
+}
+
+// disegna la barra, gestisce il trascinamento e restituisce il nuovo scorrimento
+function disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax) {
+  barra.attiva = scorriMax > 0;
+  if (!barra.attiva) {
+    barra.trascina = false;
+    return scorri;
+  }
+
+  const hFinestra = yBottom - yTop;
+  const hCursore = max(30, (hFinestra * hFinestra) / (hFinestra + scorriMax));
+  const corsa = max(hFinestra - hCursore, 1); // quanto può muoversi il cursore
+
+  // se sto trascinando, la posizione del mouse decide lo scorrimento
+  if (barra.trascina) {
+    const t = constrain((mouseY - barra.offset - yTop) / corsa, 0, 1);
+    scorri = t * scorriMax;
+  }
+
+  const y = yTop + corsa * (scorri / scorriMax);
+  Object.assign(barra, { y, yTop, hFinestra, hCursore }); // li memorizzo per mousePressed
+
+  noStroke();
+  fill(255, 40);
+  rect(barraX(), yTop, BARRA_LARGHEZZA, hFinestra, 4);
+  fill(255, barra.trascina ? 255 : 180); 
+  rect(barraX(), y, BARRA_LARGHEZZA, hCursore, 4);
+
+  return scorri;
+}
+
+//true se il click è sulla barra
+function barraPremuta() {
+  if (!barra.attiva) return false;
+  const dentroX = mouseX > barraX() - BARRA_AREA_CLICK / 2;
+  const dentroY = mouseY > barra.yTop && mouseY < barra.yTop + barra.hFinestra;
+  if (!dentroX || !dentroY) return false;
+
+  const suCursore = mouseY >= barra.y && mouseY <= barra.y + barra.hCursore;
+  barra.offset = suCursore ? mouseY - barra.y : barra.hCursore / 2; // click sul binario: il cursore salta lì
+  barra.trascina = true;
+  return true;
+}
+
+function mouseReleased() {
+  barra.trascina = false;
+}
+
 
 // schermo troppo piccolo
 const LARGHEZZA_MIN = 700;
@@ -202,7 +260,10 @@ function disegnaNav() {
 
 
 function mousePressed() {
- // bottone reverse (pagine continent e comparison)
+  //barra di scorrimento
+  if (barraPremuta()) return; 
+
+  // bottone reverse (pagine continent e comparison)
  if (bottoneReverse && mouseX > bottoneReverse.x && mouseX < bottoneReverse.x + bottoneReverse.w && mouseY > bottoneReverse.y && mouseY < bottoneReverse.y + bottoneReverse.h) {
    invertiPaesi();
    return;

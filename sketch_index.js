@@ -3,7 +3,7 @@ const CONTINENTI = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
 
 const GAP_CENTRO = 0.20; // vuoto in alto e in basso tra i due semicerchi (radianti)
 const GAP_CONTINENTI = 0.03; // spazio tra un continente e l'altro (arco)
-const SOGLIA = 1.4; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
+const SOGLIA_LARGHEZZA = 1000; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
 
 let tabella;
 let flussi = {};         
@@ -161,7 +161,7 @@ function draw() {
   const fondoCerchio = L.cy + r * 1.15 + dimTesto();
   const fondoTesto = L.testo ? L.testo.fondo : 0;
   const fineContenuto = max(fondoCerchio, fondoTesto);
-  const scorriMax = max(0, fineContenuto - yBottom);
+  const scorriMax = max(0, fineContenuto + margine * 0.5 - yBottom);
   scorri = constrain(scorri, 0, scorriMax);
 
   //hover nastri: mouse misurato dallo stesso centro del translate
@@ -227,6 +227,7 @@ function draw() {
   pop();
 
   if (scorri < scorriMax) disegnaSfumato(yTop, yBottom, scorriMax);
+  scorri = disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax); //da ricorrenti (barra di scorrimento)
 
   disegnaBottoni();
 
@@ -442,7 +443,7 @@ function disposizione() {
   const basso = 700; // sopra i bottoni degli anni
   const fondo = basso - margine; // il testo finisce qui, sopra i bottoni degli anni
 
-  if (width / height >= SOGLIA) {
+  if (width >= SOGLIA_LARGHEZZA) {
     const cx = width / 3;
     const cy = 430;
     // il cerchio si rimpicciolisce
@@ -472,7 +473,7 @@ function disposizione() {
     const hTesto = (nRighe - 1) * dimTesto() * INTERLINEA_BOX + dimTesto();
 
     const hGrafico = r * 2.6;// cerchio + etichette dei continenti
-    const gapTesto = margine * 2; // spazio fisso tra grafico e testo
+    const gapTesto = margine/4; // spazio fisso tra grafico e testo
     const inizio = alto + margine * 3; //lascio spazio per il tiolo
     const libero = fondo - inizio - (hGrafico + gapTesto + hTesto);
     const y0 = inizio + max(libero / 2, 0);//centro grafico
@@ -482,7 +483,7 @@ function disposizione() {
     return {
       r, cx, cy, dScritte,
       stretto: true,
-      testo: { x: (width - wTesto) / 2, w: wTesto, fondo: min(sotto + gapTesto + hTesto, fondo), limite: sotto },
+      testo: { x: (width - wTesto) / 2, w: wTesto, fondo: sotto + gapTesto + hTesto, limite: sotto },
     };
   }
 }
