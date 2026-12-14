@@ -152,16 +152,14 @@ function draw() {
   //posizione e grandezza del cerchio e dei box, tutto da disposizione()
   const L = disposizione();
   const r = L.r;
-  const { margine, h } = griglia(); // serve per la dimensione di Departure/Arrival
-
-  const yTop = 165;
-  const yBottom = height - margine * 0.5 - h - 20;
+  const { margine } = griglia();
+  const { yTop, yBottom } = areaGrafico();
 
   //punto più basso del contenuto
   const fondoCerchio = L.cy + r * 1.15 + dimTesto();
   const fondoTesto = L.testo ? L.testo.fondo : 0;
   const fineContenuto = max(fondoCerchio, fondoTesto);
-  const scorriMax = max(0, fineContenuto + margine * 0.5 - yBottom);
+  const scorriMax = L.stretto ? max(0, fineContenuto + margine * 0.5 - yBottom) : 0;
   scorri = constrain(scorri, 0, scorriMax);
 
   //hover nastri: mouse misurato dallo stesso centro del translate
@@ -433,6 +431,12 @@ const TESTI_ANNO = {
 
 const INTERLINEA_BOX = 1.3; // interlinea del testo del box (in proporzione alla dimensione)
 
+//zona in cui si vede il grafico: sotto il titolo e sopra i bottoni degli anni
+function areaGrafico() {
+  const { margine, h } = griglia();
+  return { yTop: 165, yBottom: height - margine * 0.5 - h - 20 };
+}
+
 //posizioni oggwtti
 function disposizione() {
   const { margine, w, h, spazio } = griglia();
@@ -444,18 +448,20 @@ function disposizione() {
   const fondo = basso - margine; // il testo finisce qui, sopra i bottoni degli anni
 
   if (width >= SOGLIA_LARGHEZZA) {
+        const { yTop, yBottom } = areaGrafico();
     const cx = width / 3;
-    const cy = 430;
-    // il cerchio si rimpicciolisce
     const rMax = (cx - margine - ingombroLaterale()) / 1.05;
-    const r = max(min(width * 0.22, 250, rMax), 20);
+    const sporgenza = dimTesto() * 1.6; // altezza delle etichette sopra e sotto il cerchio
+    const rAltezza = ((yBottom - yTop) / 2 - sporgenza) / 1.05; // il cerchio deve starci in altezza
+    const r = max(min(width * 0.22, 250, rMax, rAltezza), 20);
+    const cy = constrain(430, yTop + r * 1.05 + sporgenza, yBottom - r * 1.05 - sporgenza);
     const dScritte = distanzaScritte(r);
     // il testo parte dall'ottava colonna, ma mai prima della scritta "Arrival"
     const x = max(margine + 7 * passo, cx + dScritte + dimScritte() * 0.6 + margine);
     return {
       r, cx, cy, dScritte,
       stretto: false,
-      testo: { x, w: width - margine - x, fondo, limite: alto },
+      testo: { x, w: width - margine - x, fondo: min(fondo, yBottom - 8), limite: alto },
       // l'omino occupa la stessa altezza del cerchio e può arrivare quasi al bordo destro
       omino: { x, y: cy - r, w: width - margine * 0.3 - x, h: r * 2 },
     };
