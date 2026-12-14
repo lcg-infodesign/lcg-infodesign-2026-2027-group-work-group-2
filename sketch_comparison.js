@@ -285,7 +285,7 @@ function disegnaRiquadri() {
   strokeWeight(0.5);
   for (let i = 0; i < 2; i++) {
     const yLinea = alto + (i + 1) * (hBox + gap) - gap * 0.5;
-    line(x + w * 0.05, yLinea, x + w, yLinea);
+    line(x + rientro, yLinea, x + w, yLinea);
   }
   pop();
 }
