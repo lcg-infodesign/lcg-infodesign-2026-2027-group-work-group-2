@@ -2,6 +2,7 @@ const PX_ATLETA = 0.5; // altezza di 1 atleta
 const NOME_PIU_LUNGO = "Bosnia and Herzegovina"; //nazione con nome più lungo
 
 let scorri = 0; // di quanti pixel scende il grafico con la rotella
+const SPAZIO_SOTTO = 40; // spazio vuoto sotto l'ultimo paese
 
 let tabella;
 
@@ -262,7 +263,8 @@ function draw() {
   calcolaNastri(m);
 
   const altezza = max(altezzaColonna(paesiSx, m), altezzaColonna(paesiDx, m));
-  const scorriMax = max(0, altezza - (m.yBottom - m.yTop));
+  const scorriBase = altezza - (m.yBottom - m.yTop);
+  const scorriMax = scorriBase > 0 ? scorriBase + SPAZIO_SOTTO : 0;
   scorri = constrain(scorri, 0, scorriMax);
 
   const dentroFinestra = mouseY > m.yTop && mouseY < m.yBottom;
