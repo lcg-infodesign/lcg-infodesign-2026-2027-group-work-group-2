@@ -340,7 +340,7 @@ function draw() {
   const { margine, h } = griglia();
   const yTop = 165;
   const yBottom = height - margine * 0.5 - h - 20;
-  const scorriMax = max(0, fineContenutoY - yBottom);
+  const scorriMax = max(0, fineContenutoY - yBottom-30);
   scorri = constrain(scorri, 0, scorriMax);
 
   push();
