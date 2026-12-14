@@ -1,3 +1,4 @@
+let scorri = 0;
 const CELL_W_MAX = 420; // larghezza massima di una cella
 
 //team
@@ -18,29 +19,41 @@ async function setup() {
   createCanvas(windowWidth, windowHeight);
   workSans = await loadFont("assets/WorkSans-Bold.ttf");
   fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
-  aggiornaDimensioniCanvas();
 }
 
 function draw() {
   background(BG);
 
-  // estremità e angoli tondi
   strokeCap(ROUND);
   strokeJoin(ROUND);
 
   if (!workSans || !fontTitolo) return;
 
-  // da ricorrenti.js
+  const scorriMax = max(0, calcolaLayout().altezzaNecessaria - height);
+  scorri = constrain(scorri, 0, scorriMax);
+
+  push();
+  translate(0, -scorri);
   disegnaNav();
   disegnaLinkGlobal();
   disegnaTitolo();
-
-  // Griglia team sotto l'header
   disegnaTeam();
+  pop();
+
+  //le coordinate cliccabili di nav e breadcrumb vanno corrette con lo scorrimento
+  for (const b of bottoniNav) b.y -= scorri;
+  for (const b of bottoniBreadcrumb) b.y -= scorri;
+
+  scorri = disegnaBarraScorrimento(20, height - 20, scorri, scorriMax);
+}
+
+function mouseWheel(event) {
+  scorri += event.delta;
+  return false;
 }
 
 function windowResized() {
-  aggiornaDimensioniCanvas();
+  resizeCanvas(windowWidth, windowHeight);
 }
 
 function calcolaLayout() {
@@ -59,12 +72,6 @@ function calcolaLayout() {
   const altezzaNecessaria = yInizio + altezzaGriglia + margine;
 
   return { margine, yInizio, cols, rows, gapX, gapY, altezzaGriglia, altezzaNecessaria };
-}
-
-// scroll
-function aggiornaDimensioniCanvas() {
-  const { altezzaNecessaria } = calcolaLayout();
-  resizeCanvas(windowWidth, max(windowHeight, altezzaNecessaria));
 }
 
 // Griglia team
