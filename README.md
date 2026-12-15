@@ -15,7 +15,7 @@ Gijsbert Oonk è professore ordinario di Migration, Citizenship, and Identity in
 Il nostro sito analizza il fenomeno della migrazione sportiva, non il singolo atleta. Per questo abbiamo modificato il dataset come segue.
 
 **Colonne mantenute**\
-Abbiamo eliminato tutte le colonne relative ai dati personali degli atleti, mantenendo solo paese di provenienza e di partecipazione, colonne mantenute:\
+Abbiamo eliminato tutte le colonne relative ai dati personali degli atleti, mantenendo solo:\
 `used_name`, `birth_country_full`, `year`, `gapminder_countryname`, `medal`, `gdp_per_capita_ppp `, `population`
 
 **Colonne aggiunte**\
@@ -28,13 +28,12 @@ Abbiamo modificato le intestazioni in modo che non contengano lettere maiuscole 
 **Righe rimosse**\
 tutte le righe con `year` precedente al 2008;\
 tutte le righe in cui `season` non è `Summer Olympics`.\
-Come ci ha spiegato il professor Oonk, nelle edizioni precedenti bisogna tenere in considerazione anche le modifiche dei confini geografici.
 
 **Correzioni nella colonna `birth_country_full`**\
 Abbiamo modificato `Crete` a `Greece`, questo ci è apparso come una svista, dato che Creta fa parte della Grecia da inizio XX sec e `SIN` a `Singapore`, qui pensiamo sia stata una svista tra Codice della squadra e Nome del paese.
 
 **Dati integrati**\
-Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per `Aruba`, `Bermuda`, `British` `Virgin Islandsv`, `Cayman Islands`, `Cook Islands`, `Eritrea`, `Guam`, `Hong Kong SAR China`, `Kosovo`, `Liechtenstein`, `Netherlands Antilles`, `Puerto Rico`, `South Sudan`, `Virgin Islands`, assenti nella fonte originale. Le fonti consultate sono:\
+Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per i paesi i cui dati erano assenti nella fonte originale. Le fonti consultate sono:\
 [Statistics Times, popolazione](https://statisticstimes.com/demographics/country/hong-kong-population.php)\
 [World Bank, PIL pro capite (PPP)](https://data.worldbank.org/indicator/NY.GDP.PCAP.PP.CD?locations=HK)\
 [UNdata, PIL pro capite (PPP)](https://data.un.org/Default.aspx)
