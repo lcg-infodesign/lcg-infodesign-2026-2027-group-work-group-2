@@ -8,17 +8,32 @@ const TITOLO_1 = "Can you guess how\u00a0many Olympic athletes migrate?";
 const TITOLO_3 = "Did you guess it?\nLet’s discover this phenomenon";
 const TESTO_3 = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic\u00a0Games.";
 
-// pagine: 0 = titolo, 1 = animazione, 2 = introduzione
-let scrollTarget = 0; //pagina di arrivo
-let scrollPos = 0; //segue scrollTarget
-let ultimoCambio = 0; 
-let ultimoWheel = 0;  
+//pagine
+const PAGINA_TITOLO = 0;
+const PAGINA_ANIMAZIONE = 1;
+const PAGINA_INTRO = 2;
 
-let apertura = 0; //da 0 a 1 all'apertura
+//soglie scroll
+const SCROLL = {
+  animazioneInizio: 0.5,
+  animazioneFine: 1.08,
+  coperturaFine: 1.1,
+  introInizio: 1.05,
+  introPiena: 1.35, 
+}; 
+
+//tutti testi diventano attivi (per comparsa)
+const inizioComparsa = { t1: null, t3: null, tP: null };
+
+let scrollTarget = PAGINA_TITOLO; 
+let scrollPos = 0; 
+//per non far saltare pagina
+let ultimoCambio = 0; 
+let ultimoWheel = 0;
+
 let inizioLettura = 0;
 let showArrow = 0;
 let showButton = 0;
-
 //scorrimento testi
 let scorri = 0;
 let scorriMax = 0;
@@ -34,25 +49,28 @@ function draw() {
   if (!workSans) return; //font si stanno caricando
 
   scrollPos = lerp(scrollPos, scrollTarget, 0.035);
-  apertura = lerp(apertura, 1, 0.035);
   const s = scrollPos;
 
+  //comparsa testi
+  const comparsa1 = comparsaTesto("t1", s < SCROLL.animazioneInizio, 300);
+  const comparsa3 = comparsaTesto("t3", s > SCROLL.introInizio, 300);
+  const comparsaP = comparsaTesto("tP", s > SCROLL.introInizio, 700);
+
   //fasi scroll
-  const comparsa = map(apertura, 0.3, 0.64, 0, 1, true);
-  const alpha1 = comparsa * map(s, 0, 0.5, 1, 0, true);
-  const alpha3 = map(s, 1, 1.08, 0, 1, true);
-  const salita = map(s, 1.05, 1.35, 0, 1, true);
-  const showP = map(s, 1.3, 1.45, 0, 1, true);
+  const frenoIntro = map(s, SCROLL.introInizio, SCROLL.introPiena, 0, 1, true);
+  const alpha1 = comparsa1 * map(s, 0, SCROLL.animazioneInizio, 1, 0, true);
+  const alpha3 = comparsa3 * frenoIntro;
+  const alphaP = comparsaP * frenoIntro;
 
   //comparsa bottone e freccia
-  if (showP < 0.99) inizioLettura = millis();
+  if (comparsaP < 1) inizioLettura = millis();
   showButton = constrain((millis() - inizioLettura - 800) / 250, 0, 1);
-  showArrow = constrain((millis() - 1400) / 250, 0, 1) * map(s, 1, 1.1, 1, 0, true);
+  showArrow = constrain((millis() - 1400) / 250, 0, 1) * map(s, PAGINA_ANIMAZIONE, SCROLL.coperturaFine, 1, 0, true);
 
   disegnaAnimazione(s);
 
   // sfumatura e rettangolo schermata animazione
-  if (s > 0.5 && s < 1.1) {
+  if (s > SCROLL.animazioneInizio && s < SCROLL.coperturaFine) {
     const yBottom = arrowY() - arrowSize() / 2 - 24;
 
     disegnaSfumato(yBottom);
@@ -63,6 +81,7 @@ function draw() {
   }
 
   const L = disposizione(); //layout
+  scorriMax = L.scorriMax;
   scorri = constrain(scorri, 0, scorriMax);
 
   //testi mai sotto yBottom
@@ -70,13 +89,12 @@ function draw() {
   beginClip();
   rect(0, 0, width, L.yBottom);
   endClip();
-  disegnaTesto(L.t1, L.cy1 - scorri + (1 - comparsa) * 30, alpha1);
-  disegnaTesto(L.t3, lerp(height / 2, L.cy3, salita) - scorri, alpha3); //titolo sale da centro
-  disegnaTesto(L.tP, L.cyP - scorri + (1 - showP) * 30, showP);
+  disegnaTesto(L.t1, L.cy1 - scorri + scostamento(comparsa1), alpha1);
+  disegnaTesto(L.t3, L.cy3 - scorri + scostamento(comparsa3), alpha3);
+  disegnaTesto(L.tP, L.cyP - scorri + scostamento(comparsaP), alphaP);
   pop();
 
   if (scorri < scorriMax) disegnaSfumato(L.yBottom);
-
 
   drawArrow();
   drawButton();
@@ -85,6 +103,23 @@ function draw() {
   else cursor(ARROW);
 }
 
+
+//comparsa testi
+function comparsaTesto(nome, attivo, ritardo) {
+  if (!attivo) {
+    inizioComparsa[nome] = null;
+    return 0;
+  }
+  if (inizioComparsa[nome] === null) inizioComparsa[nome] = millis();
+
+    const t = constrain((millis() - inizioComparsa[nome] - ritardo) / 600, 0, 1); //durata 600 ms
+  return 1 - pow(1 - t, 3); //parte veloce, rallenta alla fine
+}
+
+//quanto testo è più in basso della posizione finale
+function scostamento(comparsa) {
+  return (1 - comparsa) * 30;
+}
 
 //grandezze e posizioni testi
 function disposizione() {
@@ -106,24 +141,26 @@ function disposizione() {
   //se titolo-paragrafo si toccano: avvicinati al centro
   if (cyP - tP.h / 2 < cy3 + t3.h / 2 + gap) {
     const altezzaGruppo = t3.h + gap + tP.h;
-    const inizio = max(48, min((height - altezzaGruppo) / 2, yBottom - altezzaGruppo));
+    const inizioCentrato = (height - altezzaGruppo) / 2;
+    const inizioSopraBottone = yBottom - altezzaGruppo;
+    const inizio = max(48, min(inizioCentrato, inizioSopraBottone));
 
     cy3 = inizio + t3.h / 2;
     cyP = inizio + t3.h + gap + tP.h / 2;
   }
 
   //spazio disponibile scorrimento
-  scorriMax = 0;
+  let sporgenza = 0;
 
-  if (scrollTarget === 0) {
-    scorriMax = max(0, cy1 + t1.h / 2 - yBottom);
+  if (scrollTarget === PAGINA_TITOLO) {
+    sporgenza = max(0, cy1 + t1.h / 2 - yBottom);
   }
 
-  if (scrollTarget === 2) {
-    scorriMax = max(0, cyP + tP.h / 2 - yBottom);
+  if (scrollTarget === PAGINA_INTRO) {
+    sporgenza = max(0, cyP + tP.h / 2 - yBottom);
   }
 
-  return { t1, t3, tP, cy1, cy3, cyP, yBottom };
+  return { t1, t3, tP, cy1, cy3, cyP, yBottom, scorriMax: sporgenza };
 }
 
 
@@ -160,7 +197,7 @@ function disegnaTesto(t, cy, opacita) {
   pop();
 }
 
-
+//sfumatura fine pagina
 function disegnaSfumato(yBottom) {
   const altezzaBordo = 50;
   const yInizio = yBottom - altezzaBordo;
@@ -210,10 +247,10 @@ function overButton() {
   return showButton > 0.2 && mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h;
 }
 
-//colori freccia e bottone
+//colori freccia e bottone: [sfondo, segno]
 function colori(sopra) {
   let sfondo = "#281977";
-  let segno = "#ffffff";
+  let segno = "#ffffff"; //freccia/testo bottone
 
   if (sopra) {
     sfondo = "#5c45d2";
@@ -283,9 +320,9 @@ function drawButton() {
 
 
 function paginaSuccessiva() {
-  if (millis() - ultimoCambio < 600) return; 
+  if (millis() - ultimoCambio < 600) return;
 
-  if (scrollTarget < 2) {
+  if (scrollTarget < PAGINA_INTRO) {
     scrollTarget++;
     scorri = 0;
     ultimoCambio = millis();
