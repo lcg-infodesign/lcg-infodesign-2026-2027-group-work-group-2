@@ -41,31 +41,27 @@ Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per i paesi i c
 
 ### Obiettivi di conoscenza
 
-**Introduzione**\
-L'utente capisce cos'è il fenomeno della migrazione sportiva.
-
+**Introduzione**\ 
+L'utente comprende il concetto di migrazione sportiva olimpica. Ne stima laportata numerica per poi analizzarne le caratteristiche.
+ 
 **Pagina Global**\
-Riconosce i maggiori flussi migratori globali.\
-Osserva che in tutte le cinque edizioni analizzate l'Europa è il continente da cui parte e in cui arriva il maggior numero di atleti, mentre l'Oceania è quello con il minor numero di partenze e arrivi.\
-Osservando i flussi intra- ed extra-continentali, riconosce che la maggior parte degli atleti che migra nelle Americhe va negli Stati Uniti.\
-Comprende che questi flussi variano per le nazioni coinvolte, ma restano stabili nel tempo per numerosità.
-
+Riconosce i principali flussi migratori mondiali: in tutte e cinque le edizionianalizzate l'Europa registra il maggior numero di partenze e arrivi, mentrel'Oceania presenta i volumi più contenuti. Osserva inoltre un aumento dipartenze dalle Americhe nel corso degli anni. Individua lo sport con lamaggiore crescita di migrazioni.
+ 
+**Pagina Continent**\
+Comprende che questi flussi variano per le nazioni coinvolte, ma restanostabili nel tempo per numerosità. In un flusso nota la presenza costante di un paese capofila tra quelli di partenza. Riconosce che la maggior parte degli atleti che migra nelle Americhe va negli Stati Uniti o in Canada.
+ 
 **Pagina Comparison**\
-Confronta PIL pro capite, popolazione e numero di medaglie vinte tra paese di nascita e nazione rappresentata.\
-Nota quante persone hanno compiuto questa migrazione, confrontandole con il numero totale di atleti della nazione di partecipazione.
-
-**Conclusione della visita**\
-Dopo aver visitato l'intero sito, l'utente è in grado di constatare che: solo poco più della metà degli atleti migra verso un paese più ricco; più della metà migra verso un paese meno popoloso; poco più della metà migra verso un paese con meno medaglie vinte.\
-Ne ricava che questi fattori non bastano a spiegare il fenomeno complesso della migrazione sportiva.
-
+Nota quante persone hanno compiuto questa migrazione, confrontandolecon il numero totale di atleti della nazione di partecipazione. Confronta PILpro capite, popolazione e medaglie vinte tra paese di nascita e nazionerappresentata.
+ 
 
 ### Scelte progettuali
-Per spiegare il fenomeno della migrazione sportiva abbiamo deciso di utilizzare un breve paragrafo nell’introduzione, che è possibile saltare solo dopo alcuni secondi, per dare il tempo di leggerlo. Dato che noi vogliamo evidenziare dei flussi migratori, abbiamo scelto due visualizzazioni principali, Chord e Sankey Diagram, questi permettono di comprendere in un’unica visualizzazione paese/continente di provenienza e arrivo e anche di confrontare la numerosità dei flussi tra loro. Per permettere un confronto immediato tra i valori come PIL, popolazione e numero di medaglie vinte abbiamo invece optato per una rappresentazione molto più semplice, ovvero dei grafici a barre, che rendono immediato il confronto.
-
-Abbiamo invece scelto una rappresentazione con ogni singolo pallino che corrisponde a un unico atleta, questi hanno colori rispettivi al continente e sono di opacità diverse, perché così saltano all’occhio subito gli atleti migrati. I punti sono disposti in una matrice rettangolare per massimizzare la leggibilità.
-
-Dato che le pagine che mostriamo vanno sempre più nello specifico, abbiamo deciso di integrare in alto un breadcrumb, utile anche se si dovesse condividere il link di una pagina, così la persona che lo apre comprende più facilmente dove si trova.
-
+La palette riprende i colori dei cerchi olimpici, associandociascun colore a un continente, codifica mantenuta per identificare il continente di nascita.\
+Per spiegare il fenomeno è presente un breve paragrafo nell'introduzione, saltabile.\
+Volendo evidenziare dei flussi migratori, abbiamo scelto duevisualizzazioni: Chord e Sankey Diagram. Permettono di comprendere in un'unica visualizzazione paese/continente di provenienza e arrivo e di confrontare la numerosità dei flussi.\
+Il bottone "reverse" consente di confrontare le due direzioni di uno stesso flusso per verificarne l'esistenza e la simmetria.\
+Per un confronto immediato tra PIL, popolazione e medaglievinte abbiamo scelto dei grafici a barre.\
+Una rappresentazione in cui ad ogni pallino corrisponde un atleta risalta, grazie a opacità diverse, gli atleti migrati, disposti in una matrice rettangolare per una migliore leggibilità.\
+Abbiamo inserito un breadcrumb per tenere traccia del percorso e condividere il link di una pagina.
 
 ### Licenze e copyright
 
