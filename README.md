@@ -14,13 +14,13 @@ Gijsbert Oonk è professore ordinario di Migration, Citizenship, and Identity in
 
 Il nostro sito analizza il fenomeno della migrazione sportiva, non il singolo atleta. Per questo abbiamo modificato il dataset come segue.
 
-**Colonne rimosse**\
-Abbiamo eliminato tutte le colonne relative ai dati personali degli atleti, mantenendo solo paese di provenienza e di partecipazione:\
-`unknown_id`, `id`, `gender`, `height_in_cm`, `weight_in_kg`, `birth_date`, `birth_date_Olympedia`, `age`, `age_Olympedia`, `death_date`, `birth_country`, `birth_country_Olympedia`, `birth_country_full (2024 imported too)`, `birth_region_2024`, `birth_region_Olympedia`, `birth_city_Olympedia`, `latitude`, `longitude`, `sport`, `team`, `event`, `place`, `tied`, `event_unmodified`, `GDP total`, `PPP (constant 2021 international $)`, `GDP per capita growth (%)`, `Gini`, `Roles`, `Born`, `Died`, `NOC`, `Affiliations`, `Nick/petnames`, `Title(s)`, `Other names`, `Nationality`, `Original name`, `Name order`
+**Colonne mantenute**\
+Abbiamo eliminato tutte le colonne relative ai dati personali degli atleti, mantenendo solo paese di provenienza e di partecipazione, colonne mantenute:\
+`used_name`, `birth_country_full`, `year`, `gapminder_countryname`, `medal`, `gdp_per_capita_ppp `, `population`
 
 **Colonne aggiunte**\
 Abbiamo aggiunto le colonne dei continenti, per aggregare i paesi nella prima visualizzazione:\
-`continent_destination`, `continent_origin`, `continent_origin_olympedia`
+`continent_destination`, `continent_origin`
 
 **Intestazioni**\
 Abbiamo modificato le intestazioni in modo che non contengano lettere maiuscole né spazi.
