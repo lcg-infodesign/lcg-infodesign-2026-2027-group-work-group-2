@@ -12,7 +12,7 @@ const BLOCCHI = [
     titolo: "Methodology",
     colOffset: 3.3,
     testo:
-      "The dataset's primary source is Olympedia, supplemented by Wikidata, official Olympic Studies Centre records, and LexisNexis newspaper archives to verify data and fill gaps. Limited to the Summer Olympic Games from 2008 onwards, the database was cleaned and standardized by removing irrelevant entries, harmonizing column names, and adding geographical variables such as continents of origin and destination. Finally, extensive cross-referencing resolved inconsistencies, accounted for geopolitical shifts, and ensured comparability across countries and over time."
+      "The Website analyzes the Summer Olympic Games from 2008 onwards, the database was cleaned and standardized by removing irrelevant entries and adding geographical variables such as continents of origin and destination."
   },
   {
     titolo: "Knowledge Objectives",
