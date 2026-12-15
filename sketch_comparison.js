@@ -276,7 +276,7 @@ function disegnaRiquadri() {
 
   fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap+35);
 
-  disegnaRiquadro(x, alto, w, hBox, "GDP", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
+  disegnaRiquadro(x, alto, w, hBox, "GDP per capita", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
   disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop", rientro);
   disegnaRiquadro(x, alto + 2 * (hBox + gap), w, hBox, "Medals", datiDa.medaglie, datiA.medaglie, maxMedaglie, "medaglie", rientro);
 
