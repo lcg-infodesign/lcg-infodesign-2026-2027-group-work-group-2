@@ -12,13 +12,13 @@ const BLOCCHI = [
     titolo: "Methodology",
     colOffset: 3.3,
     testo:
-      "The Website analyzes the Summer Olympic Games from 2008 onwards, the database was cleaned and standardized by removing irrelevant entries and adding geographical variables such as continents of origin and destination."
+      "The Website analyzes the Summer Olympic Games from 2008 onwards, the database was cleaned and standardized by removing irrelevant entries and adding geographical variables such as continents of origin and destination. The project's color palette adopts the Olympic rings' colors to map each continent, maintaining a consistent visual encoding to identify athletes' birth continents. A brief, skippable introductory paragraph provides context on sports migration before leading into the main visualizations: Chord and Sankey diagrams that display origins, destinations, and flow volumes in a single view, supported by a 'reverse' button to compare reciprocal paths and check for symmetry. Bar charts allow immediate comparisons of country-level metrics like GDP, population, and medal counts, while individual athletes are arranged as dots in a rectangular matrix for readability, using varying opacity levels to highlight migrated athletes. Finally, an integrated breadcrumb trail tracks the user's exploration path and enables direct link sharing."
   },
   {
     titolo: "Knowledge Objectives",
     colOffset: 1.1,
     testo:
-      "The major global migration flows show that Europe records both the highest number of departing and arriving athletes, while the vast majority of those migrating to the Americas go specifically to the United States. Although these corridors vary depending on the countries involved, their overall volume remains stable over time. Comparing athletes' countries of birth with the nations they represent highlights key economic and social patterns: only slightly more than half move to a wealthier country, more than half migrate to a less populous nation, and slightly more than half represent a country with fewer historical medals than their birthplace."
+      "Users grasp the concept and numerical scale of Olympic sports migration. Across the five analyzed editions, they identify Europe as the region with the highest volume of departures and arrivals, and Oceania as the lowest. They also observe rising departures from the Americas and identify the sport with the fastest migration growth. While participating countries vary, users recognize that overall flow volumes remain stable over time and are typically led by a single dominant origin country. Furthermore, they note that most athletes migrating to the Americas settle in the United States or Canada. Finally, users evaluate migrated athletes relative to a nation's total delegation, comparing GDP per capita, population, and medal counts between birth and represented countries."
   }
 ];
 

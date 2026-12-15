@@ -40,16 +40,15 @@ Abbiamo aggiunto i valori di `population` e `gdp_per_capita_ppp` per i paesi i c
 
 
 ### Obiettivi di conoscenza
-
-**Introduzione**\ 
+**Introduzione**\
 L'utente comprende il concetto di migrazione sportiva olimpica. Ne stima laportata numerica per poi analizzarne le caratteristiche.
- 
+
 **Pagina Global**\
 Riconosce i principali flussi migratori mondiali: in tutte e cinque le edizionianalizzate l'Europa registra il maggior numero di partenze e arrivi, mentrel'Oceania presenta i volumi più contenuti. Osserva inoltre un aumento dipartenze dalle Americhe nel corso degli anni. Individua lo sport con lamaggiore crescita di migrazioni.
- 
+
 **Pagina Continent**\
 Comprende che questi flussi variano per le nazioni coinvolte, ma restanostabili nel tempo per numerosità. In un flusso nota la presenza costante di un paese capofila tra quelli di partenza. Riconosce che la maggior parte degli atleti che migra nelle Americhe va negli Stati Uniti o in Canada.
- 
+
 **Pagina Comparison**\
 Nota quante persone hanno compiuto questa migrazione, confrontandolecon il numero totale di atleti della nazione di partecipazione. Confronta PILpro capite, popolazione e medaglie vinte tra paese di nascita e nazionerappresentata.
  
