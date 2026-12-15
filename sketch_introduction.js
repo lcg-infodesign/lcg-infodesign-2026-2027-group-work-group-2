@@ -23,7 +23,7 @@ const SCROLL = {
 }; 
 
 //tutti testi diventano attivi (per comparsa)
-const inizioComparsa = { t1: null, t3: null, tP: null };
+const inizioComparsa = { t1: null, t3: null, tP: null, tD: null };
 
 let scrollTarget = PAGINA_TITOLO; 
 let scrollPos = 0; 
@@ -368,7 +368,6 @@ let animColoreCella = [];//colore di ogni pallino
 let animOrdine = [];
 let animColonneOrdine = 0;
 let animQuanti = 0; //pallini comparsi finora
-let animFrameFine = 0; //frame passati da quando sono comparsi tutti
 
 function animFontNumero() {
   textFont(fontTitolo);
@@ -449,7 +448,7 @@ function disegnaAnimazione(s) {
 
   if (s < 0.2) { //tornando alla prima pagina l'animazione si azzera
     animQuanti = 0;
-    animFrameFine = 0;
+    inizioComparsa.tD = null;
   }
   if (visibile <= 0) return;
 
@@ -466,14 +465,13 @@ function disegnaAnimazione(s) {
     if (animQuanti < ANIM_TOTALE) {
       const velocita = 0.5 + 3 * sin((PI * animQuanti) / ANIM_TOTALE); //lenta all'inizio e alla fine
       animQuanti = min(animQuanti + velocita, ANIM_TOTALE);
-    } else {
-      animFrameFine++;
     }
   }
   const visibili = floor(animQuanti);
+  const comparsaD = comparsaTesto("tD", visibili === ANIM_TOTALE, 300); //didascalia
 
   if (height < 450 || width < 700) { //schermo piccolo no pallini
-    animTestoCentrato(visibili, visibile);
+    animTestoCentrato(visibili, visibile, comparsaD);
     return;
   }
 
@@ -497,16 +495,17 @@ function disegnaAnimazione(s) {
   text(visibili, x, L.yNumero);
 
   if (visibili === ANIM_TOTALE) {//la didascalia compare in dissolvenza a numero completo
-    fill(255, min(animFrameFine * 12, 255) * visibile);
+    fill(255, 255 * comparsaD * visibile);
     animFontDidascalia();
     const didascalia = ANIM_DIDASCALIA.join(" ");
-    if (L.sotto) text(didascalia, x, L.yNumero + ANIM_INTERLINEA);
-    else text(didascalia, x + L.larghezzaNumero + 14, L.yNumero);
+    const dy = scostamento(comparsaD);
+    if (L.sotto) text(didascalia, x, L.yNumero + ANIM_INTERLINEA + dy);
+    else text(didascalia, x + L.larghezzaNumero + 14, L.yNumero + dy);
+    }
   }
-}
 
 //schermo piccolo: numero e dida una sotto l'altra pallini via 
-function animTestoCentrato(visibili, visibile) {
+function animTestoCentrato(visibili, visibile, comparsaD) {
   const x = width / 2;
   const centro = (ANIM_MARGINE + arrowY() - arrowSize() / 2) / 2;
   const y = centro + (ANIM_ALTEZZA_NUMERO - 2 * ANIM_INTERLINEA) / 2;
@@ -517,9 +516,10 @@ function animTestoCentrato(visibili, visibile) {
   text(visibili, x, y);
 
   if (visibili === ANIM_TOTALE) {
-    fill(255, min(animFrameFine * 12, 255) * visibile);
+    fill(255, 255 * comparsaD * visibile);
     animFontDidascalia();
-    text(ANIM_DIDASCALIA[0], x, y + ANIM_INTERLINEA);
-    text(ANIM_DIDASCALIA[1], x, y + 2 * ANIM_INTERLINEA);
+    const dy = scostamento(comparsaD);
+    text(ANIM_DIDASCALIA[0], x, y + ANIM_INTERLINEA + dy);
+    text(ANIM_DIDASCALIA[1], x, y + 2 * ANIM_INTERLINEA + dy);
   }
 }
