@@ -316,19 +316,18 @@ function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-
 //ANIMAZIONE
 const ANIM_TOTALE = 952;
 const ANIM_DIDASCALIA = ["average Olympic athletes", "migrating per edition"];
 const ANIM_COLORI = ["#00FE93", "#FF0051", "#ffffff", "#F2FF00", "#1600FF"];
-const ANIM_FREQUENZE = [55, 25, 8, 8, 4]; //percentuale di pallini per colore
+const ANIM_PALLINI_PER_COLORE = [524, 238, 76, 76, 38]; //verde, rosso, bianco, giallo, blu (somma 952)
 const ANIM_DISTANZA = 20; //distanza tra i centri dei pallini
 const ANIM_DIAMETRO = 17.3;
 const ANIM_MARGINE = 48;
-const ANIM_ALTEZZA_NUMERO = 83; //dalla cima del numero alla sua linea di base
-const ANIM_INTERLINEA = 38; //tra una riga di testo e la successiva
+const ANIM_ALTEZZA_NUMERO = 83;//dalla cima del numero alla sua linea di base
+const ANIM_INTERLINEA = 38;//tra una riga di testo e la successiva
 
-const animColoreCella = Array.from({ length: ANIM_TOTALE }, animScegliColore);
+let animColoreCella = [];//colore di ogni pallino 
 let animOrdine = [];
 let animColonneOrdine = 0;
 let animQuanti = 0; //pallini comparsi finora
@@ -346,56 +345,64 @@ function animFontDidascalia() {
   textSize(24);
 }
 
-//sceglie un colore a caso rispettando le frequenze
-function animScegliColore() {
-  let n = Math.random() * 100;
-  for (let i = 0; i < ANIM_FREQUENZE.length; i++) {
-    n -= ANIM_FREQUENZE[i];
-    if (n < 0) return i;
-  }
-  return 0;
-}
-
-//ordine di comparsa: un colore alla volta, a serpentina (righe pari verso destra, dispari verso sinistra)
+//ordine di comparsa un colore alla volta 
+//righe pari da sinistra a destra, righe dispari da destra a sinistra
 function animPreparaOrdine(colonne) {
-  const posizione = (cella) => {
-    const riga = floor(cella / colonne);
-    const colonna = cella % colonne;
-    return riga * colonne + (riga % 2 === 0 ? colonna : colonne - 1 - colonna);
-  };
-  animOrdine = [...Array(ANIM_TOTALE).keys()].sort(
-    (a, b) => animColoreCella[a] - animColoreCella[b] || posizione(a) - posizione(b)
-  );
+  animOrdine = [];
+  const righe = ANIM_TOTALE / colonne;
+  for (let c = 0; c < ANIM_COLORI.length; c++) {
+    for (let riga = 0; riga < righe; riga++) {
+      for (let passo = 0; passo < colonne; passo++) {
+        let colonna = passo;
+        if (riga % 2 === 1) colonna = colonne - 1 - passo;
+        const cella = riga * colonne + colonna;
+        if (animColoreCella[cella] === c) animOrdine.push(cella);
+      }
+    }
+  }
   animColonneOrdine = colonne;
 }
 
-//dimensioni e posizioni: la griglia si rimpicciolisce per starci, i testi restano fissi
+//dimensioni e posizion la griglia si rimpicciolisce per starci
 function animLayout() {
-  const [colonne, righe] = width >= height ? [56, 17] : [28, 34];
+  //griglia larga su schermo orizzontale, alta su schermo verticale
+  let colonne = 56;
+  let righe = 17;
+  if (width < height) {
+    colonne = 28;
+    righe = 34;
+  }
+
+  //spazio disponibile dal margine in alto fino sopra la freccia
   const alto = ANIM_MARGINE;
   const basso = arrowY() - arrowSize() / 2 - 24;
   const larghezzaMax = min(colonne * ANIM_DISTANZA, width - 2 * ANIM_MARGINE);
 
+  //didascalia accanto al numero o sotto 
   animFontNumero();
-  const larghezzaNumero = textWidth(String(ANIM_TOTALE));
+  const larghezzaNumero = textWidth(str(ANIM_TOTALE));
   animFontDidascalia();
-  const sotto = larghezzaNumero + 14 + textWidth(ANIM_DIDASCALIA.join(" ")) > larghezzaMax; //didascalia sotto il numero se non ci sta accanto
+  const sotto = larghezzaNumero + 14 + textWidth(ANIM_DIDASCALIA.join(" ")) > larghezzaMax;
 
-  const altezzaTesto = ANIM_ALTEZZA_NUMERO + (sotto ? ANIM_INTERLINEA : 0);
+  let altezzaTesto = ANIM_ALTEZZA_NUMERO;
+  if (sotto) altezzaTesto = altezzaTesto + ANIM_INTERLINEA;
   const spazio = 32; //tra testo e griglia
-  const scala = min(larghezzaMax / (colonne * ANIM_DISTANZA), (basso - alto - altezzaTesto - spazio) / (righe * ANIM_DISTANZA));
-  const passo = ANIM_DISTANZA * scala;
-  const inizio = alto + (basso - alto - (altezzaTesto + spazio + righe * passo)) / 2; //blocco centrato
+
+  //distanza tra i pallini la più grande che fa stare la griglia sia in larghezza sia in altezza
+  const passo = min(larghezzaMax / colonne, (basso - alto - altezzaTesto - spazio) / righe);
+
+  //blocco testo + griglia centrato in verticale
+  const inizio = alto + (basso - alto - (altezzaTesto + spazio + righe * passo)) / 2;
 
   return {
-    colonne,
-    passo,
-    diametro: ANIM_DIAMETRO * scala,
+    colonne: colonne,
+    passo: passo,
+    diametro: passo * (ANIM_DIAMETRO / ANIM_DISTANZA),
     x: (width - colonne * passo) / 2,
     yNumero: inizio + ANIM_ALTEZZA_NUMERO,
     yGriglia: inizio + altezzaTesto + spazio,
-    larghezzaNumero,
-    sotto,
+    larghezzaNumero: larghezzaNumero,
+    sotto: sotto,
   };
 }
 
@@ -409,10 +416,18 @@ function disegnaAnimazione(s) {
   }
   if (visibile <= 0) return;
 
-  //il contatore parte quando la pagina è quasi visibile e poi non si ferma più
+  //la prima volta: ogni colore inserito tante volte quanti sono i suoi pallini, poi mescolati
+  if (animColoreCella.length === 0) {
+    for (let c = 0; c < ANIM_COLORI.length; c++) {
+      for (let k = 0; k < ANIM_PALLINI_PER_COLORE[c]; k++) animColoreCella.push(c);
+    }
+    animColoreCella = shuffle(animColoreCella);
+  }
+
+  //il contatore parte quando la pagina è quasi visibile 
   if (visibile > 0.5 || animQuanti > 0) {
     if (animQuanti < ANIM_TOTALE) {
-      const velocita = 0.5 + 3 * sin((PI * animQuanti) / ANIM_TOTALE); //lenta all'inizio e alla fine, veloce a metà
+      const velocita = 0.5 + 3 * sin((PI * animQuanti) / ANIM_TOTALE); //lenta all'inizio e alla fine
       animQuanti = min(animQuanti + velocita, ANIM_TOTALE);
     } else {
       animFrameFine++;
@@ -420,7 +435,7 @@ function disegnaAnimazione(s) {
   }
   const visibili = floor(animQuanti);
 
-  if (height < 450 || width < 700) { //schermo piccolo: niente pallini
+  if (height < 450 || width < 700) { //schermo piccolo no pallini
     animTestoCentrato(visibili, visibile);
     return;
   }
@@ -432,12 +447,10 @@ function disegnaAnimazione(s) {
   noStroke();
   for (let i = 0; i < visibili; i++) {
     const cella = animOrdine[i];
+    const riga = floor(cella / L.colonne);
+    const colonna = cella % L.colonne;
     fill(ANIM_COLORI[animColoreCella[cella]] + alpha);
-    circle(
-      L.x + ((cella % L.colonne) + 0.5) * L.passo,
-      L.yGriglia + (floor(cella / L.colonne) + 0.5) * L.passo,
-      L.diametro
-    );
+    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo, L.diametro);
   }
 
   const x = L.x + (L.passo - L.diametro) / 2; //allineato al bordo del primo pallino
@@ -446,7 +459,7 @@ function disegnaAnimazione(s) {
   textAlign(LEFT, BASELINE);
   text(visibili, x, L.yNumero);
 
-  if (visibili === ANIM_TOTALE) { //la didascalia compare in dissolvenza a numero completo
+  if (visibili === ANIM_TOTALE) {//la didascalia compare in dissolvenza a numero completo
     fill(255, min(animFrameFine * 12, 255) * visibile);
     animFontDidascalia();
     const didascalia = ANIM_DIDASCALIA.join(" ");
@@ -455,7 +468,7 @@ function disegnaAnimazione(s) {
   }
 }
 
-//schermo piccolo: numero e didascalia (su due righe) al centro
+//schermo piccolo: numero e dida una sotto l'altra pallini via 
 function animTestoCentrato(visibili, visibile) {
   const x = width / 2;
   const centro = (ANIM_MARGINE + arrowY() - arrowSize() / 2) / 2;
