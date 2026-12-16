@@ -38,7 +38,7 @@ canvas {
     width: 56px;
     height: 72px;
     margin: -52px 0 0 -28px;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-35 -50 70 90'%3E%3Cg fill='none' stroke-width='8' stroke-linecap='round'%3E%3Ccircle cx='-17' cy='-34' r='7' stroke='%23F2FF00'/%3E%3Cline x1='-6' y1='-18' x2='21' y2='26' stroke='%23FFFFFF'/%3E%3Cpath d='M-6.0 -18.3A12 14 0 0 1 -27.6 -10.6' stroke='%2300FE93'/%3E%3Cpath d='M-6.0 -18.9A13 13 0 0 1 17.9 -19.3' stroke='%23FF0051'/%3E%3Cpath d='M-11.0 29.6A16 16 0 0 1 7.5 3.9' stroke='%231600FF'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+    background: url("assets/runner.svg") center / contain no-repeat;
     animation: loader-corsa 0.7s ease-in-out infinite alternate;
   }
 
