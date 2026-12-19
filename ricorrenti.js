@@ -689,7 +689,7 @@ const SOVRAPPOSIZIONE_OMINO = 0.5;
 const DIAMETRO_TESTA = 14; //al fine di modulare le dimensioni degli omini
 const DIAMETRO_PALLA = 9;
 
-// Tiro con l'arco
+//Tiro con l'arco
 function drawTiroConArco(palette = COLORI_OPACITA) {
   noFill();
   strokeCap(ROUND);
@@ -705,7 +705,7 @@ function drawTiroConArco(palette = COLORI_OPACITA) {
 
   stroke(palette.Africa);
   strokeWeight(SPESSORE_OMINO);
-  line(-26, -13, 14, -13); // braccia
+  line(-28, -13,9, -13); // braccia
 
   stroke(palette.Americas);
   strokeWeight(SPESSORE_OMINO);
@@ -714,10 +714,10 @@ function drawTiroConArco(palette = COLORI_OPACITA) {
 
   stroke(palette.Europe);
   strokeWeight(SPESSORE_OMINO);
- arc(-10, 44, 34, 75, -HALF_PI, -HALF_PI + 1.05); // gamba destra
+ arc(-10, 44, 34, 72, -HALF_PI, -HALF_PI + 1.05); // gamba destra
 }
 
-// Tennista
+//Tennista
 function drawTennis(palette = COLORI_OPACITA) {
   noFill();
   strokeCap(ROUND);
@@ -744,7 +744,7 @@ function drawTennis(palette = COLORI_OPACITA) {
   strokeWeight(SPESSORE_OMINO);
   line(10, -16, 20, -25); //braccio dx
 
-  arc(-10, 48, 34, 75, -HALF_PI, -HALF_PI + 1.05); // gamba destra
+  arc(-10, 48, 34, 76, -HALF_PI, -HALF_PI + 1.05); // gamba destra
 
   stroke(palette.Europe);
   strokeWeight(SPESSORE_PALLA);
@@ -754,7 +754,7 @@ function drawTennis(palette = COLORI_OPACITA) {
   arc(-65, 10, 110, 110, 0, 0.52); // gamba sinistra
 }
 
-// Ciclismo
+//Ciclismo
 function drawCiclismo(palette = COLORI_OPACITA) {
   noFill();
   strokeCap(ROUND);
@@ -783,7 +783,7 @@ function drawCiclismo(palette = COLORI_OPACITA) {
   line(-18, -16, 1, -2); // gamba / telaio
 }
 
-// Danza
+//Danza
 function drawDanza(palette = COLORI_OPACITA) {
   noFill();
   strokeCap(ROUND);
@@ -810,7 +810,7 @@ function drawDanza(palette = COLORI_OPACITA) {
   line(-12, 4, 18, -6); // gamba sollevata
 }
 
-// Corsa (2016)
+//Corsa 
 function drawCorsa(palette = COLORI_SFONDO) {
   noFill();
   strokeCap(ROUND);
@@ -826,7 +826,7 @@ function drawCorsa(palette = COLORI_SFONDO) {
 
   stroke(palette.Europe);
   strokeWeight(SPESSORE_OMINO);
-  arc(-18, -19, 24, 28, 0.05, 2.5); // braccio
+  arc(-18, -18.8, 24, 27, 0.05, 2.5); // braccio
 
   stroke(palette.Americas);
   strokeWeight(SPESSORE_OMINO);
@@ -837,7 +837,7 @@ function drawCorsa(palette = COLORI_SFONDO) {
   arc(0, 18, 32, 32, 2.33, 5.2); // gamba
 }
 
-// Nuoto 
+//Nuoto 
 function drawNuoto(palette = COLORI_SFONDO) {
   noFill();
   strokeCap(ROUND);
@@ -868,7 +868,7 @@ function drawNuoto(palette = COLORI_SFONDO) {
   line(-36, -22, -2, -22); // braccio / busto
 }
 
-// Basket (2012)
+//Basket 
 function drawBasket(palette = COLORI_SFONDO) {
   noFill();
   strokeCap(ROUND);
@@ -881,7 +881,7 @@ function drawBasket(palette = COLORI_SFONDO) {
 
   stroke(palette.Americas);
   strokeWeight(SPESSORE_PALLA);
-  ellipse(18, -40, DIAMETRO_PALLA, DIAMETRO_PALLA); // palla
+  ellipse(18, -42, DIAMETRO_PALLA, DIAMETRO_PALLA); // palla
   strokeWeight(SPESSORE_OMINO);
   line(-3, -18, -2, 6); // busto
 
@@ -898,7 +898,7 @@ function drawBasket(palette = COLORI_SFONDO) {
   bezier(-3, -18, -10, -20, -24, -4, -24, -4); // braccio sinistro
 }
 
-// Baseball (2020)
+//Baseball 
 function drawBaseball(palette = COLORI_SFONDO) {
   noFill();
   strokeCap(ROUND);
@@ -928,7 +928,7 @@ function drawBaseball(palette = COLORI_SFONDO) {
   bezier(-1, 6, -12, 16, -18, 36, -18, 36); // gamba sinistra
 }
 
-// Calcio (2024)
+//Calcio 
 function drawCalcio(palette = COLORI_SFONDO) {
   noFill();
   strokeCap(ROUND);
