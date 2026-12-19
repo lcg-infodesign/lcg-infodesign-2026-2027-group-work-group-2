@@ -1,0 +1,73 @@
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #190A32;
+}
+
+canvas {
+  display: block;
+}
+
+.loading-indicator {
+  display: none !important; /*per tigliere stellina p5 di caricamento*/
+}
+
+/* LOADER */
+
+/* font */
+@font-face {
+  font-family: "WorkSans";
+  src: url("assets/WorkSans-Bold.ttf");
+  font-display: swap;
+}
+
+/* chiedo al browser se supporta has, perché se non lo dovesse supportare allora il loader non si spegnerebbe */
+@supports selector(:has(a)) {
+  body::before,
+  body::after {
+    position: fixed;
+    left: 50%; /* metà larghezza dello schermo*/
+    z-index: 10000; /*sopra tutto*/
+    pointer-events: none;
+  }
+
+  /* omino della corsa */
+  body::before {
+    content: "";
+    top: 50%; /* centrato verticalmente*/
+    width: 56px;
+    height: 72px;
+    margin: -52px 0 0 -28px;
+    background: url("assets/runner.svg") center / contain no-repeat;
+    animation: loader-corsa 0.7s ease-in-out infinite alternate;
+  }
+
+  /* data is loading*/
+  body::after {
+    content: "Data is loading";
+    top: 50%;
+    margin-top: 32px;
+    transform: translateX(-50%);
+    color: #fff;
+    font: 14px/1 "WorkSans", sans-serif;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    animation: loader-testo 1.4s ease-in-out infinite;
+  }
+
+  /* a caricamento finito: c'è il canvas e p5 ha tolto il suo .loading-indicator */
+  body:has(canvas):not(:has(.loading-indicator))::before,
+  body:has(canvas):not(:has(.loading-indicator))::after {
+    display: none;
+  }
+}
+
+@keyframes loader-corsa {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-6px); }
+}
+
+@keyframes loader-testo {
+  0%, 100% { opacity: 0.45; }
+  50%      { opacity: 1; }
+}
