@@ -2,38 +2,34 @@ let fontTitolo;
 let workSans;
 
 const BG = "#190A32";
-const LINK_START = "index.html";
 
-const TITOLO_1 = "Can you guess how\u00a0many Olympic athletes migrate?";
-const TITOLO_3 = "Did you guess it?\nLet’s discover this phenomenon";
-const TESTO_3 = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic\u00a0Games.";
+const TITOLO = "Can you guess how\u00a0many Olympic athletes migrate?";
+const TITOLO_INTRO = "Did you guess it?\nLet’s discover this phenomenon";
+const PARAGRAFO = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic\u00a0Games.";
 
 //pagine
 const PAGINA_TITOLO = 0;
 const PAGINA_ANIMAZIONE = 1;
 const PAGINA_INTRO = 2;
 
-//soglie scroll
 const SCROLL = {
   animazioneInizio: 0.5,
-  animazioneFine: 1.08,
-  coperturaFine: 1.1,
-  introInizio: 1.05,
-  introPiena: 1.35, 
-}; 
+  animazioneFine: 1.5,
+  introInizio: 1.5,
+  introCompleta: 2,
+};
 
-//tutti testi diventano attivi (per comparsa)
-const inizioComparsa = { t1: null, t3: null, tP: null, tD: null };
+//momento in cui ogni testo diventa attivo (per comparsa)
+const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null };
 
-let scrollTarget = PAGINA_TITOLO; 
-let scrollPos = 0; 
-//per non far saltare pagina
-let ultimoCambio = 0; 
-let ultimoWheel = 0;
+let scrollTarget = PAGINA_TITOLO; //pagina da raggiungere
+let scrollPos = 0; //posizione attuale, segue scrollTarget
+let ultimoCambio = 0; //ultimo cambio pagina, per non saltarne una
+let ultimoWheel = 0; //ultimo movimento rotellina
 
 let inizioLettura = 0;
-let showArrow = 0;
-let showButton = 0;
+let opacitaFreccia = 0;
+let opacitaBottone = 0;
 //scorrimento testi
 let scorri = 0;
 let scorriMax = 0;
@@ -46,32 +42,32 @@ async function setup() {
 
 function draw() {
   background(BG);
-  if (!workSans) return; //font si stanno caricando
 
   scrollPos = lerp(scrollPos, scrollTarget, 0.035);
   const s = scrollPos;
 
   //comparsa testi
-  const comparsa1 = comparsaTesto("t1", s < SCROLL.animazioneInizio, 300);
-  const comparsa3 = comparsaTesto("t3", s > SCROLL.introInizio, 300);
-  const comparsaP = comparsaTesto("tP", s > SCROLL.introInizio, 700);
+  const comparsaTitolo = comparsaTesto("titolo", s < SCROLL.animazioneInizio, 300);
+  const comparsaTitoloIntro = comparsaTesto("titoloIntro", s > SCROLL.introInizio, 300);
+  const comparsaParagrafo = comparsaTesto("paragrafo", s > SCROLL.introInizio, 700);
 
   //fasi scroll
-  const frenoIntro = map(s, SCROLL.introInizio, SCROLL.introPiena, 0, 1, true);
-  const alpha1 = comparsa1 * map(s, 0, SCROLL.animazioneInizio, 1, 0, true);
-  const alpha3 = comparsa3 * frenoIntro;
-  const alphaP = comparsaP * frenoIntro;
+  const frenoIntro = map(s, SCROLL.introInizio, SCROLL.introCompleta, 0, 1, true);
+  const alphaTitolo = comparsaTitolo * map(s, 0, SCROLL.animazioneInizio, 1, 0, true);
+  const alphaTitoloIntro = comparsaTitoloIntro * frenoIntro;
+  const alphaParagrafo = comparsaParagrafo * frenoIntro;
 
   //comparsa bottone e freccia
-  if (comparsaP < 1) inizioLettura = millis();
-  showButton = constrain((millis() - inizioLettura - 800) / 250, 0, 1);
-  showArrow = constrain((millis() - 1400) / 250, 0, 1) * map(s, PAGINA_ANIMAZIONE, SCROLL.coperturaFine, 1, 0, true);
+  if (comparsaParagrafo < 1) inizioLettura = millis();
+  //frenoIntro fa sfumare il bottone anche quando si torna indietro
+  opacitaBottone = constrain((millis() - inizioLettura - 800) / 250, 0, 1) * frenoIntro;
+  opacitaFreccia = constrain((millis() - 1400) / 250, 0, 1) * map(s, PAGINA_ANIMAZIONE, SCROLL.animazioneFine, 1, 0, true);
 
   disegnaAnimazione(s);
 
   // sfumatura e rettangolo schermata animazione
-  if (s > SCROLL.animazioneInizio && s < SCROLL.coperturaFine) {
-    const yBottom = arrowY() - arrowSize() / 2 - 24;
+  if (s > SCROLL.animazioneInizio && s < SCROLL.animazioneFine) {
+    const yBottom = yFreccia() - dimensioneFreccia() / 2 - 24;
 
     disegnaSfumato(yBottom);
 
@@ -89,17 +85,17 @@ function draw() {
   beginClip();
   rect(0, 0, width, L.yBottom);
   endClip();
-  disegnaTesto(L.t1, L.cy1 - scorri + scostamento(comparsa1), alpha1);
-  disegnaTesto(L.t3, L.cy3 - scorri + scostamento(comparsa3), alpha3);
-  disegnaTesto(L.tP, L.cyP - scorri + scostamento(comparsaP), alphaP);
+  disegnaTesto(L.titolo, L.yTitolo - scorri + scostamento(comparsaTitolo), alphaTitolo);
+  disegnaTesto(L.titoloIntro, L.yTitoloIntro - scorri + scostamento(comparsaTitoloIntro), alphaTitoloIntro);
+  disegnaTesto(L.paragrafo, L.yParagrafo - scorri + scostamento(comparsaParagrafo), alphaParagrafo);
   pop();
 
   if (scorri < scorriMax) disegnaSfumato(L.yBottom);
 
-  drawArrow();
-  drawButton();
+  disegnaFreccia();
+  disegnaBottone();
 
-  if (overArrow() || overButton()) cursor(HAND);
+  if (sopraFreccia() || sopraBottone()) cursor(HAND);
   else cursor(ARROW);
 }
 
@@ -112,7 +108,7 @@ function comparsaTesto(nome, attivo, ritardo) {
   }
   if (inizioComparsa[nome] === null) inizioComparsa[nome] = millis();
 
-    const t = constrain((millis() - inizioComparsa[nome] - ritardo) / 600, 0, 1); //durata 600 ms
+  const t = constrain((millis() - inizioComparsa[nome] - ritardo) / 600, 0, 1); //durata 600 ms
   return 1 - pow(1 - t, 3); //parte veloce, rallenta alla fine
 }
 
@@ -125,42 +121,42 @@ function scostamento(comparsa) {
 function disposizione() {
   const grande = width / height >= 1.4 && width >= 1000;
 
-  //dimensioni dei testi
-  const t1 = misura(TITOLO_1, fontTitolo, grande ? 72 : 52, 1.1, width * 0.9); //? è if..else
-  const t3 = misura(TITOLO_3, fontTitolo, grande ? 58 : 42, 1.1, width * 0.9);
-  const tP = misura(TESTO_3, "Trebuchet MS", grande ? 24 : 20, 1.3, max(width * 0.6, min(width * 0.9, 400)));
+  //dimensioni dei testi (? se vera, : se falsa(if...else))
+  const titolo = misura(TITOLO, fontTitolo, grande ? 72 : 52, 1.1, width * 0.9);
+  const titoloIntro = misura(TITOLO_INTRO, fontTitolo, grande ? 58 : 42, 1.1, width * 0.9);
+  const paragrafo = misura(PARAGRAFO, "Trebuchet MS", grande ? 24 : 20, 1.3, max(width * 0.6, min(width * 0.9, 400)));
 
-  const yBottom = buttonLayout().y - 24;
+  const yBottom = misureBottone().y - 24;
   const gap = max(24, height * 0.04);
 
   //posizione iniziale dei testi
-  const cy1 = max(height / 2, 24 + t1.h / 2);
-  let cy3 = height * 0.42;
-  let cyP = height * 0.61;
+  const yTitolo = max(height / 2, 24 + titolo.h / 2);
+  let yTitoloIntro = height * 0.42;
+  let yParagrafo = height * 0.61;
 
   //se titolo-paragrafo si toccano: avvicinati al centro
-  if (cyP - tP.h / 2 < cy3 + t3.h / 2 + gap) {
-    const altezzaGruppo = t3.h + gap + tP.h;
+  if (yParagrafo - paragrafo.h / 2 < yTitoloIntro + titoloIntro.h / 2 + gap) {
+    const altezzaGruppo = titoloIntro.h + gap + paragrafo.h;
     const inizioCentrato = (height - altezzaGruppo) / 2;
     const inizioSopraBottone = yBottom - altezzaGruppo;
     const inizio = max(48, min(inizioCentrato, inizioSopraBottone));
 
-    cy3 = inizio + t3.h / 2;
-    cyP = inizio + t3.h + gap + tP.h / 2;
+    yTitoloIntro = inizio + titoloIntro.h / 2;
+    yParagrafo = inizio + titoloIntro.h + gap + paragrafo.h / 2;
   }
 
   //spazio disponibile scorrimento
   let sporgenza = 0;
 
   if (scrollTarget === PAGINA_TITOLO) {
-    sporgenza = max(0, cy1 + t1.h / 2 - yBottom);
+    sporgenza = max(0, yTitolo + titolo.h / 2 - yBottom);
   }
 
   if (scrollTarget === PAGINA_INTRO) {
-    sporgenza = max(0, cyP + tP.h / 2 - yBottom);
+    sporgenza = max(0, yParagrafo + paragrafo.h / 2 - yBottom);
   }
 
-  return { t1, t3, tP, cy1, cy3, cyP, yBottom, scorriMax: sporgenza };
+  return { titolo, titoloIntro, paragrafo, yTitolo, yTitoloIntro, yParagrafo, yBottom, scorriMax: sporgenza };
 }
 
 
@@ -177,7 +173,7 @@ function misura(testo, font, dim, interlinea, larghezza) {
   textSize(dim);
   textLeading(dim * interlinea);
 
-  const altezza = fontBounds(testo, 0, 0, larghezza).h;
+  const altezza = fontBounds(testo, 0, 0, larghezza).h; //funzione p5, calcola spazio occupato da testo
   pop();
 
   return { testo, font, dim, interlinea, larghezza, h: altezza };
@@ -217,37 +213,38 @@ function disegnaSfumato(yBottom) {
 
 
 //misure bottone "Start exploring"
-function buttonLayout() {
-  const h = max(((width - 96) * 0.19) / 5.5, 36);
+function misureBottone() {
+  const base = (width - 96) * 0.19;
+  const h = max(base / 5.5, 36);
 
   push();
   textFont(workSans);
   textSize(20);
-  const w = max((width - 96) * 0.19, textWidth("Start exploring") + h * 0.6);
+  const w = max(base, textWidth("Start exploring") + h * 0.6);
   pop();
 
   return { x: (width - w) / 2, y: height - 24 - h - height * 0.07, w, h };
 }
 
-function arrowSize() {
-  return buttonLayout().h * 1.15;
+function dimensioneFreccia() {
+  return misureBottone().h * 1.15;
 }
 
-function arrowY() {
-  const b = buttonLayout();
+function yFreccia() {
+  const b = misureBottone();
   return b.y + b.h / 2;
 }
 
-function overArrow() {
-  return showArrow > 0.2 && dist(mouseX, mouseY, width / 2, arrowY()) < arrowSize() / 2;
+function sopraFreccia() {
+  return opacitaFreccia > 0.2 && dist(mouseX, mouseY, width / 2, yFreccia()) < dimensioneFreccia() / 2;
 }
 
-function overButton() {
-  const b = buttonLayout();
-  return showButton > 0.2 && mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h;
+function sopraBottone() {
+  const b = misureBottone();
+  return opacitaBottone > 0.2 && mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h;
 }
 
-//colori freccia e bottone: [sfondo, segno]
+//colori freccia e bottone
 function colori(sopra) {
   let sfondo = "#281977";
   let segno = "#ffffff"; //freccia/testo bottone
@@ -265,16 +262,16 @@ function colori(sopra) {
 }
 
 //disegna freccia
-function drawArrow() {
-  if (showArrow <= 0) return;
+function disegnaFreccia() {
+  if (opacitaFreccia <= 0) return;
 
-  const dimensione = arrowSize();
-  const [sfondo, segno] = colori(overArrow());
+  const dimensione = dimensioneFreccia();
+  const [sfondo, segno] = colori(sopraFreccia());
 
   push();
 
-  drawingContext.globalAlpha = showArrow;
-  translate(width / 2, arrowY());
+  drawingContext.globalAlpha = opacitaFreccia;
+  translate(width / 2, yFreccia());
 
   //cerchio sfondo
   noStroke();
@@ -293,15 +290,15 @@ function drawArrow() {
 }
 
 //disegna bottone
-function drawButton() {
-  if (showButton <= 0) return;
+function disegnaBottone() {
+  if (opacitaBottone <= 0) return;
 
-  const b = buttonLayout();
-  const [sfondo, segno] = colori(overButton());
+  const b = misureBottone();
+  const [sfondo, segno] = colori(sopraBottone());
 
   push();
 
-  drawingContext.globalAlpha = showButton;
+  drawingContext.globalAlpha = opacitaBottone;
 
   //sfondo bottone
   noStroke();
@@ -319,39 +316,52 @@ function drawButton() {
 }
 
 
-function paginaSuccessiva() {
+//cambia pagina
+function vaiAPagina(pagina) {
   if (millis() - ultimoCambio < 600) return;
 
+  scrollTarget = pagina;
+  scorri = 0;
+  ultimoCambio = millis();
+}
+
+function paginaSuccessiva() {
   if (scrollTarget < PAGINA_INTRO) {
-    scrollTarget++;
-    scorri = 0;
-    ultimoCambio = millis();
-  } else if (showButton > 0.2) {
-    window.location.href = LINK_START;
+    vaiAPagina(scrollTarget + 1);
+  } else if (opacitaBottone > 0.2 && millis() - ultimoCambio >= 600) {
+    window.location.href = "index.html";
   }
+}
+
+function paginaPrecedente() {
+  if (scrollTarget > PAGINA_TITOLO) vaiAPagina(scrollTarget - 1);
 }
 
 function mouseWheel(event) {
   const nuovoGesto = millis() - ultimoWheel > 150;
   ultimoWheel = millis();
 
-  //prima si scorre testo, poi cambia pagina
+  //prima si scorre il testo, poi si cambia pagina
   if ((event.delta > 0 && scorri < scorriMax) || (event.delta < 0 && scorri > 0)) {
     scorri += event.delta;
   } else if (nuovoGesto && event.delta > 0) {
     paginaSuccessiva();
+  } else if (nuovoGesto && event.delta < 0) {
+    paginaPrecedente();
   }
   return false;
 }
 
 function mousePressed() {
-  if (overArrow()) paginaSuccessiva();
-  if (overButton()) window.location.href = LINK_START;
+  if (sopraFreccia()) paginaSuccessiva();
+  if (sopraBottone()) window.location.href = "index.html";
 }
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
+
+
 
 //ANIMAZIONE
 const ANIM_TOTALE = 952;
@@ -367,7 +377,7 @@ const ANIM_INTERLINEA = 38;//tra una riga di testo e la successiva
 let animColoreCella = [];//colore di ogni pallino 
 let animOrdine = [];
 let animColonneOrdine = 0;
-let animQuanti = 0; //pallini comparsi finora
+let animPalliniComparsi = 0; //pallini comparsi finora
 
 function animFontNumero() {
   textFont(fontTitolo);
@@ -411,7 +421,7 @@ function animLayout() {
 
   //spazio disponibile dal margine in alto fino sopra la freccia
   const alto = ANIM_MARGINE;
-  const basso = arrowY() - arrowSize() / 2 - 24;
+  const basso = yFreccia() - dimensioneFreccia() / 2 - 24;
   const larghezzaMax = min(colonne * ANIM_DISTANZA, width - 2 * ANIM_MARGINE);
 
   //didascalia accanto al numero o sotto 
@@ -444,13 +454,13 @@ function animLayout() {
 
 //s = scroll della pagina (0 = pagina 1, 1 = pagina 2, 2 = pagina 3)
 function disegnaAnimazione(s) {
-  const visibile = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, 1.08, 0, 1, true));
+  const visibile = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
 
-  if (s < 0.2) { //tornando alla prima pagina l'animazione si azzera
-    animQuanti = 0;
-    inizioComparsa.tD = null;
+  if (visibile <= 0) { //animazione si azzera passando oltre
+    animPalliniComparsi = 0;
+    inizioComparsa.didascalia = null;
+   return;
   }
-  if (visibile <= 0) return;
 
   //la prima volta: ogni colore inserito tante volte quanti sono i suoi pallini, poi mescolati
   if (animColoreCella.length === 0) {
@@ -461,14 +471,14 @@ function disegnaAnimazione(s) {
   }
 
   //il contatore parte quando la pagina è quasi visibile 
-  if (visibile > 0.5 || animQuanti > 0) {
-    if (animQuanti < ANIM_TOTALE) {
-      const velocita = 0.5 + 3 * sin((PI * animQuanti) / ANIM_TOTALE); //lenta all'inizio e alla fine
-      animQuanti = min(animQuanti + velocita, ANIM_TOTALE);
+  if (visibile > 0.5 || animPalliniComparsi > 0) {
+    if (animPalliniComparsi < ANIM_TOTALE) {
+      const velocita = 0.5 + 3 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta all'inizio e alla fine
+      animPalliniComparsi = min(animPalliniComparsi + velocita, ANIM_TOTALE);
     }
   }
-  const visibili = floor(animQuanti);
-  const comparsaD = comparsaTesto("tD", visibili === ANIM_TOTALE, 300); //didascalia
+  const visibili = floor(animPalliniComparsi);
+  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
 
   if (height < 450 || width < 700) { //schermo piccolo no pallini
     animTestoCentrato(visibili, visibile, comparsaD);
@@ -501,13 +511,13 @@ function disegnaAnimazione(s) {
     const dy = scostamento(comparsaD);
     if (L.sotto) text(didascalia, x, L.yNumero + ANIM_INTERLINEA + dy);
     else text(didascalia, x + L.larghezzaNumero + 14, L.yNumero + dy);
-    }
   }
+}
 
 //schermo piccolo: numero e dida una sotto l'altra pallini via 
 function animTestoCentrato(visibili, visibile, comparsaD) {
   const x = width / 2;
-  const centro = (ANIM_MARGINE + arrowY() - arrowSize() / 2) / 2;
+  const centro = (ANIM_MARGINE + yFreccia() - dimensioneFreccia() / 2) / 2;
   const y = centro + (ANIM_ALTEZZA_NUMERO - 2 * ANIM_INTERLINEA) / 2;
 
   textAlign(CENTER, BASELINE);
