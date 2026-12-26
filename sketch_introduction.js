@@ -352,6 +352,20 @@ function mouseWheel(event) {
   return false;
 }
 
+//frecce tastiera: scorrono testo e cambiano pagina
+function keyPressed() {
+  if (key === "ArrowDown") {
+    if (scorri < scorriMax) scorri += 60;
+    else paginaSuccessiva();
+    return false; //blocca scorrimento browser
+  }
+  if (key === "ArrowUp") {
+    if (scorri > 0) scorri -= 60;
+    else paginaPrecedente();
+    return false;
+  }
+}
+
 function mousePressed() {
   if (sopraFreccia()) paginaSuccessiva();
   if (sopraBottone()) window.location.href = "index.html";
