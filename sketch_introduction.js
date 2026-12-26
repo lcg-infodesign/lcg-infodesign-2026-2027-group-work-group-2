@@ -20,7 +20,7 @@ const SCROLL = {
 };
 
 //momento in cui ogni testo diventa attivo (per comparsa)
-const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null };
+const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null, animazione: null };
 
 let scrollTarget = PAGINA_TITOLO; //pagina da raggiungere
 let scrollPos = 0; //posizione attuale, segue scrollTarget
@@ -59,13 +59,12 @@ function draw() {
 
   //comparsa bottone e freccia
   if (comparsaParagrafo < 1) inizioLettura = millis();
-  //frenoIntro fa sfumare il bottone anche quando si torna indietro
-  opacitaBottone = constrain((millis() - inizioLettura - 800) / 250, 0, 1) * frenoIntro;
+  opacitaBottone = constrain((millis() - inizioLettura - 800) / 250, 0, 1) * frenoIntro; //sfuma bottone anche tornando indietro
   opacitaFreccia = constrain((millis() - 1400) / 250, 0, 1) * map(s, PAGINA_ANIMAZIONE, SCROLL.animazioneFine, 1, 0, true);
 
   disegnaAnimazione(s);
 
-  // sfumatura e rettangolo schermata animazione
+  //sfumatura e rettangolo animazione
   if (s > SCROLL.animazioneInizio && s < SCROLL.animazioneFine) {
     const yBottom = yFreccia() - dimensioneFreccia() / 2 - 24;
 
@@ -101,14 +100,14 @@ function draw() {
 
 
 //comparsa testi
-function comparsaTesto(nome, attivo, ritardo) {
+function comparsaTesto(nome, attivo, ritardo, durata = 600) {
   if (!attivo) {
     inizioComparsa[nome] = null;
     return 0;
   }
   if (inizioComparsa[nome] === null) inizioComparsa[nome] = millis();
 
-  const t = constrain((millis() - inizioComparsa[nome] - ritardo) / 600, 0, 1); //durata 600 ms
+  const t = constrain((millis() - inizioComparsa[nome] - ritardo) / durata, 0, 1);
   return 1 - pow(1 - t, 3); //parte veloce, rallenta alla fine
 }
 
@@ -129,7 +128,7 @@ function disposizione() {
   const yBottom = misureBottone().y - 24;
   const gap = max(24, height * 0.04);
 
-  //posizione iniziale dei testi
+  //posizione iniziale testi
   const yTitolo = max(height / 2, 24 + titolo.h / 2);
   let yTitoloIntro = height * 0.42;
   let yParagrafo = height * 0.61;
@@ -326,6 +325,16 @@ function vaiAPagina(pagina) {
 }
 
 function paginaSuccessiva() {
+  //se animazione non è finita, primo scorrimento la completa
+  if (scrollTarget === PAGINA_ANIMAZIONE && animPalliniComparsi < ANIM_TOTALE) {
+    if (millis() - ultimoCambio >= 600) {
+      animPalliniComparsi = ANIM_TOTALE;
+      inizioComparsa.animazione = null; //comparsa riparte
+      ultimoCambio = millis() + 900; //aspetta comparsa (1500 ms totali)
+    }
+    return;
+  }
+
   if (scrollTarget < PAGINA_INTRO) {
     vaiAPagina(scrollTarget + 1);
   } else if (opacitaBottone > 0.2 && millis() - ultimoCambio >= 600) {
@@ -341,7 +350,7 @@ function mouseWheel(event) {
   const nuovoGesto = millis() - ultimoWheel > 150;
   ultimoWheel = millis();
 
-  //prima si scorre il testo, poi si cambia pagina
+  //prima scorre testo, poi cambia pagina
   if ((event.delta > 0 && scorri < scorriMax) || (event.delta < 0 && scorri > 0)) {
     scorri += event.delta;
   } else if (nuovoGesto && event.delta > 0) {
@@ -468,12 +477,15 @@ function animLayout() {
 
 //s = scroll della pagina (0 = pagina 1, 1 = pagina 2, 2 = pagina 3)
 function disegnaAnimazione(s) {
-  const visibile = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
+  //posizione scroll per sfumatura, tempo per comparsa
+  const fase = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
+  const comparsaA = comparsaTesto("animazione", fase > 0, 300, 1500); //più lenta dei testi
+  const visibile = fase * comparsaA;
 
-  if (visibile <= 0) { //animazione si azzera passando oltre
+  if (fase <= 0) { //animazione si azzera passando oltre
     animPalliniComparsi = 0;
     inizioComparsa.didascalia = null;
-   return;
+    return;
   }
 
   //la prima volta: ogni colore inserito tante volte quanti sono i suoi pallini, poi mescolati
@@ -492,10 +504,10 @@ function disegnaAnimazione(s) {
     }
   }
   const visibili = floor(animPalliniComparsi);
-  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
+  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 700);
 
   if (height < 450 || width < 700) { //schermo piccolo no pallini
-    animTestoCentrato(visibili, visibile, comparsaD);
+    animTestoCentrato(visibili, visibile, comparsaD, comparsaA);
     return;
   }
 
@@ -503,20 +515,21 @@ function disegnaAnimazione(s) {
   if (animColonneOrdine !== L.colonne) animPreparaOrdine(L.colonne);
 
   const alpha = hex(round(255 * visibile), 2);
+  const dyA = scostamento(comparsaA);
   noStroke();
   for (let i = 0; i < visibili; i++) {
     const cella = animOrdine[i];
     const riga = floor(cella / L.colonne);
     const colonna = cella % L.colonne;
     fill(ANIM_COLORI[animColoreCella[cella]] + alpha);
-    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo, L.diametro);
+    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo + dyA, L.diametro);
   }
 
   const x = L.x + (L.passo - L.diametro) / 2; //allineato al bordo del primo pallino
   fill(255, 255 * visibile);
   animFontNumero();
   textAlign(LEFT, BASELINE);
-  text(visibili, x, L.yNumero);
+  text(visibili, x, L.yNumero + dyA);
 
   if (visibili === ANIM_TOTALE) {//la didascalia compare in dissolvenza a numero completo
     fill(255, 255 * comparsaD * visibile);
@@ -529,7 +542,7 @@ function disegnaAnimazione(s) {
 }
 
 //schermo piccolo: numero e dida una sotto l'altra pallini via 
-function animTestoCentrato(visibili, visibile, comparsaD) {
+function animTestoCentrato(visibili, visibile, comparsaD, comparsaA) {
   const x = width / 2;
   const centro = (ANIM_MARGINE + yFreccia() - dimensioneFreccia() / 2) / 2;
   const y = centro + (ANIM_ALTEZZA_NUMERO - 2 * ANIM_INTERLINEA) / 2;
@@ -537,7 +550,7 @@ function animTestoCentrato(visibili, visibile, comparsaD) {
   textAlign(CENTER, BASELINE);
   fill(255, 255 * visibile);
   animFontNumero();
-  text(visibili, x, y);
+  text(visibili, x, y + scostamento(comparsaA));
 
   if (visibili === ANIM_TOTALE) {
     fill(255, 255 * comparsaD * visibile);
