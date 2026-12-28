@@ -207,7 +207,7 @@ const LARGHEZZA_MIN = 700;
 
 function gestisciSchermoPiccolo() {
   const pagina = fileCorrente();
-  const troppoStretta = (pagina === "continent.html" || pagina === "index.html") && windowWidth < LARGHEZZA_MIN;
+  const troppoStretta = (pagina === "continent.html" || pagina === "global.html") && windowWidth < LARGHEZZA_MIN;
 
   if (!troppoStretta) return false;
   if (typeof workSans === "undefined" || !workSans) return true;
@@ -324,8 +324,8 @@ function mousePressed() {
 }
 
 const PAGINE_SITO = {
-  "introduction.html": "Introduction",
-  "index.html": "Global",
+  "index.html": "Introduction",
+  "global.html": "Global",
   "continent.html": "Continents",
   "comparison.html": "Comparison",
   "aboutUs.html": "About Us",
@@ -339,7 +339,7 @@ let bottoniBreadcrumb = []; // posizione delle voci cliccabili
 //pagina corrente
 function fileCorrente() {
   const file = window.location.pathname.split("/").pop(); //spiegato da Claude per segnare il percorso
-  return file === "" ? "index.html" : file;
+  return file === "" ? "global.html" : file;
 }
 
 // ripulisce l'array tenendo solo pagine valide ed escludendo aboutUs e aboutDataset
@@ -349,8 +349,8 @@ function filtraPercorso(lista) {
 
 // mette sempre "Introduction" come prima voce del breadcrumb
 function assicuraIntroductionInTesta(lista) {
-  const senzaIntro = lista.filter(p => p !== "introduction.html"); //evita duplicati
-  return ["introduction.html", ...senzaIntro]; //inserisce introduction all'inizio
+  const senzaIntro = lista.filter(p => p !== "index.html"); //evita duplicati
+  return ["index.html", ...senzaIntro]; //inserisce introduction all'inizio
 }
 
 // aggiorna il percorso all'apertura della pagina
@@ -452,7 +452,7 @@ function disegnaLinkGlobal() {
   textAlign(LEFT, CENTER);
   noStroke();
 
-  disegnaVoceBreadcrumb(nome, "index.html", x, y, h, true, false); //disegna Global sempre cliccabile e bianco
+  disegnaVoceBreadcrumb(nome, "global.html", x, y, h, true, false); //disegna Global sempre cliccabile e bianco
 }
 
 let righeUniche = [];
@@ -516,7 +516,7 @@ function sottotitolo() {
     return flusso.da + SEPARATORE + flusso.a; // es. Europe to Americas, anche Europe to Europe
   }
 
-  if (file === "index.html") return "global overview";
+  if (file === "global.html") return "global overview";
 
   return "";
 }

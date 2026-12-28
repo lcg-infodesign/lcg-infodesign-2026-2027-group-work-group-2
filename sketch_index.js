@@ -1,556 +1,592 @@
-// ordine dall'alto verso il basso (uguale su entrambi i lati)
-const CONTINENTI = ["Americas", "Oceania", "Africa", "Asia", "Europe"];
+let fontTitolo;
+let workSans;
 
-const GAP_CENTRO = 0.20; // vuoto in alto e in basso tra i due semicerchi (radianti)
-const GAP_CONTINENTI = 0.03; // spazio tra un continente e l'altro (arco)
-const SOGLIA_LARGHEZZA = 1000; // se la finestra è più stretta di 1.5 volte la sua altezza, il cerchio si centra in alto
+const BG = "#190A32";
 
-let tabella;
-let flussi = {};         
-let totNascita = {}; // totale per continente a sinistra
-let totRappresentato = {}; // totale per continente a destra
-let totale = 0; //per mantenere proporzione dei flussi
-let archiSx = {}; 
-let archiDx = {};
-let nastri = []; 
+const TITOLO = "Can you guess how\u00a0many Olympic athletes migrate?";
+const TITOLO_INTRO = "Did you guess it?\nLet’s discover this phenomenon";
+const PARAGRAFO = "Olympic sport migration is the process of athletes relocating from one country to another in search of new opportunities in sport, and representing it at the Olympic\u00a0Games.";
+
+//pagine
+const PAGINA_TITOLO = 0;
+const PAGINA_ANIMAZIONE = 1;
+const PAGINA_INTRO = 2;
+
+const SCROLL = {
+  animazioneInizio: 0.5,
+  animazioneFine: 1.5,
+  introInizio: 1.5,
+  introCompleta: 2,
+};
+
+//momento in cui ogni testo diventa attivo (per comparsa)
+const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null, animazione: null };
+
+let scrollTarget = PAGINA_TITOLO; //pagina da raggiungere
+let scrollPos = 0; //posizione attuale, segue scrollTarget
+let ultimoCambio = 0; //ultimo cambio pagina, per non saltarne una
+let ultimoWheel = 0; //ultimo movimento rotellina
+
+let inizioLettura = 0;
+let opacitaFreccia = 0;
+let opacitaBottone = 0;
+//scorrimento testi
 let scorri = 0;
+let scorriMax = 0;
 
 async function setup() {
   createCanvas(windowWidth, windowHeight);
-  tabella = await loadTable("assets/olympic.csv", ",", true);
-  calcolaRigheUniche(tabella);
-  workSans = await loadFont("assets/WorkSans-Bold.ttf");
   fontTitolo = await loadFont("assets/MontserratAlternates-Bold.ttf");
-
-  // se torno qui dalla pagina di un nastro, ritorno all'anno che stavo visualizzando (salvato in ricorrenti.js)
-  const annoSalvato = getItem("anno");
-  if (ANNI.some((a) => a.anno === annoSalvato)) annoScelto = annoSalvato;
-
-  aggiornaDati();
+  workSans = await loadFont("assets/WorkSans-Bold.ttf");
 }
 
-//DA METTERE NELLA MASTRO
-// ricalcola tutto per l'anno scelto: all'avvio e a ogni click
-function aggiornaDati() { //ogni volta che utente filtra gli anni si aggiornano i dati
-  contaFlussi();
-  calcolaArchi();
-  calcolaNastri();
-}
-//FINO A QUI
+function draw() {
+  background(BG);
 
-function contaFlussi() {
-  // matrice 5x5 piena di zeri (5 come i continenti di partenza e di arrivo)
-  for (const provenienza of CONTINENTI) {
-    flussi[provenienza] = {};
-    for (const arrivo of CONTINENTI) flussi[provenienza][arrivo] = 0;
-    totNascita[provenienza] = 0;
-    totRappresentato[provenienza] = 0;
-  }
-  totale = 0;
+  scrollPos = lerp(scrollPos, scrollTarget, 0.035);
+  const s = scrollPos;
 
-  //conto gli atleti che migrano
-  const conteggio = {};
-  for (const i of righeUniche) {
-    if (tabella.getString(i, "year") !== annoScelto) continue;
-    const provenienza = tabella.getString(i, "continent_ origin");
-    const arrivo = tabella.getString(i, "continent_ destination");
-    if (!CONTINENTI.includes(provenienza) || !CONTINENTI.includes(arrivo)) continue;
+  //comparsa testi
+  const comparsaTitolo = comparsaTesto("titolo", s < SCROLL.animazioneInizio, 300);
+  const comparsaTitoloIntro = comparsaTesto("titoloIntro", s > SCROLL.introInizio, 300);
+  const comparsaParagrafo = comparsaTesto("paragrafo", s > SCROLL.introInizio, 700);
 
-    //verifico di contare flussi migratori tra paesi di almeno due atleti
-    let paeseNascita = tabella.getString(i, "birth_country_full");
-    const paeseGara = tabella.getString(i, "gapminder_countryname");
-    if (STESSO_PAESE[paeseNascita]) paeseNascita = STESSO_PAESE[paeseNascita]; 
-    if (paeseNascita === "" || paeseGara === "") continue;
-    if (paeseNascita === paeseGara) continue; // non è migrato
+  //fasi scroll
+  const frenoIntro = map(s, SCROLL.introInizio, SCROLL.introCompleta, 0, 1, true);
+  const alphaTitolo = comparsaTitolo * map(s, 0, SCROLL.animazioneInizio, 1, 0, true);
+  const alphaTitoloIntro = comparsaTitoloIntro * frenoIntro;
+  const alphaParagrafo = comparsaParagrafo * frenoIntro;
 
-    const coppia = provenienza + "|" + arrivo + "|" + paeseNascita + "|" + paeseGara;
-    conteggio[coppia] = (conteggio[coppia] || 0) + 1;
-  }
+  //comparsa bottone e freccia
+  if (comparsaParagrafo < 1) inizioLettura = millis();
+  opacitaBottone = constrain((millis() - inizioLettura - 800) / 250, 0, 1) * frenoIntro; //sfuma bottone anche tornando indietro
+  opacitaFreccia = constrain((millis() - 1400) / 250, 0, 1) * map(s, PAGINA_ANIMAZIONE, SCROLL.animazioneFine, 1, 0, true);
 
-  //sommo gli atleti che effettuano migrazione di ogni paese all'interno del continente
-  for (const coppia in conteggio) {
-    const [provenienza, arrivo] = coppia.split("|"); // mi servono solo i primi due pezzi
-    const valore = conteggio[coppia];
-    if (valore < MIN_ATLETI) continue; // salto flussi con solo 1 atleta
+  disegnaAnimazione(s);
 
-    flussi[provenienza][arrivo] += valore;
-    totNascita[provenienza] += valore;
-    totRappresentato[arrivo] += valore;
-    totale += valore;
-  }
-}
+  const L = disposizione(); //layout
+  scorriMax = L.scorriMax;
+  scorri = constrain(scorri, 0, scorriMax);
 
-function calcolaArchi() {
-  // l'arco totale meno i vuoti tra i continenti
-  const spazioUtile = 1 - (CONTINENTI.length - 1) * GAP_CONTINENTI;
-  let uSx = 0;
-  let uDx = 0;
-  for (const c of CONTINENTI) {
-    const lSx = (totNascita[c] / totale) * spazioUtile;
-    const lDx = (totRappresentato[c] / totale) * spazioUtile;
-    archiSx[c] = { u1: uSx, u2: uSx + lSx }; //u1 indica il punto di inizio dell'arco e u2 il punto di fine 
-    archiDx[c] = { u1: uDx, u2: uDx + lDx }; 
-    uSx += lSx + GAP_CONTINENTI; // += per indicare che si parte da quello che c'è già
-    uDx += lDx + GAP_CONTINENTI; // il prossimo parte dopo questo arco + il vuoto 
-  }
+  //testi mai sotto yBottom
+  push();
+  beginClip();
+  rect(0, 0, width, L.yBottom);
+  endClip();
+  disegnaTesto(L.titolo, L.yTitolo - scorri + scostamento(comparsaTitolo), alphaTitolo);
+  disegnaTesto(L.titoloIntro, L.yTitoloIntro - scorri + scostamento(comparsaTitoloIntro), alphaTitoloIntro);
+  disegnaTesto(L.paragrafo, L.yParagrafo - scorri + scostamento(comparsaParagrafo), alphaParagrafo);
+  pop();
+
+  //sfumatura sotto bottoni
+  const suAnimazione = s > SCROLL.animazioneInizio && s < SCROLL.animazioneFine;
+  if (suAnimazione || scorri < scorriMax) disegnaSfumato(L.yBottom);
+
+  disegnaFreccia();
+  disegnaBottone();
+
+  if (sopraFreccia() || sopraBottone()) cursor(HAND);
+  else cursor(ARROW);
+
+  if (typeof aggiornaCursore === "function") aggiornaCursore(); //da ricorrenti.js
 }
 
-function calcolaNastri() {
-  nastri = [];
-  const spazioUtile = 1 - (CONTINENTI.length - 1) * GAP_CONTINENTI;
 
-  // segnalibri: fin dove è già occupato ogni arco (partono dall'inizio dell'arco)
-  const usatoSx = {};
-  const usatoDx = {};
-  for (const c of CONTINENTI) {
-    usatoSx[c] = archiSx[c].u1;
-    usatoDx[c] = archiDx[c].u1;
+//comparsa testi
+function comparsaTesto(nome, attivo, ritardo, durata = 600) {
+  if (!attivo) {
+    inizioComparsa[nome] = null;
+    return 0;
   }
+  if (inizioComparsa[nome] === null) inizioComparsa[nome] = millis();
 
-  for (const provenienza of CONTINENTI) {
-    for (const arrivo of CONTINENTI) {
-      const valore = flussi[provenienza][arrivo];
-      if (valore === 0) continue;
-      const l = (valore / totale) * spazioUtile; // larghezza del nastro
-
-      nastri.push({ da: provenienza, a: arrivo, valore, u1: usatoSx[provenienza], u2: usatoSx[provenienza] + l, v1: usatoDx[arrivo], v2: usatoDx[arrivo] + l,}); //push per scrivere infondo alla lista queste informazioni
-
-      usatoSx[provenienza] += l; // sposto in giù il segnalibro a sinistra
-      usatoDx[arrivo] += l;      // e quello a destra
-    }
-  }
+  const t = constrain((millis() - inizioComparsa[nome] - ritardo) / durata, 0, 1);
+  return 1 - pow(1 - t, 3); //parte veloce, rallenta alla fine
 }
 
-function disegnaSfumato(yTop, yBottom, scorriMax) {
+//quanto testo è più in basso della posizione finale: comparsa-risalita
+function scostamento(comparsa) {
+  return (1 - comparsa) * 30;
+}
+
+//testi adaptive
+function schermoGrande() {
+  return width / height >= 1.4 && width >= 1000;
+}
+
+//grandezze e posizioni testi
+function disposizione() {
+  const grande = schermoGrande();
+
+  //dimensioni dei testi (? se vera, : se falsa(if...else))
+  const titolo = misura(TITOLO, fontTitolo, grande ? 72 : 52, 1.1, width * 0.9);
+  const titoloIntro = misura(TITOLO_INTRO, fontTitolo, grande ? 58 : 42, 1.1, width * 0.9);
+  const paragrafo = misura(PARAGRAFO, "Trebuchet MS", grande ? 24 : 20, 1.3, max(width * 0.6, min(width * 0.9, 400)));
+
+  const yBottom = misureBottone().y - 24;
+  const gap = max(24, height * 0.04);
+
+  //posizione iniziale testi
+  const yTitolo = max(height / 2, 24 + titolo.h / 2);
+  let yTitoloIntro = height * 0.42;
+  let yParagrafo = height * 0.61;
+
+  //se titolo-paragrafo si toccano: avvicinati al centro
+  if (yParagrafo - paragrafo.h / 2 < yTitoloIntro + titoloIntro.h / 2 + gap) {
+    const altezzaGruppo = titoloIntro.h + gap + paragrafo.h;
+    const inizioCentrato = (height - altezzaGruppo) / 2;
+    const inizioSopraBottone = yBottom - altezzaGruppo;
+    const inizio = max(48, min(inizioCentrato, inizioSopraBottone));
+
+    yTitoloIntro = inizio + titoloIntro.h / 2;
+    yParagrafo = inizio + titoloIntro.h + gap + paragrafo.h / 2;
+  }
+
+  //spazio disponibile scorrimento
+  let sporgenza = 0;
+
+  if (scrollTarget === PAGINA_TITOLO) {
+    sporgenza = max(0, yTitolo + titolo.h / 2 - yBottom);
+  }
+
+  if (scrollTarget === PAGINA_INTRO) {
+    sporgenza = max(0, yParagrafo + paragrafo.h / 2 - yBottom);
+  }
+
+  return { titolo, titoloIntro, paragrafo, yTitolo, yTitoloIntro, yParagrafo, yBottom, scorriMax: sporgenza };
+}
+
+
+function stileTesto(t) {
+  textFont(t.font);
+  textSize(t.dim);
+  textLeading(t.dim * t.interlinea);
+}
+
+//calcola altezza testo
+function misura(testo, font, dim, interlinea, larghezza) {
+  push();
+  textFont(font);
+  textSize(dim);
+  textLeading(dim * interlinea);
+
+  const altezza = fontBounds(testo, 0, 0, larghezza).h; //funzione p5, calcola spazio occupato da testo
+  pop();
+
+  return { testo, font, dim, interlinea, larghezza, h: altezza };
+}
+
+//testo centrato in (width / 2, cy)
+function disegnaTesto(t, cy, opacita) {
+  if (opacita <= 0) return;
+  push();
+  stileTesto(t);
+  rectMode(CENTER);
+  textAlign(CENTER, CENTER);
+  noStroke();
+  fill(255, 255 * opacita);
+  text(t.testo, width / 2, cy, t.larghezza);
+  pop();
+}
+
+//sfumatura fine pagina
+function disegnaSfumato(yBottom) {
   const altezzaBordo = 50;
   const yInizio = yBottom - altezzaBordo;
   const yFine = yBottom + 20;
 
   const ctx = drawingContext;
   const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
-  grad.addColorStop(0, "rgba(25, 10, 50, 0)");
-  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
-  grad.addColorStop(1, "rgba(25, 10, 50, 1)");
+  grad.addColorStop(0, BG + "00"); //ultime due cifre=opacità
+  grad.addColorStop(0.8, BG + "D9");
+  grad.addColorStop(1, BG);
 
   ctx.save();
   ctx.fillStyle = grad;
-  ctx.fillRect(0, yInizio, width, yFine - yInizio);
+  ctx.fillRect(0, yInizio, width, height - yInizio); //dopo yFine è tutto BG
   ctx.restore();
 }
 
-function draw() {
-  background(BG);
-  if (gestisciSchermoPiccolo()) return; // schermo piccolo (da ricorrenti.js)
-  if (!tabella) return; // il csv si sta ancora caricando
 
-  //da ricorrenti.js
-  disegnaNav();
-  disegnaBreadCrumb();
-  disegnaTitolo();
+//misure bottone "Start exploring"
+function misureBottone() {
+  const base = (width - 96) * 0.19;
+  const h = max(base / 5.5, 36);
 
-  //posizione e grandezza del cerchio e dei box, tutto da disposizione()
-  const L = disposizione();
-  const r = L.r;
-  const { margine } = griglia();
-  const { yTop, yBottom } = areaGrafico();
+  push();
+  textFont(workSans);
+  textSize(20);
+  const w = max(base, textWidth("Start exploring") + h * 0.6);
+  pop();
 
-  //punto più basso del contenuto
-  const fondoCerchio = L.cy + r * 1.15 + dimTesto();
-  const fondoTesto = L.testo ? L.testo.fondo : 0;
-  const fineContenuto = max(fondoCerchio, fondoTesto);
-  const scorriMax = L.stretto ? max(0, fineContenuto + margine * 0.5 - yBottom) : 0;
-  scorri = constrain(scorri, 0, scorriMax);
+  return { x: (width - w) / 2, y: height - 24 - h - height * 0.07, w, h };
+}
 
-  //hover nastri: mouse misurato dallo stesso centro del translate
-  const mx = mouseX - L.cx;
-  const my = mouseY - (L.cy - scorri);
-  nastroSopra = null;
-  for (const n of nastri) {
-    n.punti = puntiNastro(n.u1, n.u2, n.v1, n.v2, r * 0.95);
-    if (mouseY > yTop && mouseY < yBottom && dentroForma(mx, my, n.punti)) {
-      nastroSopra = n;
+function dimensioneFreccia() {
+  return misureBottone().h * 1.15;
+}
+
+function yFreccia() {
+  const b = misureBottone();
+  return b.y + b.h / 2;
+}
+
+function sopraFreccia() {
+  return opacitaFreccia > 0.2 && dist(mouseX, mouseY, width / 2, yFreccia()) < dimensioneFreccia() / 2;
+}
+
+function sopraBottone() {
+  const b = misureBottone();
+  return opacitaBottone > 0.2 && mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h;
+}
+
+//colori freccia e bottone
+function colori(sopra, opacita) {
+  let sfondo = "#281977";
+  let segno = "#ffffff"; //freccia/testo bottone
+
+  if (sopra) {
+    sfondo = "#5c45d2";
+
+    if (mouseIsPressed) {
+      sfondo = "#ffffff";
+      segno = "#281977";
     }
   }
 
-  push();
-  drawingContext.save();
-  drawingContext.beginPath();
-  drawingContext.rect(0, yTop, width, yBottom - yTop);
-  drawingContext.clip();
+  const coloreSfondo = color(sfondo);
+  const coloreSegno = color(segno);
+  coloreSfondo.setAlpha(255 * opacita);
+  coloreSegno.setAlpha(255 * opacita);
+
+  return [coloreSfondo, coloreSegno];
+}
+
+//disegna freccia
+function disegnaFreccia() {
+  if (opacitaFreccia <= 0) return;
+
+  const dimensione = dimensioneFreccia();
+  const [sfondo, segno] = colori(sopraFreccia(), opacitaFreccia);
 
   push();
-  translate(0, -scorri);// torno alle coordinate normali (annulla il translate)
-  disegnaBox(L);// i box: dopo resetMatrix e dopo aver creato L
-  pop();
-  
-  push();
-  translate(L.cx, L.cy - scorri);
 
-  for (const n of nastri) {
-    let opacita = 150;
-    if (nastroSopra === n) opacita = 255;
-    else if (nastroSopra) opacita = 100;
-    disegnaNastro(n.punti, COLORI[n.da], opacita);
-  }
+  translate(width / 2, yFreccia());
 
-  //Departure e Arrival
+  //cerchio sfondo
   noStroke();
-  fill(255);
+  fill(sfondo);
+  circle(0, 0, dimensione);
+
+  //freccia
+  stroke(segno);
+  strokeWeight(dimensione * 0.05);
+  line(0, -dimensione * 0.17, 0, dimensione * 0.17);
+  line(-dimensione * 0.12, dimensione * 0.05, 0, dimensione * 0.17);
+  line(dimensione * 0.12, dimensione * 0.05, 0, dimensione * 0.17);
+
+  pop();
+}
+
+//disegna bottone
+function disegnaBottone() {
+  if (opacitaBottone <= 0) return;
+
+  const b = misureBottone();
+  const [sfondo, segno] = colori(sopraBottone(), opacitaBottone);
+
+  push();
+
+  //sfondo bottone
+  noStroke();
+  fill(sfondo);
+  rect(b.x, b.y, b.w, b.h, b.h / 2);
+
+  //testo bottone
+  fill(segno);
   textFont(workSans);
-  textSize(dimScritte());
+  textSize(20);
   textAlign(CENTER, CENTER);
+  text("Start exploring", b.x + b.w / 2, b.y + b.h / 2);
 
-  push();
-  translate(-L.dScritte, 0);
-  rotate(-HALF_PI);
-  text("Departure", 0, 0);
   pop();
-
-  push();
-  translate(L.dScritte, 0);
-  rotate(HALF_PI);
-  text("Arrival", 0, 0);
-  pop();
-
-  for (const c of CONTINENTI) {
-    disegnaArco("sinistra", archiSx[c].u1, archiSx[c].u2, r, COLORI[c]);
-    disegnaArco("destra", archiDx[c].u1, archiDx[c].u2, r, COLORI[c]);
-    disegnaEtichetta("sinistra", (archiSx[c].u1 + archiSx[c].u2) / 2, r, c);
-    disegnaEtichetta("destra", (archiDx[c].u1 + archiDx[c].u2) / 2, r, c);
-  }
-  pop();
-
-  drawingContext.restore();
-  pop();
-
-  if (scorri < scorriMax) disegnaSfumato(yTop, yBottom, scorriMax);
-  scorri = disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax); //da ricorrenti (barra di scorrimento)
-
-  disegnaBottoni();
-
-  //riquadro info e manina sopra i box, così non vengono coperti
-  if (nastroSopra) disegnaInfo(nastroSopra);
-
-  aggiornaCursore(); // da ricorrenti.js
 }
 
-function angolo(lato, u) {
-  const ampiezza = PI - 2 * GAP_CENTRO; // lunghezza di un semicerchio
-  if (lato === "destra") {
-    return -HALF_PI + GAP_CENTRO + u * ampiezza; // scende a destra
-  } else {
-    return PI + HALF_PI - GAP_CENTRO - u * ampiezza; // scende a sinistra
+
+//cambia pagina
+function vaiAPagina(pagina) {
+  if (millis() - ultimoCambio < 600) return;
+
+  scrollTarget = pagina;
+  scorri = 0;
+  ultimoCambio = millis();
+}
+
+function paginaSuccessiva() {
+  //se animazione non è finita, primo scorrimento la completa
+  if (scrollTarget === PAGINA_ANIMAZIONE && animPalliniComparsi < ANIM_TOTALE) {
+    if (millis() - ultimoCambio >= 600) {
+      animPalliniComparsi = ANIM_TOTALE;
+      inizioComparsa.animazione = null; //comparsa riparte
+      ultimoCambio = millis() + 700; //aspetta comparsa (1300 ms totali)
+    }
+    return;
+  }
+
+  if (scrollTarget < PAGINA_INTRO) {
+    vaiAPagina(scrollTarget + 1);
+  } else if (opacitaBottone > 0.2 && millis() - ultimoCambio >= 600) {
+    window.location.href = "global.html";
   }
 }
 
-function disegnaArco(lato, u1, u2, r, colore) {
-  let a1 = angolo(lato, u1);
-  let a2 = angolo(lato, u2);
-  if (a1 > a2) { //per l'arco di sinistra devo disegnare in senso anti-orario
-    const tmp = a1;
-    a1 = a2;
-    a2 = tmp; //per scambiarsi hanno bisogno di un contenitore vuoto
-  }
-
-  noFill();
-  stroke(colore);
-  strokeWeight(r * 0.05);
-  strokeCap(ROUND);
-  const accorcia = 0.01; //per far si che con round i rettangoli non sporgano così tanto
-  arc(0, 0, r * 2, r * 2, a1 + accorcia, a2 - accorcia);
+function paginaPrecedente() {
+  if (scrollTarget > PAGINA_TITOLO) vaiAPagina(scrollTarget - 1);
 }
 
 function mouseWheel(event) {
-  scorri += event.delta;
+  const nuovoGesto = millis() - ultimoWheel > 150;
+  ultimoWheel = millis();
+
+  //prima scorre testo, poi cambia pagina
+  if ((event.delta > 0 && scorri < scorriMax) || (event.delta < 0 && scorri > 0)) {
+    scorri += event.delta;
+  } else if (nuovoGesto && event.delta > 0) {
+    paginaSuccessiva();
+  } else if (nuovoGesto && event.delta < 0) {
+    paginaPrecedente();
+  }
   return false;
 }
 
-function dimTesto() {
-  return 20;
+//frecce tastiera: scorrono testo e cambiano pagina
+function keyPressed() {
+  if (key === "ArrowDown") {
+    if (scorri < scorriMax) scorri += 60;
+    else paginaSuccessiva();
+    return false; //blocca scorrimento browser
+  }
+  if (key === "ArrowUp") {
+    if (scorri > 0) scorri -= 60;
+    else paginaPrecedente();
+    return false;
+  }
 }
 
-function disegnaEtichetta(lato, u, r, testo) {
-  const a = angolo(lato, u);
-  const size = dimTesto();
-  const rTesto = r * 1.05 + size * 0.5; // appena fuori dall'arco (l'arco è spesso r * 0.05)
-  noStroke();
-  fill(255);
-  textFont("Trebuchet MS");
-  textSize(size);
-  textAlign(lato === "destra" ? LEFT : RIGHT, CENTER);
-  const x = cos(a) * rTesto;
-  const y = sin(a) * (rTesto + size * 0.4); // in alto sale, in basso scende: così non tocca l'arco
-  text(testo, x, y);
-}
-
-function larghezzaEtichette() {
-  textFont("Trebuchet MS");
-  textSize(dimTesto());
-  return max(CONTINENTI.map((c) => textWidth(c)));
-}
-
-function dimScritte() {
-  return 24;
-}
-
-function ingombroLaterale() {
-  return dimTesto() * 0.5 + larghezzaEtichette() + dimTesto() * 1.5 + dimScritte() * 1.2;
-}
-
-function distanzaScritte(r) {
-  return r * 1.05 + ingombroLaterale() - dimScritte() * 0.6;
+function mousePressed() {
+  if (sopraFreccia()) paginaSuccessiva();
+  if (sopraBottone()) window.location.href = "global.html";
 }
 
 function windowResized() {
   resizeCanvas(windowWidth, windowHeight);
 }
 
-function puntoSulCerchio(lato, u, r) {
-  const a = angolo(lato, u);
-  return { x: cos(a) * r, y: sin(a) * r };
+
+
+//ANIMAZIONE
+const ANIM_TOTALE = 952;
+const ANIM_DIDASCALIA = ["average Olympic athletes", "migrating per edition"];
+const ANIM_COLORI = ["#00FE93", "#FF0051", "#ffffff", "#F2FF00", "#1600FF"];
+const ANIM_PALLINI_PER_COLORE = [524, 238, 76, 76, 38]; //verde, rosso, bianco, giallo, blu (somma 952)
+const ANIM_DISTANZA = 20; //distanza tra centri pallini
+const ANIM_DIAMETRO = 17.3;
+const ANIM_MARGINE = 48;
+
+let animColoreCella = [];//colore di ogni pallino 
+let animOrdine = [];
+let animColonneOrdine = 0;
+let animPalliniComparsi = 0; //pallini comparsi finora
+
+//dimensioni testi animazione adaptive
+function animDimNumero() {
+  return schermoGrande() ? 110 : 80;
 }
 
-function puntoBezier(p0, p1, p2, t) {
-  const a = (1 - t) * (1 - t); //polinomi associati ai punti della curva
-  const b = 2 * (1 - t) * t;
-  const c = t * t;
+function animDimDidascalia() {
+  return schermoGrande() ? 24 : 20;
+}
+
+//calcolato spazio occupato da pallini: si ridimensiona insieme a testi
+//da cima numero a linea di base
+function animAltezzaNumero() {
+  return animDimNumero() * 0.75;
+}
+
+//tra riga di testo e successiva
+function animInterlinea() {
+  return animDimDidascalia() + 14;
+}
+
+function animFontNumero() {
+  textFont(fontTitolo);
+  textStyle(NORMAL);
+  textSize(animDimNumero());
+}
+
+function animFontDidascalia() {
+  textFont("Trebuchet MS");
+  textStyle(NORMAL);
+  textSize(animDimDidascalia());
+}
+
+//ordine comparsa un colore alla volta 
+//righe pari da sinistra a destra, righe dispari da destra a sinistra
+function animPreparaOrdine(colonne) {
+  animOrdine = [];
+  const righe = ANIM_TOTALE / colonne;
+  for (let c = 0; c < ANIM_COLORI.length; c++) {
+    for (let riga = 0; riga < righe; riga++) {
+      for (let passo = 0; passo < colonne; passo++) {
+        let colonna = passo;
+        if (riga % 2 === 1) colonna = colonne - 1 - passo;
+        const cella = riga * colonne + colonna;
+        if (animColoreCella[cella] === c) animOrdine.push(cella);
+      }
+    }
+  }
+  animColonneOrdine = colonne;
+}
+
+//dimensioni e posizioni: griglia si rimpicciolisce per starci
+function animLayout() {
+  //griglia larga su schermo orizzontale, alta su schermo verticale
+  let colonne = 56;
+  let righe = 17;
+  if (width < height) {
+    colonne = 28;
+    righe = 34;
+  }
+
+  //spazio disponibile da margine in alto fino sopra freccia
+  const alto = ANIM_MARGINE;
+  const basso = yFreccia() - dimensioneFreccia() / 2 - 24;
+  const larghezzaMax = min(colonne * ANIM_DISTANZA, width - 2 * ANIM_MARGINE);
+
+  //didascalia accanto a numero o sotto 
+  animFontNumero();
+  const larghezzaNumero = textWidth(str(ANIM_TOTALE));
+  animFontDidascalia();
+  const sotto = larghezzaNumero + 14 + textWidth(ANIM_DIDASCALIA.join(" ")) > larghezzaMax;
+
+  let altezzaTesto = animAltezzaNumero();
+  if (sotto) altezzaTesto = altezzaTesto + animInterlinea();
+  const spazio = 32; //tra testo e griglia
+
+  //distanza tra pallini la più grande che fa stare griglia sia in larghezza sia in altezza
+  const passo = min(larghezzaMax / colonne, (basso - alto - altezzaTesto - spazio) / righe);
+
+  //blocco testo + griglia centrato in verticale
+  const inizio = alto + (basso - alto - (altezzaTesto + spazio + righe * passo)) / 2;
+
   return {
-    x: a * p0.x + b * p1.x + c * p2.x,
-    y: a * p0.y + b * p1.y + c * p2.y,
+    colonne: colonne,
+    passo: passo,
+    diametro: passo * (ANIM_DIAMETRO / ANIM_DISTANZA),
+    x: (width - colonne * passo) / 2,
+    yNumero: inizio + animAltezzaNumero(),
+    yGriglia: inizio + altezzaTesto + spazio,
+    larghezzaNumero: larghezzaNumero,
+    sotto: sotto,
   };
 }
 
-function puntiNastro(u1, u2, v1, v2, r) {
-  const centro = { x: 0, y: 0 };
-  const passi = 60; // i passi suddividono la curva in un numero di linee rette. più passi = curva più morbida
-  const punti = [];
+//s = scroll della pagina (0 = pagina 1, 1 = pagina 2, 2 = pagina 3)
+function disegnaAnimazione(s) {
+  //posizione scroll per sfumatura, tempo per comparsa
+  const visibilitaScroll = map(s, SCROLL.animazioneInizio, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
+  const comparsaAnimazione = comparsaTesto("animazione", visibilitaScroll > 0, 300, 1000); //più lenta dei testi
+  const visibile = visibilitaScroll * comparsaAnimazione;
 
-  for (let i = 0; i <= passi; i++) {
-    punti.push(puntoSulCerchio("sinistra", lerp(u1, u2, i / passi), r));
+  if (visibilitaScroll <= 0) { //animazione si azzera passando oltre
+    animPalliniComparsi = 0;
+    inizioComparsa.didascalia = null;
+    return;
   }
-  const inizioCurva = puntoSulCerchio("sinistra", u2, r);
-  const fineCurva = puntoSulCerchio("destra", v2, r);
-  for (let i = 1; i <= passi; i++) {
-    punti.push(puntoBezier(inizioCurva, centro, fineCurva, i / passi));
+
+  aggiornaContatore(visibile);
+  const visibili = floor(animPalliniComparsi);
+  const comparsaDidascalia = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
+
+  if (height < 450 || width < 700) { //schermo piccolo no pallini
+    animTestoCentrato(visibili, visibile, comparsaDidascalia, comparsaAnimazione);
+    return;
   }
-  for (let i = 1; i <= passi; i++) {
-    punti.push(puntoSulCerchio("destra", lerp(v2, v1, i / passi), r));
-  }
-  const inizioCurva2 = puntoSulCerchio("destra", v1, r);
-  const fineCurva2 = puntoSulCerchio("sinistra", u1, r);
-  for (let i = 1; i < passi; i++) {
-    punti.push(puntoBezier(inizioCurva2, centro, fineCurva2, i / passi));
-  }
-  return punti;
+
+  const L = animLayout();
+  const spostamento = scostamento(comparsaAnimazione);
+  disegnaPallini(L, visibili, visibile, spostamento);
+  disegnaNumero(L, visibili, visibile, comparsaDidascalia, spostamento);
 }
 
-function disegnaNastro(punti, colore, opacita) {
-  const c = color(colore);
-  c.setAlpha(opacita);
-  fill(c);
-  noStroke();
-  beginShape(); //traccia il contorno del nastro
-  for (const p of punti) vertex(p.x, p.y);
-  endShape(CLOSE);
-}
+//fa avanzare numero pallini comparsi
+function aggiornaContatore(visibile) {
+  //contatore parte quando pagina è quasi visibile
+  if (visibile <= 0.5 && animPalliniComparsi === 0) return;
 
-function dentroForma(x, y, punti) {
-  let dentro = false; //parto considerando che sono fuori
-  for (let i = 0; i < punti.length; i++) {
-    const a = punti[i];
-    const b = punti[(i + 1) % punti.length]; // j è il punto prima di i: insieme formano un lato del contorno
-    const attraversa = (a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x; //se la y di a è > della y del mouse allora y di b deve essere minore
-    if (attraversa) dentro = !dentro; //ogni attraversamento ribalta lo stato 
-  }
-  return dentro;
-}
-
-function disegnaInfo(n) {
-  const dim = height * 0.02;
-  const riga1 = "from " + n.da + " to " + n.a;
-  const riga2 = n.valore + " athletes"; 
-
-  textFont("Trebuchet MS");
-  textSize(dim);
-  const w1 = textWidth(riga1);
-  textSize(dim);
-  const w2 = textWidth(riga2);
-
-  const pad = dim * 0.7;
-  const w = max(w1, w2) + pad * 2;
-  const h = dim * 2.3 + pad * 2;
-  let x = mouseX + dim;
-  let y = mouseY + dim;
-  if (x + w > width) x = mouseX - dim - w;
-  if (y + h > height) y = mouseY - dim - h;
-
-  fill(BG);
-  stroke(255);
-  strokeWeight(1.5);
-  rect(x, y, w, h, dim * 0.4);
-
-  noStroke();
-  textAlign(LEFT, TOP);
-  fill(255);
-  textSize(dim);
-  text(riga1, x + pad, y + pad);
-  fill(255);
-  textSize(dim);
-  text(riga2, x + pad, y + pad + dim * 1.4);
-}
-
-const TESTI_ANNO = {
-  "2008": "In *Beijing*, intercontinental flows highlight economic differences, with African and post-Soviet athletes moving to wealthier countries. *Swimming* saw the biggest rise in athlete migrations.",
-  "2012": "In *London*, athletic flows follow postcolonial ties and rapid naturalizations from the Global South to Europe and the Americas. *Basketball* saw the biggest rise in athlete migrations.",
-  "2016": "In *Rio*, the Refugee Olympic Team debuts, showing how geopolitical crises join economic factors in driving athlete mobility. *Athletics* saw the biggest rise in athlete migrations.",
-  "2020": "In *Tokyo*, the pandemic slowed overall movement while confirming the continued flow of athletes toward nations with higher GDPs. *Baseball* saw the biggest rise in athlete migrations.",
-  "2024": "In *Paris*, Europe and North America are no longer the sole hubs, as Gulf and Asian nations increasingly attract foreign-born talent. *Football* saw the biggest rise in athlete migrations.",
-};
-
-const INTERLINEA_BOX = 1.3;
-
-function areaGrafico() {
-  const { margine, h } = griglia();
-  return { yTop: 165, yBottom: height - margine * 0.5 - h - 20 };
-}
-
-function disposizione() {
-  const { margine, w, h, spazio } = griglia();
-  const colonna = (w - spazio) / 2;
-  const passo = colonna + spazio;
-  const alto = margine * 0.5 + h * 2;
-  const basso = 700;
-  const fondo = basso - margine;
-
-  if (width >= SOGLIA_LARGHEZZA) {
-    const { yTop, yBottom } = areaGrafico();
-    const cx = width / 3;
-    const rMax = (cx - margine - ingombroLaterale()) / 1.05;
-    const sporgenza = dimTesto() * 1.6;
-    const rAltezza = ((yBottom - yTop) / 2 - sporgenza) / 1.05;
-    const r = max(min(width * 0.22, 250, rMax, rAltezza), 20);
-    const cy = constrain(430, yTop + r * 1.05 + sporgenza, yBottom - r * 1.05 - sporgenza);
-    const dScritte = distanzaScritte(r);
-    const x = max(margine + 7 * passo, cx + dScritte + dimScritte() * 0.6 + margine);
-    return {
-      r, cx, cy, dScritte,
-      stretto: false,
-      testo: { x, w: width - margine - x, fondo: min(fondo, yBottom - 8), limite: alto },
-      omino: { x, y: cy - r, w: width - margine * 0.3 - x, h: r * 2 },
-    };
-  } else {
-    const cx = width / 2;
-    const rMax = (cx - margine - ingombroLaterale()) / 1.05;
-    const r = max(min(width * 0.28, (basso - alto) * 0.25, rMax), 20);
-    const dScritte = distanzaScritte(r);
-    const wTesto = min(width - margine * 2, dimTesto() * 30);
-
-    textFont("Trebuchet MS");
-    textSize(dimTesto());
-    const nRighe = righeDelTesto(TESTI_ANNO[annoScelto], wTesto).length;
-    const hTesto = (nRighe - 1) * dimTesto() * INTERLINEA_BOX + dimTesto();
-
-    const hGrafico = r * 2.6;
-    const gapTesto = margine/4;
-    const inizio = alto + margine * 3;
-    const libero = fondo - inizio - (hGrafico + gapTesto + hTesto);
-    const y0 = inizio + max(libero / 2, 0);
-
-    const cy = y0 + r * 1.3;
-    const sotto = cy + r * 1.3;
-    return {
-      r, cx, cy, dScritte,
-      stretto: true,
-      testo: { x: (width - wTesto) / 2, w: wTesto, fondo: sotto + gapTesto + hTesto, limite: sotto },
-    };
+  if (animPalliniComparsi < ANIM_TOTALE) {
+    const velocita = 1 + 6 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta inizio e fine
+    animPalliniComparsi = min(animPalliniComparsi + velocita, ANIM_TOTALE);
   }
 }
 
-function disegnaBox(L) {
-  const T = L.testo;
-  const size = dimTesto();
-  const interlinea = size * INTERLINEA_BOX;
-
-  textFont("Trebuchet MS");
-  textSize(size);
-  const righe = righeDelTesto(TESTI_ANNO[annoScelto], T.w);
-
-  let y = T.fondo - (righe.length - 1) * interlinea - size;
-  y = max(y, T.limite);
-
-  if (!L.stretto) {
-    const hTesto = (righe.length - 1) * interlinea + size;
-    const basePiede = y + hTesto * SOVRAPPOSIZIONE_OMINO+130;
-    disegnaOmino(annoScelto, { x: L.omino.x, y: basePiede - L.omino.h, w: L.omino.w, h: L.omino.h });
-  }
-
-  noStroke();
-  fill(255);
-  textFont("Trebuchet MS");
-  textSize(size);
-  textAlign(LEFT, TOP);
-
-  const spazio = larghezzaSpazio();
-  for (const riga of righe) {
-    let x = T.x;
-    for (const parola of riga) {
-      for (const pezzo of parola) {
-        textStyle(pezzo.bold ? BOLD : NORMAL);
-        text(pezzo.t, x, y);
-        x += textWidth(pezzo.t);
-      }
-      x += spazio;
+function disegnaPallini(L, visibili, visibile, spostamento) {
+  //prima volta: ogni colore inserito tante volte quanti sono pallini, poi mescolati
+  if (animColoreCella.length === 0) {
+    for (let c = 0; c < ANIM_COLORI.length; c++) {
+      for (let k = 0; k < ANIM_PALLINI_PER_COLORE[c]; k++) animColoreCella.push(c);
     }
-    y += interlinea;
+    animColoreCella = shuffle(animColoreCella);
   }
-  textStyle(NORMAL);
+
+  if (animColonneOrdine !== L.colonne) animPreparaOrdine(L.colonne);
+
+  const alpha = hex(round(255 * visibile), 2);
+  noStroke();
+  for (let i = 0; i < visibili; i++) {
+    const cella = animOrdine[i];
+    const riga = floor(cella / L.colonne);
+    const colonna = cella % L.colonne;
+    fill(ANIM_COLORI[animColoreCella[cella]] + alpha);
+    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo + spostamento, L.diametro);
+  }
 }
 
-function larghezzaSpazio() {
-  textStyle(NORMAL);
-  return textWidth("a a") - textWidth("aa");
+//numero sopra griglia e didascalia
+function disegnaNumero(L, visibili, visibile, comparsaDidascalia, spostamento) {
+  const x = L.x + (L.passo - L.diametro) / 2; //allineato a bordo primo pallino
+  noStroke();
+  fill(255, 255 * visibile);
+  animFontNumero();
+  textAlign(LEFT, BASELINE);
+  text(visibili, x, L.yNumero + spostamento);
+
+  if (visibili === ANIM_TOTALE) { //didascalia compare
+    fill(255, 255 * comparsaDidascalia * visibile);
+    animFontDidascalia();
+    const didascalia = ANIM_DIDASCALIA.join(" ");
+    const dy = scostamento(comparsaDidascalia);
+    if (L.sotto) text(didascalia, x, L.yNumero + animInterlinea() + dy);
+    else text(didascalia, x + L.larghezzaNumero + 14, L.yNumero + dy);
+  }
 }
 
-function paroleDelTesto(testo) {
-  const parole = [];
-  let bold = false;
-  let attacca = false;
-  for (const pezzo of testo.split("*")) {
-    const nomi = pezzo.split(" ");
-    for (let i = 0; i < nomi.length; i++) {
-      if (nomi[i] === "") continue;
-      if (i === 0 && attacca && parole.length > 0) parole[parole.length - 1].push({ t: nomi[i], bold });
-      else parole.push([{ t: nomi[i], bold }]);
-    }
-    attacca = !pezzo.endsWith(" ");
-    bold = !bold;
-  }
-  return parole;
-}
+//schermo piccolo: numero e dida una sotto l'altra pallini via 
+function animTestoCentrato(visibili, visibile, comparsaDidascalia, comparsaAnimazione) {
+  const x = width / 2;
+  const centro = (ANIM_MARGINE + yFreccia() - dimensioneFreccia() / 2) / 2;
+  const y = centro + (animAltezzaNumero() - 2 * animInterlinea()) / 2;
 
-function larghezzaParola(parola) {
-  let w = 0;
-  for (const pezzo of parola) {
-    textStyle(pezzo.bold ? BOLD : NORMAL);
-    w += textWidth(pezzo.t);
-  }
-  return w;
-}
+  textAlign(CENTER, BASELINE);
+  fill(255, 255 * visibile);
+  animFontNumero();
+  text(visibili, x, y + scostamento(comparsaAnimazione));
 
-function righeDelTesto(testo, larghezza) {
-  const spazio = larghezzaSpazio();
-  const righe = [[]];
-  let wRiga = 0;
-  for (const parola of paroleDelTesto(testo)) {
-    const w = larghezzaParola(parola);
-    const riga = righe[righe.length - 1];
-    if (riga.length > 0 && wRiga + spazio + w > larghezza) {
-      righe.push([parola]);
-      wRiga = w;
-    } else {
-      wRiga += (riga.length > 0 ? spazio : 0) + w;
-      riga.push(parola);
-    }
+  if (visibili === ANIM_TOTALE) {
+    fill(255, 255 * comparsaDidascalia * visibile);
+    animFontDidascalia();
+    const dy = scostamento(comparsaDidascalia);
+    text(ANIM_DIDASCALIA[0], x, y + animInterlinea() + dy);
+    text(ANIM_DIDASCALIA[1], x, y + 2 * animInterlinea() + dy);
   }
-  return righe;
 }
