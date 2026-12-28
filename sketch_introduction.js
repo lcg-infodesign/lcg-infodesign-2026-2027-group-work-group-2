@@ -96,6 +96,8 @@ function draw() {
 
   if (sopraFreccia() || sopraBottone()) cursor(HAND);
   else cursor(ARROW);
+
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 

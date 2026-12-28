@@ -161,12 +161,17 @@ function disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax) {
   return scorri;
 }
 
-//true se il click è sulla barra
-function barraPremuta() {
+// true se il mouse è nella zona sensibile della barra
+function sopraBarra() {
   if (!barra.attiva) return false;
   const dentroX = mouseX > barraX() - BARRA_AREA_CLICK / 2;
   const dentroY = mouseY > barra.yTop && mouseY < barra.yTop + barra.hFinestra;
-  if (!dentroX || !dentroY) return false;
+  return dentroX && dentroY;
+}
+
+//true se il click è sulla barra
+function barraPremuta() {
+  if (!sopraBarra()) return false;
 
   const suCursore = mouseY >= barra.y && mouseY <= barra.y + barra.hCursore;
   barra.offset = suCursore ? mouseY - barra.y : barra.hCursore / 2; // click sul binario: il cursore salta lì
@@ -176,6 +181,25 @@ function barraPremuta() {
 
 function mouseReleased() {
   barra.trascina = false;
+}
+
+// CURSORE: manina su tutto ciò che è cliccabile, freccia altrove
+function sopraArea(b) {
+  return mouseX > b.x && mouseX < b.x + b.w && mouseY > b.y && mouseY < b.y + b.h;
+}
+
+function aggiornaCursore() {
+  const cliccabile =
+    barra.trascina ||
+    sopraBarra() ||
+    nastroSopra !== null ||
+    nastroPaeseSopra !== null ||
+    (bottoneReverse !== null && anniReverse.includes(annoScelto) && sopraArea(bottoneReverse)) ||
+    bottoni.some((b) => !b.disattivo && sopraArea(b)) || // i bottoni grigi restano con la freccia
+    bottoniNav.some(sopraArea) ||
+    bottoniBreadcrumb.some(sopraArea);
+
+  cursor(cliccabile ? HAND : ARROW);
 }
 
 // schermo troppo piccolo
@@ -193,11 +217,13 @@ function gestisciSchermoPiccolo() {
   nastroSopra = null;
   nastroPaeseSopra = null;
   bottoneReverse = null; // il titolo non viene disegnato: bottone reverse non cliccabile
-  cursor(ARROW);
+  barra.attiva = false; // la barra non viene disegnata
+  barra.trascina = false;
 
   // nav e breadcrumb restano
   disegnaNav();
   disegnaBreadCrumb();
+  aggiornaCursore();
 
   // messaggio al centro
   const titolo = "Screen too small";
@@ -402,7 +428,15 @@ function disegnaBreadCrumb() {
       x += textWidth(">") + gap; // sposta x oltre la freccia e lo spazio
     }
 
-    const wNome = disegnaVoceBreadcrumb(nome, percorso[i], x, y, h, !ultima, ultima); // disegna il nome della pagina e ottiene la larghezza
+    // sulla pagina corrente il link è l'indirizzo completo
+    let link = percorso[i];
+    if (ultima) {
+      const url = new URL(window.location.href);
+      if (url.searchParams.has("anno")) url.searchParams.set("anno", annoScelto); // mantiene l'anno selezionato
+      link = url.href;
+    }
+
+    const wNome = disegnaVoceBreadcrumb(nome, link, x, y, h, true); // tutte le voci sono cliccabili
     x += wNome + gap; // spazio prima della voce successiva
   }
 }

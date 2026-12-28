@@ -229,12 +229,9 @@ function draw() {
   disegnaBottoni();
 
   //riquadro info e manina sopra i box, così non vengono coperti
-  if (nastroSopra) {
-    disegnaInfo(nastroSopra);
-    cursor(HAND);
-  } else {
-    cursor(ARROW);
-  }
+  if (nastroSopra) disegnaInfo(nastroSopra);
+
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 function angolo(lato, u) {

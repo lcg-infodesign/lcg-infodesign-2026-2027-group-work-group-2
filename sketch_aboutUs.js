@@ -53,6 +53,8 @@ function draw() {
 
   disegnaHeaderSticky();
   scrollY = disegnaBarraScorrimento(20, height - 20, scrollY, maxScroll);
+
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 function layoutTeam() {

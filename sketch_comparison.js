@@ -359,6 +359,8 @@ function draw() {
   scorri = disegnaBarraScorrimento(yTop, yBottom, scorri, scorriMax); //da ricorrenti (barra di scorrimento)
 
   disegnaBottoni();
+
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 //scorrimento con la rotella del mouse

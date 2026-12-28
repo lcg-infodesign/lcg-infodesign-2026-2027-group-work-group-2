@@ -299,12 +299,9 @@ function draw() {
 
   disegnaBottoni();
 
-  if (nastroPaeseSopra) {
-    disegnaInfo(nastroPaeseSopra, m);
-    cursor(HAND);
-  } else {
-    cursor(ARROW);
-  }
+  if (nastroPaeseSopra) disegnaInfo(nastroPaeseSopra, m);
+
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 // scorrimento solo del grafico

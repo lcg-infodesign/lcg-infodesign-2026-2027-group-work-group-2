@@ -53,6 +53,8 @@ function draw() {
   const bottoniSheet = [...bottoniNav];
   disegnaHeaderSticky();
   bottoniNav.push(...bottoniSheet);
+  
+  aggiornaCursore(); // da ricorrenti.js
 }
 
 function aggiornaClickConScroll() {
