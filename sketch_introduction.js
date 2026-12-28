@@ -97,7 +97,7 @@ function draw() {
   if (sopraFreccia() || sopraBottone()) cursor(HAND);
   else cursor(ARROW);
 
-  aggiornaCursore(); // da ricorrenti.js
+  if (typeof aggiornaCursore === "function") aggiornaCursore(); //da ricorrenti.js
 }
 
 
@@ -332,7 +332,7 @@ function paginaSuccessiva() {
     if (millis() - ultimoCambio >= 600) {
       animPalliniComparsi = ANIM_TOTALE;
       inizioComparsa.animazione = null; //comparsa riparte
-      ultimoCambio = millis() + 900; //aspetta comparsa (1500 ms totali)
+      ultimoCambio = millis() + 700; //aspetta comparsa (1300 ms totali)
     }
     return;
   }
@@ -481,7 +481,7 @@ function animLayout() {
 function disegnaAnimazione(s) {
   //posizione scroll per sfumatura, tempo per comparsa
   const fase = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
-  const comparsaA = comparsaTesto("animazione", fase > 0, 300, 1500); //più lenta dei testi
+  const comparsaA = comparsaTesto("animazione", fase > 0, 300, 1000);
   const visibile = fase * comparsaA;
 
   if (fase <= 0) { //animazione si azzera passando oltre
@@ -501,12 +501,12 @@ function disegnaAnimazione(s) {
   //il contatore parte quando la pagina è quasi visibile 
   if (visibile > 0.5 || animPalliniComparsi > 0) {
     if (animPalliniComparsi < ANIM_TOTALE) {
-      const velocita = 0.5 + 3 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta all'inizio e alla fine
+      const velocita = 1 + 6 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta all'inizio e alla fine
       animPalliniComparsi = min(animPalliniComparsi + velocita, ANIM_TOTALE);
     }
   }
   const visibili = floor(animPalliniComparsi);
-  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 700);
+  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
 
   if (height < 450 || width < 700) { //schermo piccolo no pallini
     animTestoCentrato(visibili, visibile, comparsaD, comparsaA);
