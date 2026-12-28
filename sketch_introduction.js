@@ -64,17 +64,6 @@ function draw() {
 
   disegnaAnimazione(s);
 
-  //sfumatura e rettangolo animazione
-  if (s > SCROLL.animazioneInizio && s < SCROLL.animazioneFine) {
-    const yBottom = yFreccia() - dimensioneFreccia() / 2 - 24;
-
-    disegnaSfumato(yBottom);
-
-    noStroke();
-    fill(BG);
-    rect(0, yBottom + 18, width, height - (yBottom + 18) + 1);
-  }
-
   const L = disposizione(); //layout
   scorriMax = L.scorriMax;
   scorri = constrain(scorri, 0, scorriMax);
@@ -89,7 +78,9 @@ function draw() {
   disegnaTesto(L.paragrafo, L.yParagrafo - scorri + scostamento(comparsaParagrafo), alphaParagrafo);
   pop();
 
-  if (scorri < scorriMax) disegnaSfumato(L.yBottom);
+  //sfumatura sotto bottoni
+  const suAnimazione = s > SCROLL.animazioneInizio && s < SCROLL.animazioneFine;
+  if (suAnimazione || scorri < scorriMax) disegnaSfumato(L.yBottom);
 
   disegnaFreccia();
   disegnaBottone();
@@ -113,14 +104,19 @@ function comparsaTesto(nome, attivo, ritardo, durata = 600) {
   return 1 - pow(1 - t, 3); //parte veloce, rallenta alla fine
 }
 
-//quanto testo è più in basso della posizione finale
+//quanto testo è più in basso della posizione finale: comparsa-risalita
 function scostamento(comparsa) {
   return (1 - comparsa) * 30;
 }
 
+//testi adaptive
+function schermoGrande() {
+  return width / height >= 1.4 && width >= 1000;
+}
+
 //grandezze e posizioni testi
 function disposizione() {
-  const grande = width / height >= 1.4 && width >= 1000;
+  const grande = schermoGrande();
 
   //dimensioni dei testi (? se vera, : se falsa(if...else))
   const titolo = misura(TITOLO, fontTitolo, grande ? 72 : 52, 1.1, width * 0.9);
@@ -180,7 +176,6 @@ function misura(testo, font, dim, interlinea, larghezza) {
   return { testo, font, dim, interlinea, larghezza, h: altezza };
 }
 
-
 //testo centrato in (width / 2, cy)
 function disegnaTesto(t, cy, opacita) {
   if (opacita <= 0) return;
@@ -202,13 +197,13 @@ function disegnaSfumato(yBottom) {
 
   const ctx = drawingContext;
   const grad = ctx.createLinearGradient(0, yInizio, 0, yFine);
-  grad.addColorStop(0, "rgba(25, 10, 50, 0)");
-  grad.addColorStop(0.8, "rgba(25, 10, 50, 0.85)");
-  grad.addColorStop(1, "rgba(25, 10, 50, 1)");
+  grad.addColorStop(0, BG + "00"); //ultime due cifre=opacità
+  grad.addColorStop(0.8, BG + "D9");
+  grad.addColorStop(1, BG);
 
   ctx.save();
   ctx.fillStyle = grad;
-  ctx.fillRect(0, yInizio, width, yFine - yInizio);
+  ctx.fillRect(0, yInizio, width, height - yInizio); //dopo yFine è tutto BG
   ctx.restore();
 }
 
@@ -246,7 +241,7 @@ function sopraBottone() {
 }
 
 //colori freccia e bottone
-function colori(sopra) {
+function colori(sopra, opacita) {
   let sfondo = "#281977";
   let segno = "#ffffff"; //freccia/testo bottone
 
@@ -259,7 +254,12 @@ function colori(sopra) {
     }
   }
 
-  return [sfondo, segno];
+  const coloreSfondo = color(sfondo);
+  const coloreSegno = color(segno);
+  coloreSfondo.setAlpha(255 * opacita);
+  coloreSegno.setAlpha(255 * opacita);
+
+  return [coloreSfondo, coloreSegno];
 }
 
 //disegna freccia
@@ -267,11 +267,10 @@ function disegnaFreccia() {
   if (opacitaFreccia <= 0) return;
 
   const dimensione = dimensioneFreccia();
-  const [sfondo, segno] = colori(sopraFreccia());
+  const [sfondo, segno] = colori(sopraFreccia(), opacitaFreccia);
 
   push();
 
-  drawingContext.globalAlpha = opacitaFreccia;
   translate(width / 2, yFreccia());
 
   //cerchio sfondo
@@ -282,7 +281,6 @@ function disegnaFreccia() {
   //freccia
   stroke(segno);
   strokeWeight(dimensione * 0.05);
-
   line(0, -dimensione * 0.17, 0, dimensione * 0.17);
   line(-dimensione * 0.12, dimensione * 0.05, 0, dimensione * 0.17);
   line(dimensione * 0.12, dimensione * 0.05, 0, dimensione * 0.17);
@@ -295,11 +293,9 @@ function disegnaBottone() {
   if (opacitaBottone <= 0) return;
 
   const b = misureBottone();
-  const [sfondo, segno] = colori(sopraBottone());
+  const [sfondo, segno] = colori(sopraBottone(), opacitaBottone);
 
   push();
-
-  drawingContext.globalAlpha = opacitaBottone;
 
   //sfondo bottone
   noStroke();
@@ -393,30 +389,48 @@ const ANIM_TOTALE = 952;
 const ANIM_DIDASCALIA = ["average Olympic athletes", "migrating per edition"];
 const ANIM_COLORI = ["#00FE93", "#FF0051", "#ffffff", "#F2FF00", "#1600FF"];
 const ANIM_PALLINI_PER_COLORE = [524, 238, 76, 76, 38]; //verde, rosso, bianco, giallo, blu (somma 952)
-const ANIM_DISTANZA = 20; //distanza tra i centri dei pallini
+const ANIM_DISTANZA = 20; //distanza tra centri pallini
 const ANIM_DIAMETRO = 17.3;
 const ANIM_MARGINE = 48;
-const ANIM_ALTEZZA_NUMERO = 83;//dalla cima del numero alla sua linea di base
-const ANIM_INTERLINEA = 38;//tra una riga di testo e la successiva
 
 let animColoreCella = [];//colore di ogni pallino 
 let animOrdine = [];
 let animColonneOrdine = 0;
 let animPalliniComparsi = 0; //pallini comparsi finora
 
+//dimensioni testi animazione adaptive
+function animDimNumero() {
+  return schermoGrande() ? 110 : 80;
+}
+
+function animDimDidascalia() {
+  return schermoGrande() ? 24 : 20;
+}
+
+//calcolato spazio occupato da pallini: si ridimensiona insieme a testi
+//da cima numero a linea di base
+function animAltezzaNumero() {
+  return animDimNumero() * 0.75;
+}
+
+//tra riga di testo e successiva
+function animInterlinea() {
+  return animDimDidascalia() + 14;
+}
+
 function animFontNumero() {
   textFont(fontTitolo);
   textStyle(NORMAL);
-  textSize(110);
+  textSize(animDimNumero());
 }
 
 function animFontDidascalia() {
   textFont("Trebuchet MS");
   textStyle(NORMAL);
-  textSize(24);
+  textSize(animDimDidascalia());
 }
 
-//ordine di comparsa un colore alla volta 
+//ordine comparsa un colore alla volta 
 //righe pari da sinistra a destra, righe dispari da destra a sinistra
 function animPreparaOrdine(colonne) {
   animOrdine = [];
@@ -434,7 +448,7 @@ function animPreparaOrdine(colonne) {
   animColonneOrdine = colonne;
 }
 
-//dimensioni e posizion la griglia si rimpicciolisce per starci
+//dimensioni e posizioni: griglia si rimpicciolisce per starci
 function animLayout() {
   //griglia larga su schermo orizzontale, alta su schermo verticale
   let colonne = 56;
@@ -444,22 +458,22 @@ function animLayout() {
     righe = 34;
   }
 
-  //spazio disponibile dal margine in alto fino sopra la freccia
+  //spazio disponibile da margine in alto fino sopra freccia
   const alto = ANIM_MARGINE;
   const basso = yFreccia() - dimensioneFreccia() / 2 - 24;
   const larghezzaMax = min(colonne * ANIM_DISTANZA, width - 2 * ANIM_MARGINE);
 
-  //didascalia accanto al numero o sotto 
+  //didascalia accanto a numero o sotto 
   animFontNumero();
   const larghezzaNumero = textWidth(str(ANIM_TOTALE));
   animFontDidascalia();
   const sotto = larghezzaNumero + 14 + textWidth(ANIM_DIDASCALIA.join(" ")) > larghezzaMax;
 
-  let altezzaTesto = ANIM_ALTEZZA_NUMERO;
-  if (sotto) altezzaTesto = altezzaTesto + ANIM_INTERLINEA;
+  let altezzaTesto = animAltezzaNumero();
+  if (sotto) altezzaTesto = altezzaTesto + animInterlinea();
   const spazio = 32; //tra testo e griglia
 
-  //distanza tra i pallini la più grande che fa stare la griglia sia in larghezza sia in altezza
+  //distanza tra pallini la più grande che fa stare griglia sia in larghezza sia in altezza
   const passo = min(larghezzaMax / colonne, (basso - alto - altezzaTesto - spazio) / righe);
 
   //blocco testo + griglia centrato in verticale
@@ -470,7 +484,7 @@ function animLayout() {
     passo: passo,
     diametro: passo * (ANIM_DIAMETRO / ANIM_DISTANZA),
     x: (width - colonne * passo) / 2,
-    yNumero: inizio + ANIM_ALTEZZA_NUMERO,
+    yNumero: inizio + animAltezzaNumero(),
     yGriglia: inizio + altezzaTesto + spazio,
     larghezzaNumero: larghezzaNumero,
     sotto: sotto,
@@ -480,17 +494,44 @@ function animLayout() {
 //s = scroll della pagina (0 = pagina 1, 1 = pagina 2, 2 = pagina 3)
 function disegnaAnimazione(s) {
   //posizione scroll per sfumatura, tempo per comparsa
-  const fase = map(s, 0.5, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
-  const comparsaA = comparsaTesto("animazione", fase > 0, 300, 1000);
-  const visibile = fase * comparsaA;
+  const visibilitaScroll = map(s, SCROLL.animazioneInizio, 1, 0, 1, true) * (1 - map(s, 1, SCROLL.animazioneFine, 0, 1, true));
+  const comparsaAnimazione = comparsaTesto("animazione", visibilitaScroll > 0, 300, 1000); //più lenta dei testi
+  const visibile = visibilitaScroll * comparsaAnimazione;
 
-  if (fase <= 0) { //animazione si azzera passando oltre
+  if (visibilitaScroll <= 0) { //animazione si azzera passando oltre
     animPalliniComparsi = 0;
     inizioComparsa.didascalia = null;
     return;
   }
 
-  //la prima volta: ogni colore inserito tante volte quanti sono i suoi pallini, poi mescolati
+  aggiornaContatore(visibile);
+  const visibili = floor(animPalliniComparsi);
+  const comparsaDidascalia = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
+
+  if (height < 450 || width < 700) { //schermo piccolo no pallini
+    animTestoCentrato(visibili, visibile, comparsaDidascalia, comparsaAnimazione);
+    return;
+  }
+
+  const L = animLayout();
+  const spostamento = scostamento(comparsaAnimazione);
+  disegnaPallini(L, visibili, visibile, spostamento);
+  disegnaNumero(L, visibili, visibile, comparsaDidascalia, spostamento);
+}
+
+//fa avanzare numero pallini comparsi
+function aggiornaContatore(visibile) {
+  //contatore parte quando pagina è quasi visibile
+  if (visibile <= 0.5 && animPalliniComparsi === 0) return;
+
+  if (animPalliniComparsi < ANIM_TOTALE) {
+    const velocita = 1 + 6 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta inizio e fine
+    animPalliniComparsi = min(animPalliniComparsi + velocita, ANIM_TOTALE);
+  }
+}
+
+function disegnaPallini(L, visibili, visibile, spostamento) {
+  //prima volta: ogni colore inserito tante volte quanti sono pallini, poi mescolati
   if (animColoreCella.length === 0) {
     for (let c = 0; c < ANIM_COLORI.length; c++) {
       for (let k = 0; k < ANIM_PALLINI_PER_COLORE[c]; k++) animColoreCella.push(c);
@@ -498,67 +539,54 @@ function disegnaAnimazione(s) {
     animColoreCella = shuffle(animColoreCella);
   }
 
-  //il contatore parte quando la pagina è quasi visibile 
-  if (visibile > 0.5 || animPalliniComparsi > 0) {
-    if (animPalliniComparsi < ANIM_TOTALE) {
-      const velocita = 1 + 6 * sin((PI * animPalliniComparsi) / ANIM_TOTALE); //lenta all'inizio e alla fine
-      animPalliniComparsi = min(animPalliniComparsi + velocita, ANIM_TOTALE);
-    }
-  }
-  const visibili = floor(animPalliniComparsi);
-  const comparsaD = comparsaTesto("didascalia", visibili === ANIM_TOTALE, 300);
-
-  if (height < 450 || width < 700) { //schermo piccolo no pallini
-    animTestoCentrato(visibili, visibile, comparsaD, comparsaA);
-    return;
-  }
-
-  const L = animLayout();
   if (animColonneOrdine !== L.colonne) animPreparaOrdine(L.colonne);
 
   const alpha = hex(round(255 * visibile), 2);
-  const dyA = scostamento(comparsaA);
   noStroke();
   for (let i = 0; i < visibili; i++) {
     const cella = animOrdine[i];
     const riga = floor(cella / L.colonne);
     const colonna = cella % L.colonne;
     fill(ANIM_COLORI[animColoreCella[cella]] + alpha);
-    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo + dyA, L.diametro);
+    circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo + spostamento, L.diametro);
   }
+}
 
-  const x = L.x + (L.passo - L.diametro) / 2; //allineato al bordo del primo pallino
+//numero sopra griglia e didascalia
+function disegnaNumero(L, visibili, visibile, comparsaDidascalia, spostamento) {
+  const x = L.x + (L.passo - L.diametro) / 2; //allineato a bordo primo pallino
+  noStroke();
   fill(255, 255 * visibile);
   animFontNumero();
   textAlign(LEFT, BASELINE);
-  text(visibili, x, L.yNumero + dyA);
+  text(visibili, x, L.yNumero + spostamento);
 
-  if (visibili === ANIM_TOTALE) {//la didascalia compare in dissolvenza a numero completo
-    fill(255, 255 * comparsaD * visibile);
+  if (visibili === ANIM_TOTALE) { //didascalia compare
+    fill(255, 255 * comparsaDidascalia * visibile);
     animFontDidascalia();
     const didascalia = ANIM_DIDASCALIA.join(" ");
-    const dy = scostamento(comparsaD);
-    if (L.sotto) text(didascalia, x, L.yNumero + ANIM_INTERLINEA + dy);
+    const dy = scostamento(comparsaDidascalia);
+    if (L.sotto) text(didascalia, x, L.yNumero + animInterlinea() + dy);
     else text(didascalia, x + L.larghezzaNumero + 14, L.yNumero + dy);
   }
 }
 
 //schermo piccolo: numero e dida una sotto l'altra pallini via 
-function animTestoCentrato(visibili, visibile, comparsaD, comparsaA) {
+function animTestoCentrato(visibili, visibile, comparsaDidascalia, comparsaAnimazione) {
   const x = width / 2;
   const centro = (ANIM_MARGINE + yFreccia() - dimensioneFreccia() / 2) / 2;
-  const y = centro + (ANIM_ALTEZZA_NUMERO - 2 * ANIM_INTERLINEA) / 2;
+  const y = centro + (animAltezzaNumero() - 2 * animInterlinea()) / 2;
 
   textAlign(CENTER, BASELINE);
   fill(255, 255 * visibile);
   animFontNumero();
-  text(visibili, x, y + scostamento(comparsaA));
+  text(visibili, x, y + scostamento(comparsaAnimazione));
 
   if (visibili === ANIM_TOTALE) {
-    fill(255, 255 * comparsaD * visibile);
+    fill(255, 255 * comparsaDidascalia * visibile);
     animFontDidascalia();
-    const dy = scostamento(comparsaD);
-    text(ANIM_DIDASCALIA[0], x, y + ANIM_INTERLINEA + dy);
-    text(ANIM_DIDASCALIA[1], x, y + 2 * ANIM_INTERLINEA + dy);
+    const dy = scostamento(comparsaDidascalia);
+    text(ANIM_DIDASCALIA[0], x, y + animInterlinea() + dy);
+    text(ANIM_DIDASCALIA[1], x, y + 2 * animInterlinea() + dy);
   }
 }
