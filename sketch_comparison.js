@@ -129,7 +129,7 @@ function disegnaPallini () {
   const { margine, h } = griglia();
   const sottoSoglia = width < SOGLIA_LARGHEZZA;
   const x0 = margine; //partenza da sinistra
-  const y0 = 272; //partenza dall'alto
+  const y0 = 248; //partenza dall'alto
   const larghezza = sottoSoglia ? width - margine * 2 : width * 0.43;
   const passo = min(larghezza / COLONNE_PALLINI, 25);
   const diametro = passo * 0.75;
@@ -270,11 +270,11 @@ function disegnaRiquadri() {
 
   const x = sottoSoglia ? margine : width * 0.48;
   const w = sottoSoglia ? width - margine * 2 : width - margine - x;
-  const alto = sottoSoglia ? finePalliniY + 45 : 170;
+  const alto = sottoSoglia ? finePalliniY + 45 : 163;
 
   const rientro = sottoSoglia ? 0 : w * 0.05;
 
-  fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap+35);
+  fineContenutoY = max(finePalliniY, alto + 3 * hBox + 2 * gap+24);
 
   disegnaRiquadro(x, alto, w, hBox, "GDP per capita", datiDa.gdp, datiA.gdp, maxGdp, "gdp", rientro);
   disegnaRiquadro(x, alto + hBox + gap, w, hBox, "Population", datiDa.pop, datiA.pop, maxPop, "pop", rientro);
@@ -301,29 +301,29 @@ function disegnaIntestazione() {
   fill(255);
   textFont(workSans);
   textSize(24);
-  text(paeseA + genitivo + " Athletes", margine, 185);
+  text(paeseA + genitivo + " Athletes", margine, 175);
   //numero totale atleti
   fill(255);
   textFont(workSans);
   textSize(24);
-  text((totale), x, 240);
+  text((totale), x, 218);
   x += textWidth((totale)) + 6; //sposto la coordinata x verso destra 
   //scritta athleths
   textFont("Trebuchet MS");
   textSize(20);
-  text("athletes", x, 240);
+  text("athletes", x, 218);
   x += textWidth("athletes") + 40; //sposto la coordinata x verso destra 
   //numero atleti migrati
   fill(colDa);
   textFont(workSans);
   textSize(24);
-  text((nMigrati), x, 240);
+  text((nMigrati), x, 218);
   x += textWidth((nMigrati)) + 6; //sposto la coordinata x verso destra 
   //scritta born in 
   fill(255);
   textFont("Trebuchet MS");
   textSize(20);
-  text("born in " + paeseDa, x, 240);
+  text("born in " + paeseDa, x, 218);
   pop();
 }
 
