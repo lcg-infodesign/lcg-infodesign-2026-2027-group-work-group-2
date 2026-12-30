@@ -176,7 +176,7 @@ function formattaPopolazione(valore) {
   if (valore >= 1000000) {
     return {
       testo: decimaliConVirgola(valore, 1000000),
-      unita: "milion"
+      unita: "million"
     };
   }
   if (valore >= 1000) {
