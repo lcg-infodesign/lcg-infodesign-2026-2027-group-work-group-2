@@ -20,7 +20,7 @@ const SCROLL = {
 };
 
 //momento in cui ogni testo diventa attivo (per comparsa)
-const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null, animazione: null };
+const inizioComparsa = { titolo: null, titoloIntro: null, paragrafo: null, didascalia: null, animazione: null, disegno: null };
 
 let scrollTarget = PAGINA_TITOLO; //pagina da raggiungere
 let scrollPos = 0; //posizione attuale, segue scrollTarget
@@ -328,7 +328,8 @@ function paginaSuccessiva() {
     if (millis() - ultimoCambio >= 600) {
       animPalliniComparsi = ANIM_TOTALE;
       inizioComparsa.animazione = null; //comparsa riparte
-      ultimoCambio = millis() + 700; //aspetta comparsa (1300 ms totali)
+      inizioComparsa.disegno = 0; //sfondo già attenuato
+      ultimoCambio = millis() + 1700; //blocco scorrimento, per vedere disegno
     }
     return;
   }
@@ -394,6 +395,7 @@ const ANIM_DIAMETRO = 17.3;
 const ANIM_MARGINE = 48;
 
 let animColoreCella = [];//colore di ogni pallino 
+let animCellaDisegno = [];//true se pallino è nei cerchi
 let animOrdine = [];
 let animColonneOrdine = 0;
 let animPalliniComparsi = 0; //pallini comparsi finora
@@ -428,6 +430,57 @@ function animFontDidascalia() {
   textFont("Trebuchet MS");
   textStyle(NORMAL);
   textSize(animDimDidascalia());
+}
+
+//disegno cinque cerchi: colore e centro rispetto a centro griglia
+const ANIM_RAGGIO = 3.35;
+const ANIM_CERCHI = [
+  { colore: 4, x: -8, y: -2 }, //blu
+  { colore: 2, x: 0, y: -2 }, //bianco
+  { colore: 1, x: 8, y: -2 }, //rosso
+  { colore: 3, x: -4, y: 2 }, //giallo
+  { colore: 0, x: 4, y: 2 }, //verde
+];
+
+//cerchio passa per punto (x, y), oppure null
+//incroci: visibile primo della lista
+function animCerchioIn(x, y) {
+  for (const c of ANIM_CERCHI) {
+    if (abs(dist(x, y, c.x, c.y) - ANIM_RAGGIO) <= 0.52) return c;
+  }
+  return null;
+}
+
+//colore di ogni pallino (prima assegnati a cerchi)
+function animPreparaColori(colonne) {
+  const righe = ANIM_TOTALE / colonne;
+  //copia (indicata da ...), cosi non vengono sottratti pallini da lista originale
+  const rimasti = [...ANIM_PALLINI_PER_COLORE]; //quanti pallini restano per colore
+  animColoreCella = [];
+  animCellaDisegno = [];
+
+  for (let i = 0; i < ANIM_TOTALE; i++) {
+    //posizione pallino rispetto a centro griglia
+    const x = (i % colonne) + 0.5 - colonne / 2;
+    const y = floor(i / colonne) + 0.5 - floor(righe / 2);
+    const cerchio = animCerchioIn(x, y);
+    animCellaDisegno[i] = cerchio !== null;
+    if (cerchio !== null) {
+      animColoreCella[i] = cerchio.colore;
+      rimasti[cerchio.colore]--;
+    }
+  }
+
+  let altri = [];
+  for (let c = 0; c < ANIM_COLORI.length; c++) {
+    for (let k = 0; k < rimasti[c]; k++) altri.push(c);
+  }
+  altri = shuffle(altri); //mescola colori rimasti
+
+  //assegnati altri colori a pallini non dei cerchi
+  for (let i = 0; i < ANIM_TOTALE; i++) {
+    if (!animCellaDisegno[i]) animColoreCella[i] = altri.pop();
+  }
 }
 
 //ordine comparsa un colore alla volta 
@@ -501,6 +554,7 @@ function disegnaAnimazione(s) {
   if (visibilitaScroll <= 0) { //animazione si azzera passando oltre
     animPalliniComparsi = 0;
     inizioComparsa.didascalia = null;
+    inizioComparsa.disegno = null;
     return;
   }
 
@@ -531,22 +585,29 @@ function aggiornaContatore(visibile) {
 }
 
 function disegnaPallini(L, visibili, visibile, spostamento) {
-  //prima volta: ogni colore inserito tante volte quanti sono pallini, poi mescolati
-  if (animColoreCella.length === 0) {
-    for (let c = 0; c < ANIM_COLORI.length; c++) {
-      for (let k = 0; k < ANIM_PALLINI_PER_COLORE[c]; k++) animColoreCella.push(c);
-    }
-    animColoreCella = shuffle(animColoreCella);
+  if (animColonneOrdine !== L.colonne) { //colori calcolati prima volta, o schermo ruotato (non ogni fotogramma)
+    animPreparaColori(L.colonne);
+    animPreparaOrdine(L.colonne);
   }
 
-  if (animColonneOrdine !== L.colonne) animPreparaOrdine(L.colonne);
+  //conteggio finito sfondo si attenua: in evidenza cerchi
+  const comparsaDisegno = comparsaTesto("disegno", visibili === ANIM_TOTALE, 600); //dopo didascalia
+  const attenuato = visibile * (1 - 0.8 * comparsaDisegno); //opacità sfondo
 
-  const alpha = hex(round(255 * visibile), 2);
+  //round: arrotonda, hex: cifre esadecimali
+  const alphaPieno = hex(round(255 * visibile), 2);
+  const alphaSfondo = hex(round(255 * attenuato), 2);
   noStroke();
   for (let i = 0; i < visibili; i++) {
     const cella = animOrdine[i];
     const riga = floor(cella / L.colonne);
     const colonna = cella % L.colonne;
+    let alpha; //assegna diverse opacità
+      if (animCellaDisegno[cella]) {
+      alpha = alphaPieno;
+      } else {
+      alpha = alphaSfondo;
+    }
     fill(ANIM_COLORI[animColoreCella[cella]] + alpha);
     circle(L.x + (colonna + 0.5) * L.passo, L.yGriglia + (riga + 0.5) * L.passo + spostamento, L.diametro);
   }
