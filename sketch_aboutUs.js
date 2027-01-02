@@ -150,7 +150,7 @@ function disegnaColophon() {
   noStroke();
   fill(255);
   textAlign(LEFT, TOP);
-  textSize(14);
+  textSize(12);
   textLeading(19);
 
   const course =
